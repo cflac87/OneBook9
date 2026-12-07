@@ -2895,8 +2895,21 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     #module-dokumente #doc-list .doc-file-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:8px 6px;white-space:normal;line-height:1.2;font-size:12px;}
     #module-dokumente #doc-list .doc-file-actions .doc-delete-action{border-color:rgba(239,68,68,.45);color:#ef7777;}
     @media(min-width:520px){#module-dokumente #doc-list .doc-file-actions{grid-template-columns:repeat(4,minmax(0,1fr));}}
-    #module-dokumente .doc-folder-tile{min-height:54px!important;padding:11px 12px!important;font-size:14px;line-height:1.35;}
-    #module-dokumente .doc-folder-hint{display:inline-block;font-size:10px;color:var(--text3);font-weight:400;}
+    /* V41.87 – Ordnerübersicht mit sichtbaren, eindeutigen Aktionen */
+    #module-dokumente .doc-folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px;}
+    #module-dokumente .doc-folder-card{display:flex;align-items:stretch;min-width:0;border:1px solid var(--border);border-radius:15px;background:var(--surface,var(--card));overflow:hidden;}
+    #module-dokumente .doc-folder-open{flex:1 1 auto;min-width:0;min-height:76px;padding:12px 10px!important;border:0!important;border-radius:0!important;background:transparent!important;text-align:left!important;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;white-space:normal!important;}
+    #module-dokumente .doc-folder-open strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere;}
+    #module-dokumente .doc-folder-count{font-size:11px;color:var(--text2);line-height:1.35;}
+    #module-dokumente .doc-folder-menu{flex:0 0 42px;min-width:42px!important;min-height:76px!important;padding:6px!important;border:0!important;border-left:1px solid var(--border)!important;border-radius:0!important;background:var(--surface2)!important;font-size:20px!important;}
+    #module-dokumente .doc-folder-menu:focus-visible,#module-dokumente .doc-folder-open:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+    #module-dokumente .doc-upload-step{padding:12px;margin:0 0 10px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);}
+    #module-dokumente .doc-upload-step-title{font-size:14px;font-weight:750;margin:0 0 8px;}
+    #module-dokumente .doc-upload-optional summary{font-weight:650;cursor:pointer;padding:9px 2px;}
+    #module-dokumente .doc-upload-optional{margin:8px 0 12px;padding:0 10px;border:1px solid var(--border);border-radius:12px;}
+    #module-dokumente .doc-upload-optional[open]{padding-bottom:10px;}
+    @media(max-width:390px){#module-dokumente .doc-folder-grid{grid-template-columns:1fr;}#module-dokumente .doc-folder-menu{flex-basis:44px;}}
+
     #module-dokumente .doc-empty-state{padding:24px 12px;text-align:center;color:var(--text2);}
     #module-dokumente .doc-empty-state .icon{font-size:34px;margin-bottom:8px;}
     .doc-action-overlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box;}
@@ -2908,7 +2921,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     .doc-action-sheet .doc-folder-delete{color:#ef7777;border-color:rgba(239,68,68,.45);}
 
   </style>
-  <div class="doc-helpbar"><span style="font-size:22px;">💡</span><div><strong>Deine Dokumente – schnell verwalten</strong>Ordner öffnen, Dokument suchen oder über „Dokument hinzufügen“ ein neues Dokument speichern.</div></div>
+  <div class="doc-helpbar"><span style="font-size:22px;">💡</span><div><strong>Deine Dokumente – einfach organisiert</strong>Ordner antippen zum Öffnen. Über ⋮ findest du die Ordneraktionen. Neue Dateien kannst du direkt im gewünschten Zielordner speichern.</div></div>
   <details class="doc-card doc-top-details">
     <summary class="doc-section-title">☁️ OneDrive-Verbindung <span id="od-compact-state" class="doc-subtle">Einrichtung und Synchronisierung</span></summary>
     <div style="margin-top:10px;">
@@ -2960,7 +2973,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
         <button class="btn btn-cancel" type="button" onclick="docUploadUseCurrentFolder()">📍 Aktuellen Ordner</button>
         <button class="btn btn-primary" type="button" onclick="docCreateUploadFolder()">＋ Neuer Ordner</button>
       </div>
-      <div id="doc-upload-folder-hint" class="doc-subtle" style="margin-top:8px;">Ohne Auswahl wird der Ordner der gewählten Kategorie verwendet.</div>
+      <div id="doc-upload-folder-hint" class="doc-subtle" style="margin-top:8px;">Standardmäßig wird der passende Kategorieordner genutzt. Du kannst hier direkt ein anderes Ziel wählen oder einen neuen Ordner anlegen.</div>
     </div>
     <div class="doc-grid" style="margin-bottom:10px;">
       <div>
@@ -2989,7 +3002,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
           <button type="button" class="btn btn-cancel" onclick="docChooseImageMode()">🖼️ Als Bild</button>
           <button type="button" class="btn btn-primary" onclick="docChooseDocumentMode()">📄 Als PDF-Dokument</button>
         </div>
-        <div class="doc-subtle" style="margin-top:7px;">Vorhandene PDFs und andere Dateien bleiben unverändert. Fotos kannst du zu einem mehrseitigen PDF zusammenfassen.</div>
+        <div class="doc-subtle" style="margin-top:7px;">Bei Fotos entscheidest du einmal: als Bild speichern oder als PDF-Dokument aufbereiten. Vorhandene PDFs und andere Dateien bleiben unverändert.</div>
       </div>
       <div id="doc-scan-panel" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);">
         <div style="font-weight:750;margin-bottom:5px;">📐 Dokument zuschneiden</div>
@@ -3011,7 +3024,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       <div id="doc-file-summary" class="doc-subtle" style="display:none;padding:8px 10px;margin-top:6px;border:1px solid var(--border);border-radius:9px;" aria-live="polite"></div>
       <div id="doc-file-order" style="display:none;margin:8px 0 0;padding:8px;border:1px solid var(--border);border-radius:9px;"></div>
     </div>
-    <div style="margin-bottom:10px;">
+    <div style="display:none;margin-bottom:10px;" aria-hidden="true">
       <label class="doc-field-label" for="doc-save-format">Speicherformat</label>
       <select id="doc-save-format" onchange="docFormatChanged()" class="doc-field">
         <option value="pdf">📄 Ein mehrseitiges PDF</option>
@@ -3019,7 +3032,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       </select>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
-      <button class="btn btn-sm btn-cancel" type="button" onclick="docRunOcr()">🔎 Texterkennung starten (optional)</button>
+      <button class="btn btn-sm btn-cancel" type="button" onclick="docRunOcr()">🔎 Text erkennen</button>
       <button id="doc-make-pdf-btn" class="btn btn-sm btn-cancel" type="button" onclick="docPreparePdf()">📄 PDF-Vorschau</button>
     </div>
     <div id="doc-ocr-status" class="doc-subtle" style="margin-bottom:8px;">Texterkennung ist ausgeschaltet und startet nur auf Knopfdruck.</div>
@@ -3040,7 +3053,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       <div id="doc-upload-progress-detail" class="doc-subtle" style="margin-top:5px;">Bitte OneBook geöffnet lassen.</div>
     </div>
     <button id="doc-upload-button" class="btn btn-primary" onclick="odUploadDocument()" style="width:100%;">☁️ Dokument sicher in OneDrive speichern</button>
-    <div class="doc-subtle" style="margin-top:9px;">Fotos kannst du als Bild speichern oder mit manuellem Eckenzuschnitt in ein mehrseitiges PDF umwandeln. Vorhandene PDFs und Dateien vom Handy bleiben unverändert. Seiten lassen sich sortieren und entfernen. OCR läuft lokal im Browser und startet nur auf Wunsch.</div>
+    <div class="doc-subtle" style="margin-top:9px;">Bei Fotos entscheidest du einmal zwischen Bild und PDF. Der manuelle Eckenzuschnitt ist beim PDF-Scan verfügbar. Vorhandene PDFs und andere Dateien vom Handy bleiben unverändert. Seiten lassen sich sortieren und entfernen. OCR läuft lokal im Browser und startet nur auf Wunsch.</div>
     </div>
   </details>
   <details class="doc-card doc-top-details">
@@ -3055,7 +3068,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
         <button class="btn btn-cancel" type="button" onclick="docMoveFolderToCategory()">📂 Kategorie ändern</button>
         <button class="btn btn-cancel" type="button" onclick="docDeleteFolder()">🗑 Ordner löschen</button>
       </div>
-      <div class="doc-subtle" style="margin-top:8px;">Wähle oben einen Ordner aus. Neue Unterordner werden darin angelegt. Löschen ist nur bei leeren Ordnern möglich.</div>
+      <div class="doc-subtle" style="margin-top:8px;">Wähle einen Ordner aus, um ihn umzubenennen, zu verschieben oder einen Unterordner anzulegen. Löschen ist nur bei leeren Ordnern möglich.</div>
     </div>
   </details>
 </div>
@@ -12838,7 +12851,7 @@ async function docCreateUploadFolder(){
     const name=await mPrompt('Neuen Ordner anlegen','Der Ordner wird hier erstellt:\nDokumente / '+parentPath,'','Name des neuen Ordners');
     if(name===null)return;
     const n=String(name).trim();
-    if(!n||/[\\/:*?"<>|\\x00-\\x1f]/.test(n)){showToast('Bitte einen gültigen Ordnernamen eingeben.','red');return;}
+    if(!n||/[\\/:*?"<>|\x00-\x1f]/.test(n)){showToast('Bitte einen gültigen Ordnernamen eingeben.','red');return;}
     const siblings=await odListAllChildren(parent,'id,name,folder');
     if(siblings.some(x=>x.folder&&x.name.toLocaleLowerCase()===n.toLocaleLowerCase())){showToast('Diesen Ordner gibt es hier bereits.','red');return;}
     const f=await odGraph('/me/drive/items/'+parent+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
@@ -13152,7 +13165,7 @@ function docRender(){
    docs.forEach(d=>{let p=docFolderPath(d);while(p.includes('/')){p=p.slice(0,p.lastIndexOf('/'));if(p)paths.add(p);}});
    const current=docCurrentFolder,children=[...paths].filter(p=>{const parent=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';return parent===current;}).sort((a,b)=>a.localeCompare(b,'de'));
    const shownDocs=docs.filter(d=>docFolderPath(d)===current);
-   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:10px;">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>String(d.driveItemId||'')&& (docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/'))).length;return `<button class="btn btn-sm btn-cancel doc-folder-tile" style="text-align:left;white-space:normal;touch-action:pan-y;" onclick="docFolderTileClick(decodeURIComponent('${encodeURIComponent(p)}'))" onpointerdown="docFolderPressStart(event,decodeURIComponent('${encodeURIComponent(p)}'))" onpointerup="docFolderPressEnd()" onpointerleave="docFolderPressEnd()" onpointercancel="docFolderPressEnd()" oncontextmenu="event.preventDefault();docFolderLongPressed=true;docShowFolderActions(decodeURIComponent('${encodeURIComponent(p)}'))">📁 ${esc(name)} <span style="color:var(--text2);">(${count} Datei${count===1?'':'en'} inkl. Unterordner)</span><span class="doc-folder-hint"> · länger halten: Aktionen</span></button>`}).join('')}</div>`:''}`;}
+   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div class="doc-folder-grid">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>String(d.driveItemId||'')&& (docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/'))).length,encoded=encodeURIComponent(p);return `<div class="doc-folder-card"><button type="button" class="doc-folder-open" onclick="docOpenFolder(decodeURIComponent('${encoded}'))" aria-label="Ordner ${esc(name)} öffnen"><strong>📁 ${esc(name)}</strong><span class="doc-folder-count">${count} Datei${count===1?'':'en'} inkl. Unterordner</span></button><button type="button" class="doc-folder-menu" onclick="docShowFolderActions(decodeURIComponent('${encoded}'))" aria-label="Aktionen für ${esc(name)}" title="Ordneraktionen">⋮</button></div>`}).join('')}</div>`:''}`;}
    docs=shownDocs;
  } else {if(folderBox)folderBox.style.display='none';}
  const today=new Date();today.setHours(0,0,0,0);const soon=new Date(today);soon.setDate(soon.getDate()+30);
@@ -13173,24 +13186,9 @@ function docRender(){
 }
 
 let docSelectedIds=new Set();
-// Ordner per kurzem Tippen öffnen, per langem Drücken verwalten.
-let docFolderPressTimer=null,docFolderLongPressed=false;
-function docFolderPressStart(ev,path){
-  // Touch-Geräte: Halten löst das Aktionsmenü aus. Maus-Klick bleibt normales Öffnen.
-  if(ev&&ev.pointerType==='mouse')return;
-  clearTimeout(docFolderPressTimer);
-  docFolderLongPressed=false;
-  docFolderPressTimer=setTimeout(()=>{
-    docFolderLongPressed=true;
-    docShowFolderActions(path);
-  },700);
-}
-function docFolderPressEnd(){
-  if(docFolderPressTimer){clearTimeout(docFolderPressTimer);docFolderPressTimer=null;}
-}
-function docFolderTileClick(path){if(docFolderLongPressed){docFolderLongPressed=false;return;}docOpenFolder(path);}
+// Ordner werden per Tippen geöffnet; Aktionen sind über ⋮ direkt erreichbar.
+function docFolderTileClick(path){docOpenFolder(path);}
 function docShowFolderActions(path){
-  docFolderPressEnd();
   const f=(docFolderCache||[]).find(x=>String(x.path||'').replace(/^\/+|\/+$/g,'')===path);
   if(!f){showToast('Dieser Ordner kann gerade nicht bearbeitet werden. Bitte OneDrive aktualisieren.','red');return;}
   const old=document.getElementById('doc-folder-action-sheet');if(old)old.remove();
