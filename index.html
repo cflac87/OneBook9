@@ -2863,7 +2863,10 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
   <details class="doc-card doc-top-details">
     <summary class="doc-section-title">☁️ OneDrive-Verbindung <span id="od-compact-state" class="doc-subtle">Einrichtung und Synchronisierung</span></summary>
     <div style="margin-top:10px;">
-    <div id="od-status" style="font-size:13px;color:var(--text2);margin-bottom:8px;">Noch nicht verbunden. Anmeldung mit deinem privaten Microsoft-Konto.</div>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;">
+      <div id="od-status" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#15803d;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);padding:8px 12px;border-radius:999px;">● Noch nicht verbunden</div>
+      <button id="od-quick-refresh" class="btn btn-primary btn-sm" type="button" onclick="odRefresh()" style="display:none;">↻ Jetzt aktualisieren</button>
+    </div>
     <details class="doc-details">
       <summary>Verbindung einrichten / verwalten</summary>
       <div id="od-config-area" style="margin-top:12px;">
@@ -2874,7 +2877,6 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
         <button class="btn btn-primary btn-sm" onclick="odSignIn()">Microsoft anmelden</button>
       </div>
       <div id="od-connected-actions" style="display:none;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button class="btn btn-primary btn-sm" onclick="odRefresh()">↻ OneDrive aktualisieren</button>
         <button class="btn btn-sm btn-cancel" onclick="docExportIndex()">⬇️ Metadaten sichern</button>
         <button class="btn btn-sm btn-cancel" onclick="odSignOut()">Abmelden</button>
       </div>
@@ -12894,7 +12896,7 @@ function docExportIndex(){
 async function odDeleteDocument(id){const d=docItems().find(x=>x.id===id);if(!d)return;const ok=await mConfirm('Dokument löschen?',`„${d.name}“ wird in den OneDrive-Papierkorb verschoben (nicht endgültig aus OneDrive entfernt). Wiederherstellung erfolgt über den Papierkorb in OneDrive; OneBook zeigt diesen Papierkorb nicht selbst an.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});try{localStorage.removeItem(docOcrKey(d.driveItemId||d.id))}catch(e){}state.documents=docItems().filter(x=>x.id!==id);save('documents');docRender();showToast('In den OneDrive-Papierkorb verschoben. Bei Bedarf dort wiederherstellen.','green')}catch(e){showToast(e.message,'red')}}
 async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
 async function odSignOut(){try{if(odMsal)await odMsal.logoutPopup({account:odAccount});odAccount=null;odFolderId=null;docRenderStatus();showToast('OneDrive getrennt.','green')}catch(e){showToast(e.message,'red')}}
-function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions');if(!status)return;const connected=!!odAccount;status.textContent=connected?'Verbunden mit '+(odAccount.username||'Microsoft-Konto')+'. Dateien liegen in Apps/OneBook/Dokumente in deiner Ordnerstruktur.':'Noch nicht verbunden. Anmeldung mit deinem privaten Microsoft-Konto.';const compact=document.getElementById('od-compact-state');if(compact)compact.textContent=connected?'Verbunden':'Nicht verbunden';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId()}
+function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions'),quick=document.getElementById('od-quick-refresh');if(!status)return;const connected=!!odAccount;status.textContent=connected?'● Verbunden mit '+(odAccount.username||'Microsoft-Konto'):'○ Noch nicht verbunden';status.style.color=connected?'#15803d':'var(--text2)';status.style.background=connected?'rgba(34,197,94,.14)':'var(--surface2)';status.style.borderColor=connected?'rgba(34,197,94,.4)':'var(--border)';status.title=connected?'OneDrive ist verbunden. Dateien liegen in Apps/OneBook/Dokumente.':'Anmeldung mit deinem privaten Microsoft-Konto erforderlich.';const compact=document.getElementById('od-compact-state');if(compact){compact.textContent=connected?'● Verbunden':'Nicht verbunden';compact.style.color=connected?'#22c55e':'var(--text3)';compact.style.fontWeight=connected?'700':'400';}if(quick)quick.style.display=connected?'inline-flex':'none';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId()}
 let docCurrentFolder='',docCurrentPage=1,docPageSize=25;
 try{docPageSize=Math.max(1,Math.min(200,parseInt(localStorage.getItem('ob_doc_page_size')||'25',10)||25));}catch(e){}
 function docFolderPath(d){return String(d.folderPath||'').replace(/^\/+|\/+$/g,'');}
