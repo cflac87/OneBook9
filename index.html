@@ -2059,6 +2059,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     <span class="tab-sep"></span>
     <button class="module-tab" onclick="switchModule('einkauf')">🛒 Einkauf</button>
     <button class="module-tab" onclick="switchModule('notizen')">📝 Notizen</button>
+    <button class="module-tab" onclick="switchModule('dokumente')">📁 Dokumente</button>
     <button class="module-tab" onclick="switchModule('portfolio')">📈 Portfolio</button>
     <button class="module-tab" onclick="switchModule('spk')">🏦 Sparen</button>
     <button class="module-tab" onclick="switchModule('kalender')">📅 Kalender</button>
@@ -2830,6 +2831,135 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     </div>
     <div id="v-table"></div>
   </div>
+</div>
+
+<!-- ======== DOKUMENTENVERWALTUNG ======== -->
+<div id="module-dokumente" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <h2 style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--accent);">📁 Dokumentenverwaltung</h2>
+    <span id="doc-count" style="font-size:12px;color:var(--text2);">0 Dokumente</span>
+  </div>
+  <style>
+    #module-dokumente .doc-card{padding:14px;margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface, var(--card));}
+    #module-dokumente .doc-section-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 11px;}
+    #module-dokumente .doc-field-label{display:block;font-size:12px;color:var(--text2);margin:0 0 5px;}
+    #module-dokumente .doc-field{width:100%;box-sizing:border-box;min-width:0;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);}
+    #module-dokumente .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+    #module-dokumente .doc-subtle{font-size:11px;color:var(--text3);line-height:1.45;}
+    #module-dokumente details.doc-details>summary{cursor:pointer;list-style:none;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    #module-dokumente details.doc-details>summary::-webkit-details-marker{display:none;}
+    #module-dokumente .doc-top-details{padding:13px 14px;}
+    #module-dokumente .doc-top-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    #module-dokumente .doc-top-details>summary::-webkit-details-marker{display:none;}
+    #module-dokumente .doc-top-details>summary:after{content:'＋';margin-left:auto;color:var(--text2);font-size:18px;}
+    #module-dokumente .doc-top-details[open]>summary:after{content:'−';}
+    #module-dokumente #doc-list:empty{display:none;}
+    #module-dokumente #doc-search:focus,#module-dokumente select:focus,#module-dokumente input:focus,#module-dokumente textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px;}
+    #module-dokumente .doc-card{min-width:0;}
+    #module-dokumente details.doc-details>summary:after{content:'＋';color:var(--text2);font-size:18px;}
+    #module-dokumente details.doc-details[open]>summary:after{content:'−';}
+    @media(max-width:480px){#module-dokumente .doc-grid{grid-template-columns:1fr;}}
+  </style>
+  <details class="doc-card doc-top-details">
+    <summary class="doc-section-title">☁️ OneDrive-Verbindung <span id="od-compact-state" class="doc-subtle">Einrichtung und Synchronisierung</span></summary>
+    <div style="margin-top:10px;">
+    <div id="od-status" style="font-size:13px;color:var(--text2);margin-bottom:8px;">Noch nicht verbunden. Anmeldung mit deinem privaten Microsoft-Konto.</div>
+    <details class="doc-details">
+      <summary>Verbindung einrichten / verwalten</summary>
+      <div id="od-config-area" style="margin-top:12px;">
+        <label class="doc-field-label">Microsoft App-Client-ID</label>
+        <input id="od-client-id" class="doc-field" type="text" autocomplete="off" placeholder="Client-ID aus Microsoft Entra" style="margin-bottom:8px;">
+        <div class="doc-subtle" style="margin-bottom:10px;">Für die Anmeldung ist einmalig eine App-Registrierung in Microsoft Entra erforderlich. OneBook nutzt den eingerichteten OneDrive-App-Zugriff.</div>
+        <button class="btn btn-primary btn-sm" onclick="odSaveClientId()">Client-ID speichern</button>
+        <button class="btn btn-primary btn-sm" onclick="odSignIn()">Microsoft anmelden</button>
+      </div>
+      <div id="od-connected-actions" style="display:none;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="odRefresh()">↻ OneDrive aktualisieren</button>
+        <button class="btn btn-sm btn-cancel" onclick="docExportIndex()">⬇️ Metadaten sichern</button>
+        <button class="btn btn-sm btn-cancel" onclick="odSignOut()">Abmelden</button>
+      </div>
+    </details>
+    </div>
+  </details>
+  <div style="display:flex;gap:8px;margin:0 0 10px;">
+    <input id="doc-search" oninput="docRender()" placeholder="🔎 Dokumente suchen …" style="flex:1;min-width:0;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);">
+    <select id="doc-filter" onchange="docRender()" style="max-width:145px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"><option value="">Alle Kategorien</option><option>Persönlich</option><option>Immobilien</option><option>Finanzen</option><option>Versicherungen</option><option>Fahrzeuge</option><option>Arbeit</option><option>Gesundheit</option><option>Verträge</option><option>Steuern</option><option>Sonstiges</option></select>
+  </div>
+  <div id="doc-list"></div>
+  <details class="doc-card doc-top-details" id="doc-add-details">
+    <summary class="doc-section-title">➕ Dokument hinzufügen <span class="doc-subtle">Foto, PDF oder Datei</span></summary>
+    <div style="margin-top:12px;">
+    <div id="doc-upload-destination" class="doc-destination-hint" role="status" aria-live="polite" style="padding:9px 11px;margin:0 0 12px;border:1px solid var(--border);border-radius:10px;background:rgba(95,190,195,.08);font-size:13px;">📂 Speicherort: Kategorieordner wird anhand der Auswahl festgelegt.</div>
+    <div class="doc-grid" style="margin-bottom:10px;">
+      <div>
+        <label class="doc-field-label" for="doc-category">Kategorie</label>
+        <select id="doc-category" class="doc-field" onchange="docCategoryChanged()">
+          <option>Persönlich</option><option>Immobilien</option><option>Finanzen</option><option>Versicherungen</option><option>Fahrzeuge</option><option>Arbeit</option><option>Gesundheit</option><option>Verträge</option><option>Steuern</option><option>Sonstiges</option>
+        </select>
+      </div>
+      <div>
+        <label class="doc-field-label" for="doc-tags">Schlagwörter (optional)</label>
+        <input id="doc-tags" class="doc-field" placeholder="z. B. Auto, 2026">
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="doc-field-label" for="doc-file-name">Dateiname (frei bearbeitbar)</label>
+      <input id="doc-file-name" class="doc-field" type="text" maxlength="100" autocomplete="off" placeholder="z. B. Stromabrechnung_2026">
+      <div class="doc-subtle" style="margin-top:5px;">Die passende Dateiendung wird ergänzt. Bei mehreren Einzelbildern werden Seitennummern angefügt.</div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="doc-field-label" for="doc-file">📷 Dokument fotografieren oder Dateien auswählen</label>
+      <input id="doc-file" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" capture="environment" multiple onchange="docFileSelected()" style="width:100%;margin-bottom:6px;color:var(--text);">
+      <div id="doc-file-info" class="doc-subtle" aria-live="polite"></div>
+      <div id="doc-file-summary" class="doc-subtle" style="display:none;padding:8px 10px;margin-top:6px;border:1px solid var(--border);border-radius:9px;" aria-live="polite"></div>
+      <div id="doc-file-order" style="display:none;margin:8px 0 0;padding:8px;border:1px solid var(--border);border-radius:9px;"></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="doc-field-label" for="doc-save-format">Speicherformat</label>
+      <select id="doc-save-format" onchange="docFormatChanged()" class="doc-field">
+        <option value="pdf">📄 Ein mehrseitiges PDF</option>
+        <option value="images">🖼️ Einzelne Bilddateien (JPG/PNG)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+      <button class="btn btn-sm btn-cancel" type="button" onclick="docRunOcr()">🔎 Texterkennung starten (optional)</button>
+      <button id="doc-make-pdf-btn" class="btn btn-sm btn-cancel" type="button" onclick="docPreparePdf()">📄 PDF-Vorschau</button>
+    </div>
+    <div id="doc-ocr-status" class="doc-subtle" style="margin-bottom:8px;">Texterkennung ist ausgeschaltet und startet nur auf Knopfdruck.</div>
+    <div id="doc-pdf-preview-wrap" style="display:none;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+      <div id="doc-pdf-preview-label" style="font-size:12px;font-weight:700;margin-bottom:7px;">PDF-Vorschau</div>
+      <div id="doc-pdf-preview" style="width:100%;max-height:65vh;overflow:auto;border-radius:8px;background:#24212c;padding:6px;display:flex;flex-direction:column;gap:10px;"></div>
+      <button class="btn btn-sm btn-cancel" type="button" onclick="docClearPdfPreview()" style="margin-top:7px;">Vorschau schließen / PDF verwerfen</button>
+    </div>
+    <details class="doc-details" style="margin:8px 0 10px;padding:9px;border:1px solid var(--border);border-radius:10px;">
+      <summary>📝 Erkannten OCR-Text anzeigen / bearbeiten</summary>
+      <textarea id="doc-ocr-text" placeholder="Erkannter Text erscheint hier nach der Texterkennung …" rows="3" class="doc-field" style="margin-top:9px;font-size:12px;"></textarea>
+    </details>
+    <label class="doc-field-label" for="doc-note">Notiz zum Dokument (optional)</label>
+    <textarea id="doc-note" placeholder="Eigene Notiz …" rows="2" class="doc-field" style="margin-bottom:12px;"></textarea>
+    <div id="doc-upload-progress" style="display:none;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:10px;" role="status" aria-live="polite">
+      <div id="doc-upload-progress-label" class="doc-subtle" style="margin-bottom:6px;">Upload wird vorbereitet …</div>
+      <progress id="doc-upload-progress-bar" max="100" value="0" style="width:100%;height:10px;accent-color:var(--accent);"></progress>
+      <div id="doc-upload-progress-detail" class="doc-subtle" style="margin-top:5px;">Bitte OneBook geöffnet lassen.</div>
+    </div>
+    <button id="doc-upload-button" class="btn btn-primary" onclick="odUploadDocument()" style="width:100%;">☁️ Dokument in OneDrive speichern</button>
+    <div class="doc-subtle" style="margin-top:9px;">Bilder können einzeln oder als mehrseitiges PDF gespeichert werden. Seiten lassen sich sortieren und entfernen. Dateien bis 20 MB. OCR läuft lokal im Browser und wird nur bei Bedarf gestartet.</div>
+    </div>
+  </details>
+  <details class="doc-card doc-top-details">
+    <summary class="doc-section-title">📂 Ordner verwalten <span class="doc-subtle">Eigene Ordner und Unterordner</span></summary>
+    <div style="margin-top:10px;">
+      <label class="doc-field-label" for="doc-folder-select">Aktueller Zielordner</label>
+      <select id="doc-folder-select" onchange="docFolderChanged()" class="doc-field"><option value="">Kategorieordner verwenden</option></select>
+      <div id="doc-folder-hint" class="doc-subtle" style="margin-top:5px;">Ohne eigene Auswahl wird der passende Kategorieordner verwendet.</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;">
+        <button class="btn btn-sm btn-cancel" type="button" onclick="docCreateFolder()">＋ Neuen Ordner / Unterordner</button>
+        <button class="btn btn-sm btn-cancel" type="button" onclick="docRenameFolder()">Umbenennen</button>
+        <button class="btn btn-sm btn-cancel" type="button" onclick="docDeleteFolder()">Löschen</button>
+      </div>
+      <div class="doc-subtle" style="margin-top:8px;">Wähle zuerst den Zielordner. Neue Unterordner werden darin erstellt. Löschen ist nur bei leeren Ordnern möglich.</div>
+    </div>
+  </details>
 </div>
 
 <!-- ======== NOTIZEN ======== -->
@@ -4246,6 +4376,7 @@ function switchModule(mod) {
   if(mod==='settings') openSettings();
   if(mod==='eigen') { fixInjectAllCurrentMonths(); fixRender(); incInjectMonth(modYear['e'], modMonth['e']); incRender(); eApplyMode(); if(typeof sparRender==='function') sparRender(); modRender('e'); }
   if(mod==='notizen') noteRender();
+  if(mod==='dokumente') docRender();
   if(mod==='portfolio') { if(typeof pfRender==='function'){pfRender();pfFetch();} if(typeof wlRenderChips==='function') wlRenderChips(); }
   if(mod==='spk') { spkAutoBook(); spkRender(); }
   if(mod==='vertraege') vtRender();
@@ -6195,6 +6326,7 @@ const MOD_STATE_KEYS = {
   sharedNotes: 'sharedNotes',
   todo: 'todos2',
   notizen: 'notes',
+  documents: 'documents',
   vertraege: 'vertraege',
   vertraegeShared: 'vertraegeShared',
   fahrzeuge: 'fahrzeuge',
@@ -6212,7 +6344,7 @@ const MOD_STATE_KEYS = {
 // ==================== DATENAENDERUNGSPROTOKOLL ====================
 const AUDIT_KEY='ob_data_change_log_v1';
 const AUDIT_MAX=300;
-const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',sparziel:'Sparziele'};
+const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',documents:'Dokumentenverwaltung',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',sparziel:'Sparziele'};
 let auditBaselines={};
 function auditRead(){try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]').filter(x=>x&&x.id)}catch(e){return []}}
 function auditWrite(list){try{localStorage.setItem(AUDIT_KEY,JSON.stringify(list.slice(0,AUDIT_MAX)));return true}catch(e){console.warn('Audit-Protokoll konnte nicht gespeichert werden',e);return false}}
@@ -12535,6 +12667,216 @@ body[class*="theme-"] .im-card .im-card-top > div {
   margin: 0 !important;
 }
 </style>
+
+<script>
+// OneBook Dokumentenverwaltung + OneDrive + lokale OCR (ohne KI)
+const OD_CLIENT_KEY='ob_onedrive_client_id_v1';
+let odMsal=null, odAccount=null, odFolderId=null, docOcrWorker=null, docOcrPromise=null, docFolderCache=[];
+function docItems(){if(!Array.isArray(state.documents))state.documents=[];return state.documents;}
+function odClientId(){try{return localStorage.getItem(OD_CLIENT_KEY)||''}catch(e){return ''}}
+function odSaveClientId(){const v=(document.getElementById('od-client-id')?.value||'').trim();if(!/^[0-9a-fA-F-]{36}$/.test(v)){showToast('Bitte eine gültige Microsoft-Client-ID eintragen.','red');return}localStorage.setItem(OD_CLIENT_KEY,v);showToast('Client-ID lokal gespeichert.','green');}
+async function odLoadMsal(){if(window.msal)return window.msal;if(!window.__odMsalPromise){window.__odMsalPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://alcdn.msauth.net/browser/3.28.1/js/msal-browser.min.js';s.onload=()=>resolve(window.msal);s.onerror=()=>reject(new Error('Microsoft-Anmeldemodul konnte nicht geladen werden. Internetverbindung prüfen.'));document.head.appendChild(s)})}return window.__odMsalPromise}
+async function odInit(){const clientId=odClientId();if(!clientId)throw new Error('Bitte zuerst die Microsoft Client-ID speichern.');const m=await odLoadMsal();if(!odMsal){odMsal=new m.PublicClientApplication({auth:{clientId,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});await odMsal.initialize();const accts=odMsal.getAllAccounts();odAccount=accts[0]||null;}return odMsal}
+async function odSignIn(){try{if(!odClientId())odSaveClientId();const app=await odInit();const r=await app.loginPopup({scopes:['User.Read','Files.ReadWrite.AppFolder']});odAccount=r.account;await odEnsureFolder();await odRefresh();showToast('OneDrive erfolgreich verbunden.','green');}catch(e){console.error('OneDrive login',e);showToast('OneDrive-Anmeldung: '+(e.message||'Fehler'),'red')}docRenderStatus()}
+async function odToken(){const app=await odInit();if(!odAccount)odAccount=app.getAllAccounts()[0]||null;if(!odAccount)throw new Error('Bitte zuerst bei Microsoft anmelden.');try{return (await app.acquireTokenSilent({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}catch(e){return (await app.acquireTokenPopup({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}}
+async function odGraph(path,opts={}){const token=await odToken();const r=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{Authorization:'Bearer '+token,...(opts.headers||{})}});if(!r.ok){let msg='Microsoft Graph Fehler '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}throw new Error(msg)}if(r.status===204)return null;return r.json()}
+async function odEnsureFolder(){let root=await odGraph('/me/drive/special/approot');const r=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+root.id+'/children',{headers:{Authorization:'Bearer '+await odToken()}});if(!r.ok)throw new Error('OneDrive-App-Ordner konnte nicht gelesen werden.');const j=await r.json();let folder=(j.value||[]).find(x=>x.name==='Dokumente'&&x.folder);if(!folder)folder=await odGraph('/me/drive/items/'+root.id+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Dokumente',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});odFolderId=folder.id;return folder.id}
+async function odEnsureCategoryFolder(category){await odEnsureFolder();const safe=String(category||'Sonstiges').replace(/[\\/:*?"<>|]/g,'_');const j=await odGraph('/me/drive/items/'+odFolderId+'/children?$select=id,name,folder&$top=200');let f=(j.value||[]).find(x=>x.name===safe&&x.folder);if(!f)f=await odGraph('/me/drive/items/'+odFolderId+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:safe,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});return f.id}
+async function odListAllChildren(folderId,select='id,name,size,webUrl,createdDateTime,lastModifiedDateTime,file,folder'){let all=[],path='/me/drive/items/'+folderId+'/children?$select='+encodeURIComponent(select)+'&$top=200',pages=0;while(path&&pages++<100){const page=await odGraph(path);all.push(...(page.value||[]));const next=page['@odata.nextLink'];path=next?next.replace('https://graph.microsoft.com/v1.0',''):'';}return all;}
+async function docLoadFolderTree(){
+  await odEnsureFolder();docFolderCache=[];
+  async function walk(id,path,depth){if(depth>8)return;const items=await odListAllChildren(id,'id,name,folder,parentReference,webUrl');for(const x of items){if(x.folder){const p=path?path+'/'+x.name:x.name;docFolderCache.push({id:x.id,name:x.name,path:p,depth,parentId:id});await walk(x.id,p,depth+1);}}}
+  await walk(odFolderId,'',0);docRenderFolderSelect();return docFolderCache;
+}
+function docRenderFolderSelect(){const sel=document.getElementById('doc-folder-select');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Kategorieordner verwenden</option>'+docFolderCache.map(f=>`<option value="${esc(f.id)}">${'　'.repeat(Math.min(f.depth,8))}📁 ${esc(f.path)}</option>`).join('');if(docFolderCache.some(f=>f.id===old))sel.value=old;}
+function docUpdateUploadDestination(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value),cat=document.getElementById('doc-category')?.value||'Kategorie';const h=document.getElementById('doc-upload-destination');if(h)h.textContent=f?'📂 Speicherort: OneDrive / Dokumente / '+f.path:'📂 Speicherort: OneDrive / Dokumente / '+cat;}
+function docFolderChanged(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);const h=document.getElementById('doc-folder-hint');if(h)h.textContent=f?'Speicherziel: Dokumente/'+f.path:'Speicherziel: automatisch gewählter Kategorieordner.';docUpdateUploadDestination();}
+function docCategoryChanged(){docUpdateUploadDestination();}
+function docSetUploadProgress(percent,label,detail){const box=document.getElementById('doc-upload-progress'),bar=document.getElementById('doc-upload-progress-bar'),t=document.getElementById('doc-upload-progress-label'),d=document.getElementById('doc-upload-progress-detail');if(box)box.style.display='block';if(bar)bar.value=Math.max(0,Math.min(100,percent));if(t)t.textContent=label||'Upload läuft …';if(d)d.textContent=detail||'Bitte OneBook geöffnet lassen.';}
+function docHideUploadProgress(){const box=document.getElementById('doc-upload-progress');if(box)box.style.display='none';}
+
+async function docCreateFolder(){try{await odEnsureFolder();const sel=document.getElementById('doc-folder-select'),parent=sel?.value||odFolderId;const name=prompt('Name des neuen Ordners:');if(name===null)return;const n=name.trim();if(!n||/[\\/:*?"<>|\x00-\x1f]/.test(n))throw new Error('Ungültiger Ordnername.');const siblings=await odListAllChildren(parent,'id,name,folder');if(siblings.some(x=>x.folder&&x.name.toLocaleLowerCase()===n.toLocaleLowerCase()))throw new Error('Ein Ordner mit diesem Namen existiert bereits.');const f=await odGraph('/me/drive/items/'+parent+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});await docLoadFolderTree();document.getElementById('doc-folder-select').value=f.id;docFolderChanged();showToast('Ordner erstellt.','green');await odRefresh();}catch(e){showToast('Ordner konnte nicht erstellt werden: '+e.message,'red')}}
+async function docRenameFolder(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);if(!f){showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');return;}const n=prompt('Neuer Ordnername:',f.name);if(n===null)return;const name=n.trim();if(!name||/[\\/:*?"<>|\x00-\x1f]/.test(name))return showToast('Ungültiger Ordnername.','red');try{await odGraph('/me/drive/items/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});await docLoadFolderTree();sel.value=f.id;docFolderChanged();await odRefresh();showToast('Ordner umbenannt.','green')}catch(e){showToast('Umbenennen fehlgeschlagen: '+e.message,'red')}}
+async function docDeleteFolder(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);if(!f)return showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');const children=await odListAllChildren(f.id);if(children.length)return showToast('Der Ordner ist nicht leer. Verschiebe oder lösche zuerst seinen Inhalt.','red');const ok=await mConfirm('Ordner löschen?',`Der leere Ordner „${f.path}“ wird aus OneDrive gelöscht.`);if(!ok)return;try{await odGraph('/me/drive/items/'+f.id,{method:'DELETE'});sel.value='';await docLoadFolderTree();docFolderChanged();showToast('Ordner gelöscht.','green')}catch(e){showToast('Löschen fehlgeschlagen: '+e.message,'red')}}
+async function docCollectRecursive(id,path,depth=0,out=[]){if(depth>8)return out;const items=await odListAllChildren(id);for(const x of items){if(x.file)out.push({...x,_folderPath:path});else if(x.folder)await docCollectRecursive(x.id,path?path+'/'+x.name:x.name,depth+1,out);}return out;}
+async function odRefresh(){try{await odEnsureFolder();await docLoadFolderTree();const remote=await docCollectRecursive(odFolderId,'');const docs=docItems();remote.forEach(f=>{let d=docs.find(x=>x.driveItemId===f.id);if(d){d.name=f.name;d.webUrl=f.webUrl;d.size=f.size;d.modifiedAt=f.lastModifiedDateTime;d.folderPath=f._folderPath||'';}else docs.unshift({id:'od_'+f.id,driveItemId:f.id,name:f.name,webUrl:f.webUrl,size:f.size,category:'Sonstiges',folderPath:f._folderPath||'',tags:[],note:'',ocrText:'',createdAt:f.createdDateTime,modifiedAt:f.lastModifiedDateTime,source:'onedrive'});});save('documents');docRender();showToast(remote.length+' Dokument(e) aus OneDrive geladen.','green')}catch(e){console.error(e);showToast(e.message,'red')}docRenderStatus()}
+function docOcrKey(id){return 'ob_doc_ocr_'+String(id||'').replace(/[^a-zA-Z0-9_-]/g,'_')}
+function docGetOcr(d){try{return d?.ocrText||localStorage.getItem(docOcrKey(d?.driveItemId||d?.id))||''}catch(e){return d?.ocrText||''}}
+function docSetOcr(id,text){try{localStorage.setItem(docOcrKey(id),String(text||'').slice(0,20000))}catch(e){showToast('OCR-Text konnte lokal nicht gespeichert werden (Speicher voll).','red')}}
+let docPreparedPdf=null, docPreviewUrl=null, docPdfLibPromise=null, docPdfJsPromise=null, docSelectedFiles=[];
+const DOC_MAX_BYTES=20*1024*1024;
+function docSyncFileInput(){const input=document.getElementById('doc-file');if(!input)return;try{const dt=new DataTransfer();docSelectedFiles.forEach(f=>dt.items.add(f));input.files=dt.files;}catch(e){/* Selected files remain usable from the in-memory list. */}}
+function docRenderSelectedFiles(){const box=document.getElementById('doc-file-order'),info=document.getElementById('doc-file-info'),summary=document.getElementById('doc-file-summary'),total=docSelectedFiles.reduce((a,f)=>a+f.size,0),mb=(total/1024/1024).toFixed(2);if(info)info.textContent=docSelectedFiles.length?docSelectedFiles.length+' Datei(en) ausgewählt · '+mb+' MB gesamt':'Keine Datei ausgewählt.';if(summary){summary.style.display=docSelectedFiles.length?'block':'none';summary.textContent=docSelectedFiles.length?'✓ '+docSelectedFiles.length+' Datei(en) · '+mb+' MB gesamt · '+(docSelectedFiles.filter(f=>f.type.startsWith('image/')).length)+' Bild(er)'+(docSelectedFiles.some(f=>f.type==='application/pdf')?' · PDF enthalten':''):'';}if(!box)return;if(!docSelectedFiles.length){box.style.display='none';box.innerHTML='';return;}box.style.display='block';box.innerHTML='<div style="font-size:12px;font-weight:700;margin-bottom:6px;">Ausgewählte Dateien / Seiten – Reihenfolge bei Bedarf ändern</div>'+docSelectedFiles.map((f,i)=>`<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--border);"><span style="font-size:11px;color:var(--text2);min-width:20px;">${i+1}.</span><span style="font-size:12px;flex:1;min-width:0;overflow-wrap:anywhere;">${esc(f.name)} <span style="color:var(--text3);">(${(f.size/1024).toFixed(0)} KB)</span></span><button class="btn btn-sm btn-cancel" type="button" onclick="docMoveFile(${i},-1)" ${i===0?'disabled':''} aria-label="Nach oben">↑</button><button class="btn btn-sm btn-cancel" type="button" onclick="docMoveFile(${i},1)" ${i===docSelectedFiles.length-1?'disabled':''} aria-label="Nach unten">↓</button><button class="btn btn-sm btn-del" type="button" onclick="docRemoveFile(${i})" aria-label="Entfernen">✕</button></div>`).join('');}
+function docMoveFile(i,delta){const j=i+delta;if(j<0||j>=docSelectedFiles.length)return;[docSelectedFiles[i],docSelectedFiles[j]]=[docSelectedFiles[j],docSelectedFiles[i]];docSyncFileInput();docClearPdfPreview();docRenderSelectedFiles();}
+function docRemoveFile(i){docSelectedFiles.splice(i,1);docSyncFileInput();docClearPdfPreview();docRenderSelectedFiles();}
+function docFormatChanged(){const mode=document.getElementById('doc-save-format')?.value||'pdf',btn=document.getElementById('doc-make-pdf-btn');if(btn)btn.style.display=mode==='pdf'?'inline-flex':'none';docClearPdfPreview();}
+function docDefaultFileName(file){
+  const raw=String(file?.name||'').replace(/\.[^.]+$/,'').trim();
+  const cameraLike=/^\d{10,}$/.test(raw)||/^img[_-]?\d+/i.test(raw)||/^dsc[_-]?\d+/i.test(raw);
+  if(raw&&!cameraLike)return raw.slice(0,90);
+  return 'Dokument_'+new Date().toISOString().slice(0,10);
+}
+function docCleanFileName(value){
+  let name=String(value||'').trim().replace(/\.[a-z0-9]{1,8}$/i,'');
+  name=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\s+/g,'_').replace(/[. ]+$/g,'').slice(0,90);
+  return name||'Dokument_'+new Date().toISOString().slice(0,10);
+}
+function docFileSelected(){
+  docClearPdfPreview();docPreparedPdf=null;docSelectedFiles=Array.from(document.getElementById('doc-file')?.files||[]);docRenderSelectedFiles();
+  const nameInput=document.getElementById('doc-file-name');if(nameInput&&docSelectedFiles.length)nameInput.value=docDefaultFileName(docSelectedFiles[0]);
+  const st=document.getElementById('doc-ocr-status'),tx=document.getElementById('doc-ocr-text');if(tx)tx.value='';
+  if(st)st.textContent=docSelectedFiles.length?'Datei(en) ausgewählt. OCR kann bei Bedarf manuell gestartet werden.':'OCR ist optional und startet nur auf Knopfdruck.';
+  // OCR wird bewusst nicht automatisch gestartet; der Nutzer startet es bei Bedarf über den OCR-Button.
+}
+function docLoadScript(src,globalName){
+  if(window[globalName])return Promise.resolve(window[globalName]);
+  const key='__ob_'+globalName+'Promise';
+  if(!window[key])window[key]=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error('Bibliothek konnte nicht initialisiert werden.'));sc.onerror=()=>reject(new Error('Bibliothek konnte nicht geladen werden. Internetverbindung prüfen.'));document.head.appendChild(sc)});
+  return window[key];
+}
+async function docLoadOcr(){return docLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract')}
+async function docLoadPdfLib(){const j=await docLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf');return j.jsPDF}
+async function docLoadPdfJs(){const pdfjs=await docLoadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfjs}
+function docSuggestCategory(text){const t=(text||'').toLowerCase();const rules=[['Immobilien',['mietvertrag','hausgeld','grundbuch','wohnungs','vermieter','miete']],['Finanzen',['stromabrechnung','strom','rechnung','bank','kontoauszug','kredit','darlehen','abrechnung']],['Versicherungen',['versicherung','versicherungsschein','police','schadenmeldung']],['Fahrzeuge',['fahrzeugschein','zulassungsbescheinigung','tüv','hu-au','kfz']],['Arbeit',['arbeitsvertrag','gehaltsabrechnung','lohnabrechnung','arbeitgeber']],['Gesundheit',['arzt','befund','labor','krankenhaus','rezept']],['Steuern',['finanzamt','steuerbescheid','einkommensteuer','steuererklärung']],['Verträge',['vertrag','kündigung','vertragsnummer']],['Persönlich',['geburtsurkunde','personalausweis','reisepass']]];for(const [cat,words] of rules)if(words.some(w=>t.includes(w)))return cat;return '';}
+async function docGetOcrWorker(status){const T=await docLoadOcr();if(!docOcrWorker)docOcrWorker=await T.createWorker('deu+eng',1,{logger:m=>{if(status&&m.status==='recognizing text')status.textContent='Texterkennung: '+Math.round((m.progress||0)*100)+' %';}});return docOcrWorker}
+async function docRunOcr(){
+  const files=docSelectedFiles.length?docSelectedFiles:Array.from(document.getElementById('doc-file')?.files||[]),status=document.getElementById('doc-ocr-status'),out=document.getElementById('doc-ocr-text');
+  if(!files.length){showToast('Bitte zuerst ein Dokument auswählen.','red');return}
+  try{
+    const worker=await docGetOcrWorker(status),chunks=[];let totalPages=0;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      if(f.type.startsWith('image/')){if(status)status.textContent='OCR Foto '+(i+1)+'/'+files.length+' …';const r=await worker.recognize(f);chunks.push((r.data.text||'').trim());}
+      else if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+        const pdfjs=await docLoadPdfJs(),pdf=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
+        const remaining=Math.max(0,20-totalPages),max=Math.min(pdf.numPages,remaining);totalPages+=max;
+        for(let n=1;n<=max;n++){if(status)status.textContent='OCR PDF '+(i+1)+'/'+files.length+' · Seite '+n+'/'+max+' …';const page=await pdf.getPage(n),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);await page.render({canvasContext:ctx,viewport:vp}).promise;const r=await worker.recognize(canvas);chunks.push('--- '+f.name+' · Seite '+n+' ---\n'+(r.data.text||'').trim());canvas.width=canvas.height=1;}
+        if(pdf.numPages>max)chunks.push('[Hinweis: OCR-Limit erreicht. Insgesamt werden höchstens 20 PDF-Seiten pro OCR-Durchlauf erkannt.]');
+      } else chunks.push('[OCR nicht unterstützt: '+f.name+']');
+    }
+    const text=chunks.filter(Boolean).join('\n\n').slice(0,20000);if(out)out.value=text;
+    const suggestion=docSuggestCategory(text);if(suggestion){const sel=document.getElementById('doc-category');if(sel)sel.value=suggestion;}
+    if(status)status.textContent=text?'Fertig · '+text.length+' Zeichen erkannt'+(suggestion?' · Kategorie vorgeschlagen: '+suggestion:' · Kategorie bitte prüfen.'):'Kein lesbarer Text erkannt.';
+  }catch(e){console.error('OCR',e);if(status)status.textContent='OCR fehlgeschlagen: '+e.message;showToast('OCR: '+e.message,'red')}
+}
+function docClearPdfPreview(clearPrepared=true){const wrap=document.getElementById('doc-pdf-preview-wrap'),preview=document.getElementById('doc-pdf-preview');if(preview)preview.innerHTML='';if(wrap)wrap.style.display='none';if(docPreviewUrl){URL.revokeObjectURL(docPreviewUrl);docPreviewUrl=null;}if(clearPrepared)docPreparedPdf=null;}
+async function docRenderPdfPreview(blob,pageCount){
+  const wrap=document.getElementById('doc-pdf-preview-wrap'),box=document.getElementById('doc-pdf-preview'),label=document.getElementById('doc-pdf-preview-label');
+  if(!wrap||!box)throw new Error('Vorschau-Bereich nicht gefunden.');
+  box.innerHTML='<div style="color:white;text-align:center;padding:18px;font-size:13px;">PDF-Vorschau wird gerendert …</div>';wrap.style.display='block';
+  try{
+    const pdfjs=await docLoadPdfJs();
+    const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),useWorkerFetch:false,isEvalSupported:false}).promise;
+    box.innerHTML='';
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n),base=page.getViewport({scale:1}),maxWidth=Math.max(280,Math.min(900,box.clientWidth-12)),scale=Math.min(2,maxWidth/base.width),vp=page.getViewport({scale});
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);canvas.style.cssText='display:block;width:100%;height:auto;background:white;border-radius:5px;';
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+      const pageWrap=document.createElement('div');pageWrap.style.cssText='background:#fff;border-radius:5px;overflow:hidden;';pageWrap.appendChild(canvas);box.appendChild(pageWrap);
+    }
+    if(label)label.textContent='PDF-Vorschau · '+pdf.numPages+' Seite(n) · '+(blob.size/1024/1024).toFixed(2)+' MB';
+  }catch(err){box.innerHTML='<div style="color:white;padding:16px;font-size:13px;">Die PDF-Datei wurde erstellt, aber die Vorschau konnte nicht angezeigt werden: '+esc(err.message||'Unbekannter Fehler')+'</div>';throw err;}
+}
+async function docPreparePdf(){
+  const files=docSelectedFiles.length?docSelectedFiles:Array.from(document.getElementById('doc-file')?.files||[]),status=document.getElementById('doc-ocr-status');
+  if(!files.length){showToast('Bitte zuerst mindestens ein Foto auswählen.','red');return}
+  if(files.some(f=>!f.type.startsWith('image/'))){showToast('Für das Zusammenfügen bitte ausschließlich Bilddateien auswählen. Ein vorhandenes PDF kann direkt gespeichert werden.','red');return}
+  if(files.length>30){showToast('Bitte höchstens 30 Fotos auf einmal auswählen.','red');return}
+  try{
+    if(status)status.textContent='PDF wird erstellt und Bilder werden komprimiert …';
+    const JsPDF=await docLoadPdfLib(),pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    const pageW=210,pageH=297,margin=8;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];if(status)status.textContent='PDF-Seite '+(i+1)+'/'+files.length+' wird vorbereitet …';
+      let bitmap;
+      try{bitmap=await createImageBitmap(f)}catch(e){throw new Error('Foto konnte nicht gelesen werden: '+f.name)}
+      const maxDim=2000,scale=Math.min(1,maxDim/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+      const data=canvas.toDataURL('image/jpeg',0.82),ratio=Math.min((pageW-2*margin)/canvas.width,(pageH-2*margin)/canvas.height),w=canvas.width*ratio,h=canvas.height*ratio,x=(pageW-w)/2,y=(pageH-h)/2;
+      if(i>0)pdf.addPage();pdf.addImage(data,'JPEG',x,y,w,h,undefined,'FAST');canvas.width=canvas.height=1;
+    }
+    const blob=pdf.output('blob');if(blob.size>DOC_MAX_BYTES)throw new Error('Das erstellte PDF ist größer als 20 MB. Bitte weniger Fotos auf einmal auswählen.');
+    const base=(files[0].name||'Dokument').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_').slice(0,70)||'Dokument';
+    docPreparedPdf=new File([blob],base+(files.length>1?'_mehrseitig':'')+'.pdf',{type:'application/pdf',lastModified:Date.now()});
+    docClearPdfPreview(false);docPreviewUrl=URL.createObjectURL(blob);
+    await docRenderPdfPreview(blob,files.length);
+    if(status)status.textContent='PDF fertig. Vorschau prüfen; beim Speichern wird das PDF statt der einzelnen Fotos hochgeladen.';
+  }catch(e){console.error('PDF-Erstellung',e);if(status)status.textContent='PDF-Erstellung fehlgeschlagen: '+e.message;showToast(e.message,'red')}
+}
+async function docUniqueDriveName(folderId,desiredName,usedNames){
+  const dot=desiredName.lastIndexOf('.'),stem=dot>0?desiredName.slice(0,dot):desiredName,ext=dot>0?desiredName.slice(dot):'';
+  let candidate=desiredName,n=2;
+  while(usedNames.has(candidate.toLocaleLowerCase())){candidate=stem+' ('+n+')'+ext;n++;}
+  usedNames.add(candidate.toLocaleLowerCase());return candidate;
+}
+async function docGetDriveNames(folderId){
+  const names=new Set();let path='/me/drive/items/'+folderId+'/children?$select=name&$top=200',pages=0;
+  while(path&&pages++<50){const page=await odGraph(path);(page.value||[]).forEach(x=>{if(x.name)names.add(String(x.name).toLocaleLowerCase())});const next=page['@odata.nextLink'];path=next?next.replace('https://graph.microsoft.com/v1.0',''):'';}
+  return names;
+}
+async function odUploadDocument(){
+  const uploadButton=document.getElementById('doc-upload-button');if(uploadButton?.disabled)return; if(uploadButton){uploadButton.disabled=true;uploadButton.textContent='⏳ Upload läuft …';}docSetUploadProgress(2,'Upload wird vorbereitet …','Dateien und Zielordner werden geprüft.');
+  try{
+    if(!odAccount&&!odMsal?.getAllAccounts?.().length)throw new Error('Bitte zuerst OneDrive verbinden.');
+    const files=docSelectedFiles.length?docSelectedFiles:Array.from(document.getElementById('doc-file')?.files||[]);if(!files.length)throw new Error('Bitte zuerst eine Datei auswählen.');
+    if(files.some(f=>f.type.startsWith('image/'))&&!files.every(f=>f.type.startsWith('image/')))throw new Error('Bitte Fotos nicht mit PDF- oder Office-Dateien mischen.');
+    const isImages=files.every(f=>f.type.startsWith('image/')),mode=document.getElementById('doc-save-format')?.value||'pdf';
+    let uploadFiles=[];
+    if(isImages&&mode==='pdf'){
+      if(!docPreparedPdf){await docPreparePdf();if(!docPreparedPdf)throw new Error('PDF konnte nicht erstellt werden. Bitte Vorschau prüfen und erneut versuchen.');}
+      uploadFiles=[docPreparedPdf];
+    }else uploadFiles=files;
+    if(uploadFiles.some(f=>f.size>DOC_MAX_BYTES))throw new Error('Maximal 20 MB pro Datei. Bitte Datei verkleinern.');
+    const category=document.getElementById('doc-category').value,chosenFolder=document.getElementById('doc-folder-select')?.value,folderId=chosenFolder||(await odEnsureCategoryFolder(category)),folderPath=docFolderCache.find(x=>x.id===chosenFolder)?.path||category,tags=(document.getElementById('doc-tags').value||'').split(',').map(x=>x.trim()).filter(Boolean),note=document.getElementById('doc-note').value.trim(),ocrValue=document.getElementById('doc-ocr-text').value.trim();
+    const nameBase=docCleanFileName(document.getElementById('doc-file-name')?.value||''),uploadedItems=[];
+    // Avoid accidental replacement of an existing OneDrive document: collect current names and add (2), (3), ... when needed.
+    const usedNames=await docGetDriveNames(folderId);
+    for(let i=0;i<uploadFiles.length;i++){
+      const file=uploadFiles[i];docSetUploadProgress(Math.round((i/uploadFiles.length)*90)+5,'Datei '+(i+1)+' von '+uploadFiles.length+' wird übertragen …',file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB. Der Upload-Dialog bleibt aktiv, bis OneDrive bestätigt.');let ext=(file.name.match(/\.[^.]+$/)||[''])[0];
+      let desired;
+      if(isImages&&mode==='pdf')desired=nameBase+'.pdf';
+      else if(isImages&&mode==='images')desired=nameBase+(uploadFiles.length>1?'_'+String(i+1).padStart(2,'0'):'')+ext;
+      else if(uploadFiles.length===1){desired=nameBase+(ext||'');}
+      else desired=file.name;
+      let safeName=await docUniqueDriveName(folderId,desired,usedNames);
+      const path='/me/drive/items/'+folderId+':/'+encodeURIComponent(safeName)+':/content';
+      const st=document.getElementById('doc-ocr-status');if(st)st.textContent='Upload '+(i+1)+'/'+uploadFiles.length+' zu OneDrive …';
+      const uploaded=await odGraph(path,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+      const d={id:'od_'+uploaded.id,driveItemId:uploaded.id,name:uploaded.name,webUrl:uploaded.webUrl,size:uploaded.size,category,folderPath,tags,note,ocrText:(ocrValue&&i===0?ocrValue:''),createdAt:uploaded.createdDateTime,modifiedAt:uploaded.lastModifiedDateTime,source:'onedrive'};
+      state.documents=docItems().filter(x=>x.driveItemId!==uploaded.id);state.documents.unshift(d);uploadedItems.push(d);
+      if(ocrValue&&i===0)docSetOcr(uploaded.id,ocrValue);
+    }
+    save('documents');docSetUploadProgress(100,'Upload abgeschlossen.','OneDrive hat '+uploadedItems.length+' Datei(en) bestätigt.');
+    document.getElementById('doc-file').value='';docSelectedFiles=[];document.getElementById('doc-file-name').value='';document.getElementById('doc-tags').value='';document.getElementById('doc-note').value='';document.getElementById('doc-ocr-text').value='';document.getElementById('doc-ocr-status').textContent='OCR läuft lokal im Browser, ohne KI.';
+    const info=document.getElementById('doc-file-info');if(info)info.textContent='Keine Datei ausgewählt.';docRenderSelectedFiles();docClearPdfPreview();docRender();if(uploadButton){uploadButton.disabled=false;uploadButton.textContent='☁️ Dokument in OneDrive speichern';}showToast(uploadedItems.length>1?uploadedItems.length+' Bilddateien in OneDrive/'+category+' gespeichert.':'Dokument in OneDrive/'+folderPath+' gespeichert.','green');
+  }catch(e){console.error(e);if(uploadButton){uploadButton.disabled=false;uploadButton.textContent='☁️ Dokument in OneDrive speichern';}docSetUploadProgress(0,'Upload nicht abgeschlossen.',e.message+' Du kannst es nach Prüfung erneut versuchen.');showToast(e.message,'red');const st=document.getElementById('doc-ocr-status');if(st)st.textContent=e.message}
+}
+const DOC_CATEGORIES=['Persönlich','Immobilien','Finanzen','Versicherungen','Fahrzeuge','Arbeit','Gesundheit','Verträge','Steuern','Sonstiges'];
+async function docRename(id){
+  const d=docItems().find(x=>x.id===id);if(!d||!d.driveItemId)return;
+  const proposed=prompt('Neuer Dateiname (mit Dateiendung):',d.name||'');if(proposed===null)return;
+  const name=String(proposed).trim();if(!name||/[\\/:*?"<>|\x00-\x1f]/.test(name)){showToast('Bitte einen gültigen Dateinamen eingeben.','red');return;}
+  try{const used=await docGetDriveNames((await odGraph('/me/drive/items/'+d.driveItemId+'?$select=parentReference')).parentReference.id);used.delete(String(d.name||'').toLocaleLowerCase());if(used.has(name.toLocaleLowerCase()))throw new Error('Dieser Dateiname ist in diesem Ordner bereits vorhanden.');const r=await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});d.name=r.name||name;d.modifiedAt=r.lastModifiedDateTime||new Date().toISOString();save('documents');docRender();showToast('Datei umbenannt.','green');}catch(e){showToast('Umbenennen fehlgeschlagen: '+e.message,'red')}
+}
+async function docMoveCategory(id){
+  const d=docItems().find(x=>x.id===id);if(!d||!d.driveItemId)return;
+  const current=DOC_CATEGORIES.indexOf(d.category||'Sonstiges');const choice=prompt('Zielkategorie:\n'+DOC_CATEGORIES.map((c,i)=>(i+1)+'. '+c).join('\n')+'\n\nAktuell: '+(d.category||'Sonstiges')+'\nNummer eingeben:',String(Math.max(1,current+1)));if(choice===null)return;
+  const n=Number(choice);if(!Number.isInteger(n)||n<1||n>DOC_CATEGORIES.length){showToast('Ungültige Kategorie.','red');return;}const category=DOC_CATEGORIES[n-1];if(category===d.category)return;
+  try{const target=await odEnsureCategoryFolder(category);await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});d.category=category;d.modifiedAt=new Date().toISOString();save('documents');docRender();showToast('Dokument nach '+category+' verschoben.','green');}catch(e){showToast('Verschieben fehlgeschlagen: '+e.message,'red')}
+}
+function docExportIndex(){
+  try{const data={format:'OneBook-Dokumentenindex',version:1,exportedAt:new Date().toISOString(),documents:docItems().map(d=>({id:d.id,driveItemId:d.driveItemId,name:d.name,webUrl:d.webUrl,size:d.size,category:d.category,folderPath:d.folderPath||'',tags:d.tags||[],note:d.note||'',ocrText:docGetOcr(d),createdAt:d.createdAt,modifiedAt:d.modifiedAt,source:d.source||'onedrive'}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='OneBook_Dokumentenindex_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast('Dokumentenindex exportiert. Die Originaldateien bleiben in OneDrive.','green');}catch(e){showToast('Export fehlgeschlagen: '+e.message,'red')}
+}
+async function odDeleteDocument(id){const d=docItems().find(x=>x.id===id);if(!d)return;const ok=await mConfirm('Dokument löschen?',`„${d.name}“ wird aus deinem OneDrive gelöscht und normalerweise in den OneDrive-Papierkorb verschoben. Bitte prüfe den Papierkorb, falls du sie wiederherstellen möchtest.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});try{localStorage.removeItem(docOcrKey(d.driveItemId||d.id))}catch(e){}state.documents=docItems().filter(x=>x.id!==id);save('documents');docRender();showToast('Dokument aus OneDrive gelöscht.','green')}catch(e){showToast(e.message,'red')}}
+async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
+async function odSignOut(){try{if(odMsal)await odMsal.logoutPopup({account:odAccount});odAccount=null;odFolderId=null;docRenderStatus();showToast('OneDrive getrennt.','green')}catch(e){showToast(e.message,'red')}}
+function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions');if(!status)return;const connected=!!odAccount;status.textContent=connected?'Verbunden mit '+(odAccount.username||'Microsoft-Konto')+'. Dateien liegen in Apps/OneBook/Dokumente in deiner Ordnerstruktur.':'Noch nicht verbunden. Anmeldung mit deinem privaten Microsoft-Konto.';const compact=document.getElementById('od-compact-state');if(compact)compact.textContent=connected?'Verbunden':'Nicht verbunden';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId()}
+function docRender(){const list=document.getElementById('doc-list');if(!list)return;const q=(document.getElementById('doc-search')?.value||'').toLowerCase(),cat=document.getElementById('doc-filter')?.value||'';let docs=docItems().filter(d=>(!cat||d.category===cat)&&(!q||[d.name,d.note,d.category,docGetOcr(d),...(d.tags||[])].join(' ').toLowerCase().includes(q)));document.getElementById('doc-count').textContent=docs.length+' Dokument'+(docs.length===1?'':'e');docRenderStatus();if(!docs.length){list.innerHTML='<div class="empty-state"><div class="icon">📁</div><p>Noch keine Dokumente verknüpft.<br>Verbinde OneDrive und lade dein erstes Dokument hoch.</p></div>';return}list.innerHTML=docs.map(d=>`<div class="settings-card" style="padding:12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div style="min-width:0;flex:1;"><div style="font-weight:700;overflow-wrap:anywhere;">📄 ${esc(d.name||'Dokument')}</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">${esc(d.folderPath||d.category||'Sonstiges')} · ${d.size? Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.tags?.length?`<div style="font-size:11px;color:var(--text3);">${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div style="font-size:12px;color:var(--text2);margin-top:6px;">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div style="font-size:11px;color:var(--text3);margin-top:5px;">OCR-Text lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div><div style="display:flex;gap:5px;flex-shrink:0;"><a class="btn btn-sm btn-primary" href="${esc(d.webUrl||'#')}" target="_blank" rel="noopener">Öffnen</a><button class="btn btn-sm btn-cancel" title="Umbenennen" onclick="docRename('${String(d.id).replace(/'/g,'')}')">✎</button><button class="btn btn-sm btn-cancel" title="Kategorie verschieben" onclick="docMoveCategory('${String(d.id).replace(/'/g,'')}')">↗</button><button class="btn btn-sm btn-cancel" title="Löschen" onclick="odDeleteDocument('${String(d.id).replace(/'/g,'')}')">✕</button></div></div></div>`).join('')}
+// Do not attempt silent sign-in or remote writes on app startup; the user initiates connection.
+document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('od-client-id');if(i)i.value=odClientId();});
+</script>
+
 </body>
 <footer style="text-align:center;padding:6px 0 8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.5px;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);z-index:90;">
   © 2026 C.&#8202;Flac · OneBook
@@ -16074,4 +16416,14 @@ function invSave(ev){
   }
 }
 async function invDelete(id){const x=invGetAll().find(z=>z.id===decodeURIComponent(id));if(!x)return;const ok=await showModal({icon:'📦',title:'Gegenstand löschen?',msg:`„${x.name}“ wird aus deinem Inventar entfernt.`,confirmText:'Löschen',cancelText:'Abbrechen',danger:true});if(!ok)return;tombstoneAdd(x.id);state.inventar=invGetAll().filter(z=>z.id!==x.id);save('inventar');invRender();showToast('Gegenstand gelöscht.','green');}
+</script>
+
+<script>
+// Restore only the locally cached Microsoft account so the OneDrive controls remain available after reload.
+setTimeout(()=>{if(document.getElementById('od-status'))odRestoreSession();},700);
+</script>
+
+<script>
+// V41.68: initialize the upload destination and selected-file summary without rendering code as page text.
+setTimeout(()=>{if(typeof docUpdateUploadDestination==='function')docUpdateUploadDestination();if(typeof docRenderSelectedFiles==='function')docRenderSelectedFiles();},0);
 </script>
