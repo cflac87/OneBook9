@@ -2883,7 +2883,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     }
 
 
-    /* V41.77 – Dokumentkarten: lesbare Breite und klar beschriftete Aktionen */
+    /* V41.78 – Ordneraktionen per langem Drücken und klarer Leerzustand */
     #module-dokumente #doc-list .doc-file-card{display:block!important;width:100%;min-width:0;box-sizing:border-box;padding:14px;margin:0 0 11px;border:1px solid var(--border);border-radius:16px;background:var(--surface, var(--card));overflow:hidden;}
     #module-dokumente #doc-list .doc-file-head{display:flex!important;align-items:flex-start;gap:11px;width:100%;min-width:0;}
     #module-dokumente #doc-list .doc-file-head>input{flex:0 0 20px;width:20px;height:20px;margin:3px 0 0;}
@@ -2895,6 +2895,17 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     #module-dokumente #doc-list .doc-file-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:8px 6px;white-space:normal;line-height:1.2;font-size:12px;}
     #module-dokumente #doc-list .doc-file-actions .doc-delete-action{border-color:rgba(239,68,68,.45);color:#ef7777;}
     @media(min-width:520px){#module-dokumente #doc-list .doc-file-actions{grid-template-columns:repeat(4,minmax(0,1fr));}}
+    #module-dokumente .doc-folder-tile{min-height:54px!important;padding:11px 12px!important;font-size:14px;line-height:1.35;}
+    #module-dokumente .doc-folder-hint{display:inline-block;font-size:10px;color:var(--text3);font-weight:400;}
+    #module-dokumente .doc-empty-state{padding:24px 12px;text-align:center;color:var(--text2);}
+    #module-dokumente .doc-empty-state .icon{font-size:34px;margin-bottom:8px;}
+    .doc-action-overlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box;}
+    .doc-action-sheet{width:min(100%,520px);padding:14px;border:1px solid var(--border);border-radius:20px;background:var(--card,var(--surface));box-shadow:0 12px 50px rgba(0,0,0,.4);display:grid;gap:8px;max-height:85vh;overflow:auto;}
+    .doc-action-sheet-grip{width:42px;height:4px;border-radius:99px;background:var(--text3);opacity:.55;margin:0 auto 5px;}
+    .doc-action-sheet-title{font-size:17px;font-weight:750;overflow-wrap:anywhere;}
+    .doc-action-sheet-subtitle{font-size:12px;color:var(--text2);overflow-wrap:anywhere;margin-top:-5px;margin-bottom:4px;}
+    .doc-action-sheet .btn{min-height:46px;justify-content:flex-start;text-align:left;padding:10px 13px;}
+    .doc-action-sheet .doc-folder-delete{color:#ef7777;border-color:rgba(239,68,68,.45);}
 
   </style>
   <div class="doc-helpbar"><span style="font-size:22px;">💡</span><div><strong>Deine Dokumente – schnell verwalten</strong>Ordner öffnen, Dokument suchen oder über „Dokument hinzufügen“ ein neues Dokument speichern.</div></div>
@@ -12951,7 +12962,7 @@ function docRender(){
    docs.forEach(d=>{let p=docFolderPath(d);while(p.includes('/')){p=p.slice(0,p.lastIndexOf('/'));if(p)paths.add(p);}});
    const current=docCurrentFolder,children=[...paths].filter(p=>{const parent=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';return parent===current;}).sort((a,b)=>a.localeCompare(b,'de'));
    const shownDocs=docs.filter(d=>docFolderPath(d)===current);
-   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:10px;">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/')).length;return `<button class="btn btn-sm btn-cancel" style="text-align:left;white-space:normal;" onclick="docOpenFolder(decodeURIComponent('${encodeURIComponent(p)}'))">📁 ${esc(name)} <span style="color:var(--text2);">(${count})</span></button>`}).join('')}</div>`:''}`;}
+   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:10px;">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/')).length;return `<button class="btn btn-sm btn-cancel doc-folder-tile" style="text-align:left;white-space:normal;touch-action:pan-y;" onclick="docFolderTileClick(decodeURIComponent('${encodeURIComponent(p)}'))" onpointerdown="docFolderPressStart(event,decodeURIComponent('${encodeURIComponent(p)}'))" onpointerup="docFolderPressEnd()" onpointerleave="docFolderPressEnd()" onpointercancel="docFolderPressEnd()" oncontextmenu="event.preventDefault();docShowFolderActions(decodeURIComponent('${encodeURIComponent(p)}'))">📁 ${esc(name)} <span style="color:var(--text2);">(${count})</span><span class="doc-folder-hint"> · halten für Aktionen</span></button>`}).join('')}</div>`:''}`;}
    docs=shownDocs;
  } else {if(folderBox)folderBox.style.display='none';}
  const today=new Date();today.setHours(0,0,0,0);const soon=new Date(today);soon.setDate(soon.getDate()+30);
@@ -12960,13 +12971,46 @@ function docRender(){
  const rem=document.getElementById('doc-reminders');if(rem){rem.style.display=(due.length||overdue.length)?'block':'none';rem.innerHTML=`<strong>⏰ Erinnerungen</strong><div class="doc-subtle" style="margin-top:5px;">${overdue.length?`🔴 ${overdue.length} abgelaufen`:''}${overdue.length&&due.length?' · ':''}${due.length?`🟠 ${due.length} innerhalb der nächsten 30 Tage`:''}</div>${[...overdue,...due].slice(0,5).map(d=>`<div style="font-size:12px;margin-top:4px;">${overdue.includes(d)?'🔴':'🟠'} ${esc(d.name)} · ${esc(d.expiryDate)}</div>`).join('')}`;}
  const total=docs.length;document.getElementById('doc-count').textContent=total+' Dokument'+(total===1?'':'e');docRenderStatus();
  const pages=Math.max(1,Math.ceil(total/docPageSize));docCurrentPage=Math.min(docCurrentPage,pages);const from=(docCurrentPage-1)*docPageSize,pageDocs=docs.slice(from,from+docPageSize);
- if(!total){list.innerHTML='<div class="empty-state"><div class="icon">📁</div><p>'+(q?'Keine passenden Dokumente gefunden.':'In diesem Ordner liegen noch keine Dokumente.')+'</p></div>';if(pager)pager.style.display='none';return;}
+ if(!total){
+   const hasFolderTiles=!!(folderBox&&folderBox.style.display!=='none'&&folderBox.querySelector('.doc-folder-tile'));
+   const msg=q?'Keine passenden Dokumente gefunden.':(docCurrentFolder?(hasFolderTiles?'In diesem Ordner liegen noch keine Dokumente direkt. Öffne einen Unterordner oder füge hier eine Datei hinzu.':'Dieser Ordner ist noch leer. Du kannst über „Dokument hinzufügen“ Dateien hier speichern.'):(hasFolderTiles?'Wähle oben einen Ordner aus, um dessen Dokumente zu sehen.':'Noch keine Dokumente vorhanden. Lege einen Ordner an oder füge dein erstes Dokument hinzu.'));
+   list.innerHTML=`<div class="empty-state doc-empty-state"><div class="icon">${hasFolderTiles&&!docCurrentFolder?'🗂️':'📁'}</div><p>${msg}</p></div>`;
+   if(pager)pager.style.display='none';docRenderBulkToolbar();return;
+ }
  list.innerHTML=pageDocs.map(d=>{const id=String(d.id).replace(/'/g,''),isPreviewable=/\.(pdf|png|jpe?g|gif|webp)$/i.test(d.name||''),checked=docSelectedIds.has(d.id);return `<article class="doc-file-card"><div class="doc-file-head"><input type="checkbox" aria-label="Dokument auswählen" ${checked?'checked':''} onchange="docToggleSelect('${id}',this.checked)"><div class="doc-file-main"><div class="doc-file-name">${d.favorite?'⭐ ':''}📄 ${esc(d.name||'Dokument')}</div><div class="doc-file-meta">📁 ${esc(d.folderPath||d.category||'Sonstiges')}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.documentDate?`<div class="doc-file-meta">📅 Dokumentdatum: ${esc(d.documentDate)}</div>`:''}${d.expiryDate?`<div class="doc-file-meta">⏳ Ablaufdatum: ${esc(d.expiryDate)}</div>`:''}${d.tags?.length?`<div class="doc-file-meta">🏷️ ${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div class="doc-file-note">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div class="doc-file-meta">Texterkennung lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div></div><div class="doc-file-actions">${isPreviewable?`<button class="btn btn-sm btn-primary" onclick="docPreview('${id}')">👁 Vorschau</button>`:''}<button class="btn btn-sm btn-cancel" onclick="docToggleFavorite('${id}')">${d.favorite?'⭐ Favorit':'☆ Favorit'}</button><button class="btn btn-sm btn-cancel" onclick="docEditDetails('${id}')">📝 Details</button><button class="btn btn-sm btn-cancel" onclick="docDownload('${id}')">⬇ Download</button><button class="btn btn-sm btn-cancel" onclick="docOpenExternal('${id}')">↗ Öffnen</button><button class="btn btn-sm btn-cancel" onclick="docRename('${id}')">✎ Umbenennen</button><button class="btn btn-sm btn-cancel" onclick="docMoveCategory('${id}')">📂 Verschieben</button><button class="btn btn-sm btn-cancel doc-delete-action" onclick="odDeleteDocument('${id}')">🗑 Löschen</button></div></article>`}).join('');
  docRenderBulkToolbar();
  if(pager){pager.style.display='block';pager.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;"><label style="font-size:13px;color:var(--text2);">${from+1}–${Math.min(from+docPageSize,total)} von ${total}</label><label style="font-size:13px;display:flex;gap:6px;align-items:center;">Pro Seite <select class="doc-field" style="width:auto;padding:6px;" onchange="docSetPageSize(this.value)"><option value="10" ${docPageSize===10?'selected':''}>10</option><option value="25" ${docPageSize===25?'selected':''}>25</option><option value="50" ${docPageSize===50?'selected':''}>50</option><option value="100" ${docPageSize===100?'selected':''}>100</option><option value="200" ${docPageSize===200?'selected':''}>200</option></select></label><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-cancel" onclick="docChangePage(-1)" ${docCurrentPage<=1?'disabled':''}>‹ Zurück</button><span style="font-size:13px;align-self:center;">Seite ${docCurrentPage}/${pages}</span><button class="btn btn-sm btn-cancel" onclick="docChangePage(1)" ${docCurrentPage>=pages?'disabled':''}>Weiter ›</button></div></div>`;}
 }
 
 let docSelectedIds=new Set();
+// Ordner per kurzem Tippen öffnen, per langem Drücken verwalten.
+let docFolderPressTimer=null,docFolderLongPressed=false;
+function docFolderPressStart(ev,path){
+  if(ev&&ev.pointerType==='mouse')return;
+  docFolderLongPressed=false;clearTimeout(docFolderPressTimer);
+  docFolderPressTimer=setTimeout(()=>{docFolderLongPressed=true;docShowFolderActions(path);},620);
+}
+function docFolderPressEnd(){clearTimeout(docFolderPressTimer);docFolderPressTimer=null;}
+function docFolderTileClick(path){if(docFolderLongPressed){docFolderLongPressed=false;return;}docOpenFolder(path);}
+function docShowFolderActions(path){
+  docFolderPressEnd();
+  const f=(docFolderCache||[]).find(x=>String(x.path||'').replace(/^\/+|\/+$/g,'')===path);
+  if(!f){showToast('Dieser Ordner kann gerade nicht bearbeitet werden. Bitte OneDrive aktualisieren.','red');return;}
+  const old=document.getElementById('doc-folder-action-sheet');if(old)old.remove();
+  const overlay=document.createElement('div');overlay.id='doc-folder-action-sheet';overlay.className='doc-action-overlay';
+  overlay.innerHTML=`<div class="doc-action-sheet" role="dialog" aria-modal="true" aria-label="Ordneraktionen"><div class="doc-action-sheet-grip"></div><div class="doc-action-sheet-title">📁 ${esc(f.name||path.split('/').pop())}</div><div class="doc-action-sheet-subtitle">${esc(path)}</div><button type="button" class="btn btn-primary" data-action="open">📂 Ordner öffnen</button><button type="button" class="btn btn-cancel" data-action="rename">✏️ Umbenennen</button><button type="button" class="btn btn-cancel" data-action="subfolder">＋ Unterordner erstellen</button><button type="button" class="btn btn-cancel" data-action="move">↗ Verschieben / Kategorie ändern</button><button type="button" class="btn btn-cancel doc-folder-delete" data-action="delete">🗑 Löschen</button><button type="button" class="btn btn-cancel" data-action="close">Abbrechen</button></div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+  overlay.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const action=btn.dataset.action;overlay.remove();
+    const sel=document.getElementById('doc-folder-select');if(sel){sel.value=f.id;docFolderChanged();}
+    if(action==='open')docOpenFolder(path);
+    if(action==='rename')await docRenameFolder();
+    if(action==='subfolder')await docCreateFolder();
+    if(action==='move')await docMoveFolderToCategory();
+    if(action==='delete')await docDeleteFolder();
+  }));
+  document.body.appendChild(overlay);
+}
 function docToggleFavorite(id){const d=docItems().find(x=>x.id===id);if(!d)return;d.favorite=!d.favorite;save('documents');docRender();}
 function docEditDetails(id){const d=docItems().find(x=>x.id===id);if(!d)return;const date=prompt('Dokumentdatum (JJJJ-MM-TT):',d.documentDate||'');if(date===null)return;const expiry=prompt('Ablauf-/Erinnerungsdatum (JJJJ-MM-TT, leer = keine Erinnerung):',d.expiryDate||'');if(expiry===null)return;const note=prompt('Notiz:',d.note||'');if(note===null)return;const tags=prompt('Schlagwörter (mit Komma trennen):',(d.tags||[]).join(', '));if(tags===null)return;const valid=v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v);if(!valid(date.trim())||!valid(expiry.trim()))return showToast('Bitte Datumsangaben im Format JJJJ-MM-TT eingeben.','red');d.documentDate=date.trim();d.expiryDate=expiry.trim();d.note=note.trim();d.tags=tags.split(',').map(x=>x.trim()).filter(Boolean);d.updatedAt=Date.now();save('documents');docRender();showToast('Dokumentdetails gespeichert.','green');}
 function docToggleSelect(id,on){if(on)docSelectedIds.add(id);else docSelectedIds.delete(id);docRenderBulkToolbar();}
