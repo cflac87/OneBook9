@@ -2934,13 +2934,22 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     .doc-action-sheet-subtitle{font-size:12px;color:var(--text2);overflow-wrap:anywhere;margin-top:-5px;margin-bottom:4px;}
     .doc-action-sheet .btn{min-height:46px;justify-content:flex-start;text-align:left;padding:10px 13px;}
     .doc-action-sheet .doc-folder-delete{color:#ef7777;border-color:rgba(239,68,68,.45);}
+    /* Speicherort-Auswahl: bewusst einspaltig, damit auch lange Beschriftungen
+       auf schmalen Android-Ansichten niemals ineinanderlaufen oder abgeschnitten werden. */
+    #doc-storage-provider-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;}
+    #doc-storage-provider-card .doc-provider-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0;}
+    #doc-storage-provider-card .doc-provider-choice{box-sizing:border-box;display:flex;width:100%;min-width:0;max-width:100%;min-height:58px;padding:11px 12px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4;text-align:center;justify-content:center;align-items:center;flex-wrap:wrap;}
+    #doc-storage-provider-card .doc-provider-choice small{display:block;flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35;margin-top:3px;font-size:12px;}
+    #doc-storage-provider-card .doc-subtle{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.5;}
+    #doc-local-folder-controls>div:last-child{min-width:0;}
+    #doc-local-folder-controls button{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 
   </style>
   <div class="doc-helpbar"><span style="font-size:22px;">💡</span><div><strong>Deine Dokumente – einfach organisiert</strong>Ordner antippen zum Öffnen. Über ⋮ findest du die Ordneraktionen. Neue Dateien kannst du direkt im gewünschten Zielordner speichern.</div></div>
   <section class="doc-card" id="doc-storage-provider-card" style="margin-bottom:12px;">
     <div class="doc-section-title">🗄️ Speicherort auswählen</div>
     <div class="doc-subtle" style="margin:4px 0 10px;">Lege fest, wo neue Dokumente gespeichert werden. Deine vorhandenen OneDrive-Dateien bleiben unverändert.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+    <div class="doc-provider-grid">
       <button type="button" class="btn btn-cancel doc-provider-choice" data-provider="onedrive" onclick="docSetStorageProvider('onedrive')">☁️ OneDrive<br><small>Geräteübergreifend</small></button>
       <button type="button" class="btn btn-cancel doc-provider-choice" data-provider="local" onclick="docSetStorageProvider('local')">📱 Lokal auf diesem Gerät<br><small>Ohne Cloud-Anmeldung</small></button>
       <button type="button" class="btn btn-cancel doc-provider-choice" data-provider="server" onclick="docSetStorageProvider('server')">🖥️ Eigener Cloud-Server<br><small>Demnächst verfügbar</small></button>
@@ -3003,7 +3012,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     <summary class="doc-section-title">＋ Dokument hinzufügen <span class="doc-subtle">Auswählen, ablegen, fertig</span></summary>
     <div style="margin-top:12px;">
     <div id="doc-upload-destination" class="doc-destination-hint doc-current-target" role="status" aria-live="polite" style="padding:10px 12px;margin:0 0 12px;border:1px solid var(--border);border-radius:11px;background:rgba(95,190,195,.10);font-size:13px;">📂 Speicherort: passender Kategorieordner</div>
-    <div style="padding:12px;margin:0 0 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);">
+    <div id="doc-upload-target-box" style="padding:12px;margin:0 0 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);">
       <div style="font-weight:750;margin-bottom:7px;">📁 Wohin soll das Dokument?</div>
       <label class="doc-field-label" for="doc-upload-folder-select">Zielordner auswählen</label>
       <select id="doc-upload-folder-select" class="doc-field" onchange="docUploadFolderChanged()" style="margin-bottom:8px;">
@@ -12894,7 +12903,7 @@ function docItems(){if(!Array.isArray(state.documents))state.documents=[];return
 const DOC_STORAGE_PROVIDER_KEY='ob_doc_storage_provider_v1';
 function docStorageProvider(){try{return localStorage.getItem(DOC_STORAGE_PROVIDER_KEY)||'onedrive'}catch(e){return 'onedrive'}}
 function docSetStorageProvider(provider){if(!['onedrive','local','server'].includes(provider))return;if(provider==='server'){showToast('Der eigene Cloud-Server ist als nächster Ausbau vorgemerkt. Noch werden dort keine Dateien gespeichert.','');return;}try{localStorage.setItem(DOC_STORAGE_PROVIDER_KEY,provider)}catch(e){}docUpdateStorageProviderUI();}
-function docUpdateStorageProviderUI(){const p=docStorageProvider(),info=document.getElementById('doc-storage-provider-info'),od=document.getElementById('doc-onedrive-connection'),btn=document.getElementById('doc-upload-button'),localBox=document.getElementById('doc-local-folder-controls');document.querySelectorAll('.doc-provider-choice').forEach(b=>{const active=b.dataset.provider===p;b.style.borderColor=active?'var(--accent)':'var(--border)';b.style.background=active?'rgba(93,190,195,.18)':'var(--surface2)';b.setAttribute('aria-pressed',active?'true':'false');});if(info)info.textContent=p==='local'?'📱 Lokal ausgewählt: Dateien bleiben auf diesem Gerät. Mit einem ausgewählten Geräteordner kann OneBook sie – sofern vom Browser unterstützt – direkt als normale Dateien ablegen.':'☁️ OneDrive ausgewählt: Dateien werden in deinem OneDrive-App-Ordner gespeichert und sind auf deinen angemeldeten Geräten verfügbar.';if(od)od.style.display=p==='onedrive'?'':'none';if(localBox)localBox.style.display=p==='local'?'block':'none';if(btn)btn.textContent=p==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';if(p==='local')docUpdateLocalFolderStatus();}
+function docUpdateStorageProviderUI(){const p=docStorageProvider(),info=document.getElementById('doc-storage-provider-info'),od=document.getElementById('doc-onedrive-connection'),btn=document.getElementById('doc-upload-button'),localBox=document.getElementById('doc-local-folder-controls'),targetBox=document.getElementById('doc-upload-target-box');document.querySelectorAll('.doc-provider-choice').forEach(b=>{const active=b.dataset.provider===p;b.style.borderColor=active?'var(--accent)':'var(--border)';b.style.background=active?'rgba(93,190,195,.18)':'var(--surface2)';b.setAttribute('aria-pressed',active?'true':'false');});if(info)info.textContent=p==='local'?'📱 Lokal ausgewählt: Neue Dateien werden auf diesem Gerät gespeichert – im gewählten Geräteordner oder ersatzweise im internen OneBook-Speicher.':'☁️ OneDrive ausgewählt: Neue Dateien werden in deinem OneDrive-App-Ordner gespeichert und sind auf deinen angemeldeten Geräten verfügbar.';if(od)od.style.display=p==='onedrive'?'':'none';if(localBox)localBox.style.display=p==='local'?'block':'none';if(targetBox)targetBox.style.display='';if(btn)btn.textContent=p==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';if(p==='local'){docUpdateLocalFolderStatus();try{const a=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]');docFolderCache=a.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));}catch(e){docFolderCache=[];}}docRenderFolderSelect();docUpdateUploadDestination();if(typeof docRender==='function')docRender();}
 let docLocalDbPromise=null;
 function docLocalDb(){if(docLocalDbPromise)return docLocalDbPromise;docLocalDbPromise=new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Lokaler Browserspeicher wird nicht unterstützt.'));return;}const req=indexedDB.open('OneBookDocumentStore',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'});if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Lokaler Speicher konnte nicht geöffnet werden.'));});return docLocalDbPromise;}
 async function docLocalSettingGet(key){const db=await docLocalDb();return new Promise((resolve,reject)=>{const r=db.transaction('settings','readonly').objectStore('settings').get(key);r.onsuccess=()=>resolve(r.result?.value??null);r.onerror=()=>reject(r.error);});}
@@ -12972,6 +12981,13 @@ function docUploadUseCurrentFolder(){
 }
 async function docCreateUploadFolder(){
   try{
+    if(docStorageProvider()==='local'){
+      const chosen=document.getElementById('doc-upload-folder-select')?.value||'',parentPath=docFolderCache.find(x=>x.id===chosen)?.path||(docCurrentFolder||document.getElementById('doc-category')?.value||'Sonstiges');
+      const name=await mPrompt('Neuen lokalen Ordner anlegen','Der Ordner wird lokal hier angelegt: '+parentPath,'','Name des neuen Ordners');if(name===null)return;const n=String(name).trim();if(!n||/[\\/:*?"<>|\x00-\x1f]/.test(n))throw new Error('Bitte einen gültigen Ordnernamen eingeben.');
+      const path=parentPath+'/'+n;let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}if(saved.includes(path))throw new Error('Diesen lokalen Ordner gibt es bereits.');
+      const root=await docLocalRootHandle();if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Geräteordner-Zugriff freigeben.');const parent=await docLocalDirectoryForPath(root,parentPath);await parent.getDirectoryHandle(n,{create:true});}
+      saved.push(path);localStorage.setItem('ob_local_doc_folders_v1',JSON.stringify(saved));docFolderCache=saved.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));docRenderFolderSelect();const up=document.getElementById('doc-upload-folder-select');if(up)up.value='localfolder:'+path;const mg=document.getElementById('doc-folder-select');if(mg)mg.value='localfolder:'+path;docUpdateUploadDestination();docRender();showToast('Lokaler Ordner angelegt und als Speicherziel ausgewählt.','green');return;
+    }
     await odEnsureFolder();
     const category=document.getElementById('doc-category')?.value||'Sonstiges';
     const chosen=document.getElementById('doc-upload-folder-select')?.value||'';
@@ -12992,12 +13008,14 @@ async function docCreateUploadFolder(){
   }catch(e){showToast('Ordner konnte nicht angelegt werden: '+(e.message||'Unbekannter Fehler'),'red');}
 }
 function docUpdateUploadDestination(){
-  const id=document.getElementById('doc-upload-folder-select')?.value||document.getElementById('doc-folder-select')?.value||'';
-  const f=docFolderCache.find(x=>x.id===id),cat=document.getElementById('doc-category')?.value||'Kategorie';
-  const path=f?f.path:cat,h=document.getElementById('doc-upload-destination');
-  if(h)h.textContent='📂 Speicherort: OneDrive / Dokumente / '+path+(f?'':' · automatisch');
+  const provider=docStorageProvider(),id=document.getElementById('doc-upload-folder-select')?.value||document.getElementById('doc-folder-select')?.value||'',f=docFolderCache.find(x=>x.id===id),cat=document.getElementById('doc-category')?.value||'Kategorie';
+  const path=f?f.path:(docCurrentFolder||cat),h=document.getElementById('doc-upload-destination');
+  if(h){if(provider==='local'){h.textContent='📱 Speicherort: Gerät / '+path+(f?'':' · Kategorieordner');}else{h.textContent='☁️ Speicherort: OneDrive / Dokumente / '+path+(f?'':' · automatisch');}}
   const hint=document.getElementById('doc-upload-folder-hint');
-  if(hint)hint.textContent=f?'Standard ist dein aktueller Ordner „'+f.path+'“. Du kannst das Ziel hier ändern.':'Wähle einen Ordner oder nutze den Kategorieordner „'+cat+'“. ';
+  if(hint){if(provider==='local')hint.textContent=f?'Die Datei wird lokal im Geräteordner „'+f.path+'“ abgelegt.':'Die Datei wird lokal im Kategorieordner „'+path+'“ abgelegt.';else hint.textContent=f?'Die Datei wird in OneDrive im Ordner „'+f.path+'“ gespeichert.':'Wähle einen OneDrive-Ordner oder nutze den Kategorieordner „'+cat+'“.';}
+  const label=document.querySelector('#doc-upload-target-box .doc-field-label');if(label)label.textContent=provider==='local'?'Lokalen Zielordner auswählen':'OneDrive-Zielordner auswählen';
+  const title=document.querySelector('#doc-upload-target-box > div:first-child');if(title)title.textContent=provider==='local'?'📱 Wohin lokal speichern?':'☁️ Wohin soll das Dokument?';
+  const select=document.getElementById('doc-upload-folder-select');if(select){const first=provider==='local'?'Automatisch: Kategorieordner':'Automatisch: OneDrive-Kategorieordner';if(select.options.length)select.options[0].textContent=first;}
 }
 function docFolderChanged(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);const h=document.getElementById('doc-folder-hint');if(h)h.textContent=f?'Speicherziel: Dokumente/'+f.path:'Speicherziel: automatisch gewählter Kategorieordner.';docUpdateUploadDestination();}
 function docCategoryChanged(){
@@ -13268,7 +13286,7 @@ async function odUploadDocument(){
       uploadFiles=[docPreparedPdf];
     }else uploadFiles=files;
     if(uploadFiles.some(f=>f.size>DOC_MAX_BYTES))throw new Error('Maximal 20 MB pro Datei. Bitte Datei verkleinern.');
-    const category=document.getElementById('doc-category').value,chosenFolder=document.getElementById('doc-upload-folder-select')?.value||document.getElementById('doc-folder-select')?.value,folderId=storageProvider==='onedrive'?(chosenFolder||(await odEnsureCategoryFolder(category))):null,folderPath=storageProvider==='onedrive'?(docFolderCache.find(x=>x.id===chosenFolder)?.path||category):(docCurrentFolder||category),tags=(document.getElementById('doc-tags').value||'').split(',').map(x=>x.trim()).filter(Boolean),note=document.getElementById('doc-note').value.trim(),ocrValue=document.getElementById('doc-ocr-text').value.trim();
+    const category=document.getElementById('doc-category').value,chosenFolder=document.getElementById('doc-upload-folder-select')?.value||document.getElementById('doc-folder-select')?.value,folderId=storageProvider==='onedrive'?(chosenFolder||(await odEnsureCategoryFolder(category))):null,folderPath=docFolderCache.find(x=>x.id===chosenFolder)?.path||(docCurrentFolder||category),tags=(document.getElementById('doc-tags').value||'').split(',').map(x=>x.trim()).filter(Boolean),note=document.getElementById('doc-note').value.trim(),ocrValue=document.getElementById('doc-ocr-text').value.trim();
     const nameBase=docCleanFileName(document.getElementById('doc-file-name')?.value||''),uploadedItems=[];
     // Doppelte Dateinamen werden im jeweiligen Speicherort erkannt.
     const usedNames=storageProvider==='onedrive'?await docGetDriveNames(folderId):new Set(docItems().filter(d=>d.source==='local'&&docFolderPath(d)===folderPath&&!d.trashedAt).map(d=>String(d.name||'').toLocaleLowerCase()));
@@ -13298,7 +13316,7 @@ async function odUploadDocument(){
       }
       state.documents=docItems().filter(x=>x.id!==d.id);state.documents.unshift(d);uploadedItems.push(d);
     }
-    save('documents');docCurrentFolder=folderPath;docCurrentPage=1;docSetUploadTargetToCurrentFolder();const categoryFilter=document.getElementById('doc-filter');if(categoryFilter)categoryFilter.value='';const favoritesFilter=document.getElementById('doc-favorites-only');if(favoritesFilter)favoritesFilter.checked=false;const searchFilter=document.getElementById('doc-search');if(searchFilter)searchFilter.value='';docSetUploadProgress(100,'Speichern abgeschlossen.',storageProvider==='local'?'Datei(en) wurden lokal auf diesem Gerät gespeichert.':'OneDrive hat '+uploadedItems.length+' Datei(en) bestätigt.');
+    save('documents');docCurrentFolder=folderPath;docCurrentPage=1;docSetUploadTargetToCurrentFolder();const categoryFilter=document.getElementById('doc-filter');if(categoryFilter)categoryFilter.value='';const favoritesFilter=document.getElementById('doc-favorites-only');if(favoritesFilter)favoritesFilter.checked=false;const searchFilter=document.getElementById('doc-search');if(searchFilter)searchFilter.value='';docSetUploadProgress(100,'Speichern abgeschlossen.',storageProvider==='local'?'Datei(en) wurden lokal auf diesem Gerät gespeichert (Geräteordner, falls verbunden; sonst interner OneBook-Speicher).':'OneDrive hat '+uploadedItems.length+' Datei(en) bestätigt.');
     document.getElementById('doc-file').value='';docSelectedFiles=[];document.getElementById('doc-file-name').value='';document.getElementById('doc-tags').value='';document.getElementById('doc-note').value='';document.getElementById('doc-ocr-text').value='';document.getElementById('doc-ocr-status').textContent='OCR läuft lokal im Browser, ohne KI.';
     const info=document.getElementById('doc-file-info');if(info)info.textContent='Keine Datei ausgewählt.';docRenderSelectedFiles();docClearPdfPreview();docRender();if(uploadButton){uploadButton.disabled=false;uploadButton.textContent=docStorageProvider()==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';}showToast(uploadedItems.length+' Datei(en) '+(storageProvider==='local'?'lokal auf diesem Gerät':'in OneDrive')+' gespeichert.','green');
   }catch(e){console.error(e);if(uploadButton){uploadButton.disabled=false;uploadButton.textContent=docStorageProvider()==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';}docSetUploadProgress(0,'Upload nicht abgeschlossen.',e.message+' Du kannst es nach Prüfung erneut versuchen.');showToast(e.message,'red');const st=document.getElementById('doc-ocr-status');if(st)st.textContent=e.message}
