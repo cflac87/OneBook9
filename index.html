@@ -3013,6 +3013,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
             <polygon id="doc-scan-poly" points="60,60 940,60 940,940 60,940" fill="rgba(93,190,195,.10)" stroke="#65d5d5" stroke-width="5"/>
             <g id="doc-scan-handles"></g>
           </svg>
+          <canvas id="doc-scan-lens" aria-hidden="true" style="display:none;position:absolute;z-index:5;width:144px;height:144px;border:3px solid #65d5d5;border-radius:50%;background:#fff;box-shadow:0 5px 22px #000b;pointer-events:none;"></canvas>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
           <button type="button" class="btn btn-cancel" onclick="docScanReset()">↺ Zurücksetzen</button>
@@ -12988,7 +12989,7 @@ function docScanStart(index){
   docScanFileIndex=index;docScanPoints=[[60,60],[940,60],[940,940],[60,940]];
   const panel=document.getElementById('doc-scan-panel'),canvas=document.getElementById('doc-scan-canvas'),status=document.getElementById('doc-scan-status');
   const img=new Image(),url=URL.createObjectURL(f);
-  img.onload=()=>{docScanImage=img;const maxW=1400,scale=Math.min(1,maxW/img.naturalWidth);canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);docScanRenderHandles();panel.style.display='block';if(status)status.textContent='Seite '+(index+1)+' von '+docSelectedFiles.filter(x=>x.type.startsWith('image/')).length+' · Eckpunkte bei Bedarf anpassen.';};
+  img.onload=()=>{docScanImage=img;const maxW=1800,scale=Math.min(1,maxW/img.naturalWidth);canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d',{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);docScanRenderHandles();panel.style.display='block';if(status)status.textContent='Seite '+(index+1)+' von '+docSelectedFiles.filter(x=>x.type.startsWith('image/')).length+' · Eckpunkte bei Bedarf anpassen.';};
   img.onerror=()=>{URL.revokeObjectURL(url);showToast('Bild konnte nicht für den Zuschnitt geöffnet werden.','red')};img.src=url;
 }
 function docScanRenderHandles(){
@@ -12999,16 +13000,33 @@ function docScanRenderHandles(){
 (function(){
  const svg=document.getElementById('doc-scan-overlay');if(!svg)return;
  const point=e=>{const r=svg.getBoundingClientRect();return [Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(1000,(e.clientY-r.top)/r.height*1000))]};
- svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-i]');if(!t)return;docScanDrag=Number(t.dataset.i);svg.setPointerCapture(e.pointerId);e.preventDefault()});
- svg.addEventListener('pointermove',e=>{if(docScanDrag<0)return;docScanPoints[docScanDrag]=point(e);docScanRenderHandles();e.preventDefault()});
- const end=()=>{docScanDrag=-1};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ const lens=document.getElementById('doc-scan-lens');
+ function updateLens(e,p){
+   if(!lens||!docScanImage)return;
+   const host=svg.parentElement,hr=host.getBoundingClientRect(),sr=svg.getBoundingClientRect();
+   const x=p[0]/1000*docScanImage.naturalWidth,y=p[1]/1000*docScanImage.naturalHeight;
+   const size=120,zoom=2.8,ctx=lens.getContext('2d');lens.width=288;lens.height=288;
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,288,288);
+   ctx.drawImage(docScanImage,Math.max(0,x-size/2),Math.max(0,y-size/2),Math.min(size,docScanImage.naturalWidth),Math.min(size,docScanImage.naturalHeight),0,0,288,288);
+   ctx.strokeStyle='#e53935';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(144,112);ctx.lineTo(144,176);ctx.moveTo(112,144);ctx.lineTo(176,144);ctx.stroke();
+   const left=e.clientX-hr.left+22,top=e.clientY-hr.top-158;
+   lens.style.left=Math.max(4,Math.min(hr.width-148,left))+'px';
+   lens.style.top=Math.max(4,Math.min(hr.height-148,top))+'px';lens.style.display='block';
+ }
+ svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-i]');if(!t)return;docScanDrag=Number(t.dataset.i);svg.setPointerCapture(e.pointerId);const p=point(e);updateLens(e,p);e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(docScanDrag<0)return;const p=point(e);docScanPoints[docScanDrag]=p;docScanRenderHandles();updateLens(e,p);e.preventDefault()});
+ const end=()=>{docScanDrag=-1;if(lens)lens.style.display='none'};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',end);
 })();
 function docScanReset(){docScanPoints=[[60,60],[940,60],[940,940],[60,940]];docScanRenderHandles();}
 function docScanWarp(img,pts){
- // Triangulated perspective approximation: split the quadrilateral into two affine-mapped triangles.
- const w=1200,h=1600,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{alpha:false});
- ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ // Preserve the photographed document's detail instead of forcing every scan to 1200×1600.
  const src=pts.map(p=>[p[0]/1000*img.naturalWidth,p[1]/1000*img.naturalHeight]);
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ let w=Math.max(700,Math.round((dist(src[0],src[1])+dist(src[3],src[2]))/2));
+ let h=Math.max(900,Math.round((dist(src[0],src[3])+dist(src[1],src[2]))/2));
+ const cap=3000,shrink=Math.min(1,cap/Math.max(w,h));w=Math.round(w*shrink);h=Math.round(h*shrink);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{alpha:false});
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
  const dst=[[0,0],[w,0],[w,h],[0,h]];
  function triangle(si,di){
    const [s0,s1,s2]=si,[d0,d1,d2]=di;
@@ -13027,7 +13045,7 @@ function docScanWarp(img,pts){
 }
 async function docScanApply(){
  try{
-  if(!docScanImage)return;const canvas=docScanWarp(docScanImage,docScanPoints),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9));if(!blob)throw new Error('Bild konnte nicht zugeschnitten werden.');
+  if(!docScanImage)return;const canvas=docScanWarp(docScanImage,docScanPoints),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.94));if(!blob)throw new Error('Bild konnte nicht zugeschnitten werden.');
   const old=docSelectedFiles[docScanFileIndex],newFile=new File([blob],old.name.replace(/\.[^.]+$/,'')+'_scan.jpg',{type:'image/jpeg',lastModified:Date.now()});
   docSelectedFiles[docScanFileIndex]=newFile;docSyncFileInput();docClearPdfPreview();docPreparedPdf=null;docRenderSelectedFiles();document.getElementById('doc-scan-panel').style.display='none';docScanImage=null;
   const next=docSelectedFiles.findIndex((f,i)=>i>docScanFileIndex&&f.type.startsWith('image/'));if(next>=0)docScanStart(next);else showToast('Zuschnitt übernommen. Du kannst jetzt die PDF-Vorschau prüfen.','green');
@@ -13277,7 +13295,7 @@ async function docPreview(id){
   if(!d){showToast('Dokument nicht gefunden. Bitte OneDrive aktualisieren.','red');return;}
   const overlay=document.getElementById('doc-preview-overlay'),body=document.getElementById('doc-preview-body');
   if(!overlay||!body){showToast('Vorschau konnte nicht geöffnet werden. Bitte OneBook neu laden.','red');return;}
-  docClosePreview();docPreviewCurrentId=id;docPreviewScale=1;overlay.style.display='flex';document.body.style.overflow='hidden';document.getElementById('doc-preview-title').textContent=d.name||'Dokumentenvorschau';body.innerHTML='<div style="padding:25px;color:white;text-align:center;">⏳ Datei wird sicher aus OneDrive geladen …</div>';try{const blob=await docGetFileBlob(d);docPreviewObjectUrl=URL.createObjectURL(blob);const isPdf=/\.pdf$/i.test(d.name||'')||blob.type==='application/pdf';if(isPdf){body.style.display='block';body.style.padding='10px';body.style.background='#555';body.innerHTML='<div id="doc-preview-pages" style="display:grid;gap:12px;max-width:900px;margin:0 auto;"><div style="color:white;text-align:center;padding:20px;">PDF wird für die mobile Vorschau aufbereitet …</div></div>';const pdfjs=await docLoadPdfJs();const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),useWorkerFetch:false,isEvalSupported:false}).promise;const pages=document.getElementById('doc-preview-pages');pages.innerHTML='';for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),base=page.getViewport({scale:1}),width=Math.max(260,Math.min(1000,body.clientWidth-24)),scale=Math.min(2,width/base.width),vp=page.getViewport({scale}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);canvas.style.cssText='display:block;width:100%;height:auto;background:white;border-radius:6px;box-shadow:0 2px 8px #0005;';await page.render({canvasContext:ctx,viewport:vp}).promise;const wrap=document.createElement('div');wrap.style.cssText='background:white;border-radius:6px;overflow:hidden;';wrap.appendChild(canvas);pages.appendChild(wrap);}document.getElementById('doc-preview-title').textContent=(d.name||'PDF')+' · '+pdf.numPages+' Seite(n)';}else if(blob.type.startsWith('image/')||/\.(png|jpe?g|gif|webp)$/i.test(d.name||'')){body.style.display='flex';body.style.padding='12px';body.style.background='#555';body.innerHTML=`<img id="doc-preview-image" src="${docPreviewObjectUrl}" alt="${esc(d.name||'Bild')}" style="max-width:100%;max-height:100%;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;background:white;border-radius:6px;">`;}else{body.style.display='flex';body.innerHTML='<div style="padding:25px;color:white;text-align:center;">Für diesen Dateityp gibt es keine integrierte Vorschau. Bitte über „Download“ speichern.</div>';}}catch(e){body.innerHTML='<div style="padding:25px;color:white;text-align:center;"><div style="font-size:28px;margin-bottom:8px;">⚠️</div><strong>Vorschau konnte nicht geladen werden</strong><p style="overflow-wrap:anywhere;">'+esc(e.message||'Unbekannter Fehler')+'</p><button class="btn btn-primary" onclick="docDownloadCurrentPreview()">⬇ Datei herunterladen</button></div>';showToast('Vorschau fehlgeschlagen: '+(e.message||'Unbekannter Fehler'),'red');}}
+  docClosePreview();docPreviewCurrentId=id;docPreviewScale=1;overlay.style.display='flex';document.body.style.overflow='hidden';document.getElementById('doc-preview-title').textContent=d.name||'Dokumentenvorschau';body.innerHTML='<div style="padding:25px;color:white;text-align:center;">⏳ Datei wird sicher aus OneDrive geladen …</div>';try{const blob=await docGetFileBlob(d);docPreviewObjectUrl=URL.createObjectURL(blob);const isPdf=/\.pdf$/i.test(d.name||'')||blob.type==='application/pdf';if(isPdf){body.style.display='block';body.style.padding='10px';body.style.background='#555';body.innerHTML='<div id="doc-preview-pages" style="display:grid;gap:12px;max-width:900px;margin:0 auto;"><div style="color:white;text-align:center;padding:20px;">PDF wird für die mobile Vorschau aufbereitet …</div></div>';const pdfjs=await docLoadPdfJs();const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),useWorkerFetch:false,isEvalSupported:false}).promise;const pages=document.getElementById('doc-preview-pages');pages.innerHTML='';for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),base=page.getViewport({scale:1}),width=Math.max(260,Math.min(1000,body.clientWidth-24)),cssScale=width/base.width,dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1)),vp=page.getViewport({scale:cssScale*dpr}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);canvas.style.cssText='display:block;width:100%;height:auto;background:white;border-radius:6px;box-shadow:0 2px 8px #0005;';await page.render({canvasContext:ctx,viewport:vp}).promise;const wrap=document.createElement('div');wrap.style.cssText='background:white;border-radius:6px;overflow:hidden;';wrap.appendChild(canvas);pages.appendChild(wrap);}document.getElementById('doc-preview-title').textContent=(d.name||'PDF')+' · '+pdf.numPages+' Seite(n)';}else if(blob.type.startsWith('image/')||/\.(png|jpe?g|gif|webp)$/i.test(d.name||'')){body.style.display='flex';body.style.padding='12px';body.style.background='#555';body.innerHTML=`<img id="doc-preview-image" src="${docPreviewObjectUrl}" alt="${esc(d.name||'Bild')}" style="max-width:100%;max-height:100%;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;background:white;border-radius:6px;">`;}else{body.style.display='flex';body.innerHTML='<div style="padding:25px;color:white;text-align:center;">Für diesen Dateityp gibt es keine integrierte Vorschau. Bitte über „Download“ speichern.</div>';}}catch(e){body.innerHTML='<div style="padding:25px;color:white;text-align:center;"><div style="font-size:28px;margin-bottom:8px;">⚠️</div><strong>Vorschau konnte nicht geladen werden</strong><p style="overflow-wrap:anywhere;">'+esc(e.message||'Unbekannter Fehler')+'</p><button class="btn btn-primary" onclick="docDownloadCurrentPreview()">⬇ Datei herunterladen</button></div>';showToast('Vorschau fehlgeschlagen: '+(e.message||'Unbekannter Fehler'),'red');}}
 function docClosePreview(){const overlay=document.getElementById('doc-preview-overlay');if(overlay)overlay.style.display='none';const body=document.getElementById('doc-preview-body');if(body){body.innerHTML='';body.style.display='flex';body.style.padding='';body.style.background='#555';}if(docPreviewObjectUrl){URL.revokeObjectURL(docPreviewObjectUrl);docPreviewObjectUrl=null;}docPreviewCurrentId=null;document.body.style.overflow='';}
 function docPreviewZoom(dir){docPreviewScale=Math.max(.5,Math.min(3,docPreviewScale+(dir*.15)));const img=document.getElementById('doc-preview-image');if(img)img.style.transform='scale('+docPreviewScale+')';const pages=document.getElementById('doc-preview-pages');if(pages){pages.style.transform='scale('+docPreviewScale+')';pages.style.transformOrigin='top center';pages.style.width=(100/docPreviewScale)+'%';}}
 async function docDownload(id){const d=docItems().find(x=>x.id===id);if(!d)return;try{const blob=await docGetFileBlob(d),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=d.name||'Dokument';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){showToast('Download fehlgeschlagen: '+e.message,'red');}}
