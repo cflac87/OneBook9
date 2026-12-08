@@ -2873,7 +2873,15 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     #module-dokumente #doc-list .doc-item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);}
     #module-dokumente #doc-list .doc-item-actions .btn{min-width:40px;min-height:38px;}
     #module-dokumente .doc-top-details>summary{min-height:30px;}
-    #module-dokumente #doc-upload-button{min-height:48px;font-weight:700;font-size:14px;}
+    #module-dokumente #doc-upload-button{min-height:54px;font-weight:800;font-size:15px;box-shadow:0 5px 18px rgba(80,190,195,.22);}
+    #module-dokumente .doc-file-picker{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:82px;padding:14px 15px;margin:4px 0 9px;border:2px solid var(--accent);border-radius:16px;background:linear-gradient(135deg,rgba(95,190,195,.22),rgba(95,190,195,.07));box-shadow:0 5px 18px rgba(80,190,195,.13);cursor:pointer;box-sizing:border-box;}
+    #module-dokumente .doc-file-picker:active{transform:scale(.99);}
+    #module-dokumente .doc-file-picker-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:var(--accent);color:#102326;font-size:25px;}
+    #module-dokumente .doc-file-picker-copy{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    #module-dokumente .doc-file-picker-copy strong{font-size:15px;line-height:1.25;color:var(--text);}
+    #module-dokumente .doc-file-picker-copy span{font-size:12px;line-height:1.35;color:var(--text2);}
+    #module-dokumente #doc-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+    #module-dokumente .doc-current-target{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:650;}
     #module-dokumente .doc-primary-hint{font-size:12px;color:var(--text2);margin:7px 0 0;line-height:1.45;}
     @media(max-width:480px){
       #module-dokumente .doc-grid{grid-template-columns:1fr;}
@@ -2946,8 +2954,14 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     </div>
   </details>
   <div class="doc-filter-row">
-    <div><label class="doc-search-label" for="doc-search">🔎 Dokumente finden</label><input id="doc-search" oninput="docCurrentPage=1;docRender()" placeholder="Name, Notiz oder Schlagwort …" style="width:100%;box-sizing:border-box;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"></div>
+    <div><label class="doc-search-label" for="doc-search">🔎 Dokumente finden</label><input id="doc-search" oninput="docCurrentPage=1;docRender()" placeholder="Name, Inhalt (OCR), Notiz oder Schlagwort …" style="width:100%;box-sizing:border-box;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"></div>
     <div><label class="doc-search-label" for="doc-filter">Kategorie</label><select id="doc-filter" onchange="docCurrentPage=1;docRender()" style="width:100%;min-height:44px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"><option value="">Alle Kategorien</option><option>Persönlich</option><option>Immobilien</option><option>Finanzen</option><option>Versicherungen</option><option>Fahrzeuge</option><option>Arbeit</option><option>Gesundheit</option><option>Verträge</option><option>Steuern</option><option>Sonstiges</option></select></div>
+  </div>
+  <div id="doc-smart-tools" style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px;">
+    <button class="btn btn-sm btn-cancel" type="button" onclick="docSetView('recent')">🕘 Zuletzt geändert</button>
+    <button class="btn btn-sm btn-cancel" type="button" onclick="docSetView('normal')">📁 Normale Ansicht</button>
+    <button class="btn btn-sm btn-cancel" type="button" onclick="docSetTrashView()">🗑 Papierkorb <span id="doc-trash-count"></span></button>
+    <button class="btn btn-sm btn-cancel" type="button" onclick="docDownloadSelected()">⬇ Auswahl herunterladen</button>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 9px;">
     <label class="doc-subtle"><input type="checkbox" id="doc-favorites-only" onchange="docCurrentPage=1;docRender()"> ⭐ Nur Favoriten</label>
@@ -2962,7 +2976,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
   <details class="doc-card doc-top-details" id="doc-add-details">
     <summary class="doc-section-title">＋ Dokument hinzufügen <span class="doc-subtle">Auswählen, ablegen, fertig</span></summary>
     <div style="margin-top:12px;">
-    <div id="doc-upload-destination" class="doc-destination-hint" role="status" aria-live="polite" style="padding:9px 11px;margin:0 0 12px;border:1px solid var(--border);border-radius:10px;background:rgba(95,190,195,.08);font-size:13px;">📂 Speicherort: Kategorieordner wird anhand der Auswahl festgelegt.</div>
+    <div id="doc-upload-destination" class="doc-destination-hint doc-current-target" role="status" aria-live="polite" style="padding:10px 12px;margin:0 0 12px;border:1px solid var(--border);border-radius:11px;background:rgba(95,190,195,.10);font-size:13px;">📂 Speicherort: passender Kategorieordner</div>
     <div style="padding:12px;margin:0 0 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);">
       <div style="font-weight:750;margin-bottom:7px;">📁 Wohin soll das Dokument?</div>
       <label class="doc-field-label" for="doc-upload-folder-select">Zielordner auswählen</label>
@@ -2993,8 +3007,11 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       <div class="doc-subtle" style="margin-top:5px;">Der Dateityp wird automatisch ergänzt. Mehrere Bilder werden bei Bedarf nummeriert.</div>
     </div>
     <div style="margin-bottom:10px;">
-      <label class="doc-field-label" for="doc-file">📷 Fotografieren oder Dateien vom Handy auswählen</label>
-      <input id="doc-file" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" capture="environment" multiple onchange="docFileSelected()" style="width:100%;margin-bottom:6px;color:var(--text);">
+      <label class="doc-file-picker" for="doc-file" role="button" aria-label="Dokument fotografieren oder Datei vom Handy auswählen">
+        <span class="doc-file-picker-icon" aria-hidden="true">＋</span>
+        <span class="doc-file-picker-copy"><strong>Foto aufnehmen oder Datei auswählen</strong><span>Kamera öffnen oder PDF / Datei vom Handy wählen</span></span>
+      </label>
+      <input id="doc-file" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" capture="environment" multiple onchange="docFileSelected()">
       <div id="doc-file-info" class="doc-subtle" aria-live="polite"></div>
       <div id="doc-source-choice" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);">
         <div style="font-weight:750;margin-bottom:8px;">Wie möchtest du die ausgewählten Bilder speichern?</div>
@@ -3016,10 +3033,25 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
           <canvas id="doc-scan-lens" aria-hidden="true" style="display:none;position:absolute;z-index:5;width:144px;height:144px;border:3px solid #65d5d5;border-radius:50%;background:#fff;box-shadow:0 5px 22px #000b;pointer-events:none;"></canvas>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
-          <button type="button" class="btn btn-cancel" onclick="docScanReset()">↺ Zurücksetzen</button>
+          <button type="button" class="btn btn-cancel" onclick="docScanReset()">↺ Ecken zurücksetzen</button>
           <button type="button" class="btn btn-primary" onclick="docScanApply()">✓ Zuschnitt übernehmen</button>
           <button type="button" class="btn btn-cancel" onclick="docScanSkip()">Ohne Zuschnitt</button>
         </div>
+        <details open style="margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface);">
+          <summary style="font-weight:750;cursor:pointer;">✨ Scan verbessern – Helligkeit, Kontrast & Schärfe</summary>
+          <div class="doc-subtle" style="margin:7px 0 10px;">Die Vorschau zeigt das zugeschnittene Ergebnis. Die Anpassungen werden beim Erstellen des PDFs übernommen; das Originalfoto bleibt unverändert.</div>
+          <label for="doc-scan-brightness" style="display:flex;justify-content:space-between;font-size:13px;margin:9px 0 4px;">Helligkeit <strong id="doc-scan-brightness-value">0</strong></label>
+          <input id="doc-scan-brightness" type="range" min="-50" max="50" value="0" step="1" oninput="docScanSettingsChanged()" style="width:100%;">
+          <label for="doc-scan-contrast" style="display:flex;justify-content:space-between;font-size:13px;margin:9px 0 4px;">Kontrast <strong id="doc-scan-contrast-value">0</strong></label>
+          <input id="doc-scan-contrast" type="range" min="-40" max="80" value="0" step="1" oninput="docScanSettingsChanged()" style="width:100%;">
+          <label for="doc-scan-sharpness" style="display:flex;justify-content:space-between;font-size:13px;margin:9px 0 4px;">Schärfe <strong id="doc-scan-sharpness-value">0</strong></label>
+          <input id="doc-scan-sharpness" type="range" min="0" max="100" value="0" step="5" oninput="docScanSettingsChanged()" style="width:100%;">
+          <label for="doc-scan-filter" style="display:block;font-size:13px;margin:10px 0 5px;">Farbmodus</label>
+          <select id="doc-scan-filter" class="form-control" onchange="docScanSettingsChanged()" style="width:100%;"><option value="color">Originalfarben</option><option value="gray">Graustufen</option><option value="bw">Schwarz-Weiß (Dokument)</option></select>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"><button type="button" class="btn btn-cancel" onclick="docScanEnhanceReset()">↺ Originaleinstellungen</button></div>
+          <div style="font-size:12px;font-weight:700;margin:12px 0 6px;">Ergebnisvorschau</div>
+          <div style="background:#333;border-radius:9px;padding:6px;"><canvas id="doc-scan-preview" style="display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;background:white;border-radius:5px;"></canvas></div>
+        </details>
         <div id="doc-scan-status" class="doc-subtle" style="margin-top:7px;" aria-live="polite"></div>
       </div>
       <div id="doc-file-summary" class="doc-subtle" style="display:none;padding:8px 10px;margin-top:6px;border:1px solid var(--border);border-radius:9px;" aria-live="polite"></div>
@@ -3054,7 +3086,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       <div id="doc-upload-progress-detail" class="doc-subtle" style="margin-top:5px;">Bitte OneBook geöffnet lassen.</div>
     </div>
     <button id="doc-upload-button" class="btn btn-primary" onclick="odUploadDocument()" style="width:100%;">☁️ Dokument sicher in OneDrive speichern</button>
-    <div class="doc-subtle" style="margin-top:9px;">Bei Fotos entscheidest du einmal zwischen Bild und PDF. Der manuelle Eckenzuschnitt ist beim PDF-Scan verfügbar. Vorhandene PDFs und andere Dateien vom Handy bleiben unverändert. Seiten lassen sich sortieren und entfernen. OCR läuft lokal im Browser und startet nur auf Wunsch.</div>
+    <div class="doc-subtle" style="margin-top:9px;">Bei Fotos entscheidest du einmal zwischen Bild und PDF. Der manuelle Eckenzuschnitt und Bildverbesserungen (Helligkeit, Kontrast, Schärfe und Farbmodus) sind beim PDF-Scan verfügbar. Vorhandene PDFs und andere Dateien vom Handy bleiben unverändert. Seiten lassen sich sortieren und entfernen. OCR läuft lokal im Browser und startet nur auf Wunsch.</div>
     </div>
   </details>
   <details class="doc-card doc-top-details">
@@ -12601,6 +12633,7 @@ window.addEventListener('popstate', e => {
   // statt die gesamte Dokumentenverwaltung bzw. das Modul zu verlassen.
   if(e.state && e.state.oneBookDocFolder === true){
     docCurrentFolder=String(e.state.path||'');docCurrentPage=1;
+    if(typeof docSetUploadTargetToCurrentFolder==='function')docSetUploadTargetToCurrentFolder();
     if(typeof docRender==='function')docRender();
     return;
   }
@@ -12859,13 +12892,26 @@ async function docChooseCategory(title='Zielkategorie auswählen', current='') {
   });
 }
 
+function docSetUploadTargetToCurrentFolder(){
+  const up=document.getElementById('doc-upload-folder-select');
+  const mg=document.getElementById('doc-folder-select');
+  const path=String(docCurrentFolder||'').replace(/^\/+|\/+$/g,'');
+  const folder=path?docFolderCache.find(x=>x.path===path):null;
+  if(up)up.value=folder?.id||'';
+  if(mg)mg.value=folder?.id||'';
+  const category=path.split('/')[0];
+  const catSelect=document.getElementById('doc-category');
+  if(category&&catSelect&&Array.from(catSelect.options).some(o=>o.value===category||o.text===category))catSelect.value=category;
+  docUpdateUploadDestination();
+}
+
 function docRenderFolderSelect(){
   const build=(sel,label,old)=>{if(!sel)return;sel.innerHTML='<option value="">'+label+'</option>'+docFolderCache.map(f=>`<option value="${esc(f.id)}">${'　'.repeat(Math.min(f.depth,8))}📁 ${esc(f.path)}</option>`).join('');if(docFolderCache.some(f=>f.id===old))sel.value=old;};
   const oldManage=document.getElementById('doc-folder-select')?.value||'';
   const oldUpload=document.getElementById('doc-upload-folder-select')?.value||'';
   build(document.getElementById('doc-folder-select'),'Kategorieordner verwenden',oldManage);
   build(document.getElementById('doc-upload-folder-select'),'Automatisch: passender Kategorieordner',oldUpload);
-  docUpdateUploadDestination();
+  docSetUploadTargetToCurrentFolder();
 }
 function docUploadFolderChanged(){
   const id=document.getElementById('doc-upload-folder-select')?.value||'';
@@ -12905,9 +12951,9 @@ function docUpdateUploadDestination(){
   const id=document.getElementById('doc-upload-folder-select')?.value||document.getElementById('doc-folder-select')?.value||'';
   const f=docFolderCache.find(x=>x.id===id),cat=document.getElementById('doc-category')?.value||'Kategorie';
   const path=f?f.path:cat,h=document.getElementById('doc-upload-destination');
-  if(h)h.textContent='📂 Speicherziel: OneDrive / Dokumente / '+path;
+  if(h)h.textContent='📂 Speicherort: OneDrive / Dokumente / '+path+(f?'':' · automatisch');
   const hint=document.getElementById('doc-upload-folder-hint');
-  if(hint)hint.textContent=f?'Gespeichert wird im Ordner „'+f.path+'“.':'Gespeichert wird automatisch im Kategorieordner „'+cat+'“.';
+  if(hint)hint.textContent=f?'Standard ist dein aktueller Ordner „'+f.path+'“. Du kannst das Ziel hier ändern.':'Wähle einen Ordner oder nutze den Kategorieordner „'+cat+'“. ';
 }
 function docFolderChanged(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);const h=document.getElementById('doc-folder-hint');if(h)h.textContent=f?'Speicherziel: Dokumente/'+f.path:'Speicherziel: automatisch gewählter Kategorieordner.';docUpdateUploadDestination();}
 function docCategoryChanged(){
@@ -12982,14 +13028,29 @@ function docCleanFileName(value){
 }
 
 let docScanImage=null,docScanFileIndex=0,docScanPoints=[[60,60],[940,60],[940,940],[60,940]],docScanDrag=-1,docScanMode='pdf';
+let docScanPreviewQueued=false;
+function docScanEnhanceValues(){return {brightness:Number(document.getElementById('doc-scan-brightness')?.value||0),contrast:Number(document.getElementById('doc-scan-contrast')?.value||0),sharpness:Number(document.getElementById('doc-scan-sharpness')?.value||0),mode:document.getElementById('doc-scan-filter')?.value||'color'};}
+function docScanEnhanceReset(){['doc-scan-brightness','doc-scan-contrast','doc-scan-sharpness'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=0;});const mode=document.getElementById('doc-scan-filter');if(mode)mode.value='color';docScanSettingsChanged();}
+function docScanProcessCanvas(canvas,settings,maxSide=1300){
+ const scale=Math.min(1,maxSide/Math.max(canvas.width,canvas.height));let work=canvas;
+ if(scale<1){work=document.createElement('canvas');work.width=Math.max(1,Math.round(canvas.width*scale));work.height=Math.max(1,Math.round(canvas.height*scale));work.getContext('2d',{alpha:false}).drawImage(canvas,0,0,work.width,work.height);}
+ const ctx=work.getContext('2d',{willReadFrequently:true}),w=work.width,h=work.height,img=ctx.getImageData(0,0,w,h),d=img.data;
+ const factor=(259*(settings.contrast+255))/(255*(259-settings.contrast));
+ for(let i=0;i<d.length;i+=4){let r=d[i]+settings.brightness*2.55,g=d[i+1]+settings.brightness*2.55,b=d[i+2]+settings.brightness*2.55;r=factor*(r-128)+128;g=factor*(g-128)+128;b=factor*(b-128)+128;if(settings.mode!=='color'){const y=.299*r+.587*g+.114*b;if(settings.mode==='bw')r=g=b=(y>Math.max(105,165-settings.contrast*.35)?255:0);else r=g=b=y;}d[i]=Math.max(0,Math.min(255,r));d[i+1]=Math.max(0,Math.min(255,g));d[i+2]=Math.max(0,Math.min(255,b));}
+ if(settings.sharpness>0&&w>2&&h>2){const src=new Uint8ClampedArray(d),a=settings.sharpness/100*.85;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const blur=(src[i-4+c]+src[i+4+c]+src[i-w*4+c]+src[i+w*4+c])/4;d[i+c]=Math.max(0,Math.min(255,src[i+c]+(src[i+c]-blur)*a*2));}}}
+ ctx.putImageData(img,0,0);return work;
+}
+function docScanSettingsChanged(){const v=docScanEnhanceValues();[['brightness',v.brightness],['contrast',v.contrast],['sharpness',v.sharpness]].forEach(([k,n])=>{const el=document.getElementById('doc-scan-'+k+'-value');if(el)el.textContent=(n>0?'+':'')+n;});if(docScanPreviewQueued)return;docScanPreviewQueued=true;requestAnimationFrame(()=>{docScanPreviewQueued=false;docScanRenderPreview();});}
+function docScanRenderPreview(){if(!docScanImage)return;try{const warped=docScanWarp(docScanImage,docScanPoints),processed=docScanProcessCanvas(warped,docScanEnhanceValues(),1100),out=document.getElementById('doc-scan-preview');if(out){out.width=processed.width;out.height=processed.height;out.getContext('2d',{alpha:false}).drawImage(processed,0,0);}}catch(e){console.warn('Scan-Vorschau',e);}}
+function docScanEnhanceFull(canvas){return docScanProcessCanvas(canvas,docScanEnhanceValues(),3000);}
 function docChooseImageMode(){docScanMode='images';const s=document.getElementById('doc-save-format');if(s)s.value='images';const c=document.getElementById('doc-source-choice');if(c)c.style.display='none';docFormatChanged();showToast('Bilder werden als einzelne Dateien gespeichert.','green');}
 function docChooseDocumentMode(){docScanMode='pdf';const s=document.getElementById('doc-save-format');if(s)s.value='pdf';const c=document.getElementById('doc-source-choice');if(c)c.style.display='none';docFormatChanged();if(docSelectedFiles.some(f=>f.type.startsWith('image/')))docScanStart(0);}
 function docScanStart(index){
   const f=docSelectedFiles[index];if(!f||!f.type.startsWith('image/'))return;
-  docScanFileIndex=index;docScanPoints=[[60,60],[940,60],[940,940],[60,940]];
+  docScanFileIndex=index;docScanPoints=[[60,60],[940,60],[940,940],[60,940]];docScanEnhanceReset();
   const panel=document.getElementById('doc-scan-panel'),canvas=document.getElementById('doc-scan-canvas'),status=document.getElementById('doc-scan-status');
   const img=new Image(),url=URL.createObjectURL(f);
-  img.onload=()=>{docScanImage=img;const maxW=1800,scale=Math.min(1,maxW/img.naturalWidth);canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d',{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);docScanRenderHandles();panel.style.display='block';if(status)status.textContent='Seite '+(index+1)+' von '+docSelectedFiles.filter(x=>x.type.startsWith('image/')).length+' · Eckpunkte bei Bedarf anpassen.';};
+  img.onload=()=>{docScanImage=img;const maxW=1800,scale=Math.min(1,maxW/img.naturalWidth);canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d',{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);docScanRenderHandles();panel.style.display='block';docScanRenderPreview();if(status)status.textContent='Seite '+(index+1)+' von '+docSelectedFiles.filter(x=>x.type.startsWith('image/')).length+' · Eckpunkte bei Bedarf anpassen.';};
   img.onerror=()=>{URL.revokeObjectURL(url);showToast('Bild konnte nicht für den Zuschnitt geöffnet werden.','red')};img.src=url;
 }
 function docScanRenderHandles(){
@@ -13015,9 +13076,9 @@ function docScanRenderHandles(){
  }
  svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-i]');if(!t)return;docScanDrag=Number(t.dataset.i);svg.setPointerCapture(e.pointerId);const p=point(e);updateLens(e,p);e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(docScanDrag<0)return;const p=point(e);docScanPoints[docScanDrag]=p;docScanRenderHandles();updateLens(e,p);e.preventDefault()});
- const end=()=>{docScanDrag=-1;if(lens)lens.style.display='none'};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',end);
+ const end=()=>{if(docScanDrag>=0)docScanRenderPreview();docScanDrag=-1;if(lens)lens.style.display='none'};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',end);
 })();
-function docScanReset(){docScanPoints=[[60,60],[940,60],[940,940],[60,940]];docScanRenderHandles();}
+function docScanReset(){docScanPoints=[[60,60],[940,60],[940,940],[60,940]];docScanRenderHandles();docScanRenderPreview();}
 function docScanWarp(img,pts){
  // Preserve the photographed document's detail instead of forcing every scan to 1200×1600.
  const src=pts.map(p=>[p[0]/1000*img.naturalWidth,p[1]/1000*img.naturalHeight]);
@@ -13045,7 +13106,7 @@ function docScanWarp(img,pts){
 }
 async function docScanApply(){
  try{
-  if(!docScanImage)return;const canvas=docScanWarp(docScanImage,docScanPoints),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.94));if(!blob)throw new Error('Bild konnte nicht zugeschnitten werden.');
+  if(!docScanImage)return;const canvas=docScanEnhanceFull(docScanWarp(docScanImage,docScanPoints)),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.94));if(!blob)throw new Error('Bild konnte nicht zugeschnitten werden.');
   const old=docSelectedFiles[docScanFileIndex],newFile=new File([blob],old.name.replace(/\.[^.]+$/,'')+'_scan.jpg',{type:'image/jpeg',lastModified:Date.now()});
   docSelectedFiles[docScanFileIndex]=newFile;docSyncFileInput();docClearPdfPreview();docPreparedPdf=null;docRenderSelectedFiles();document.getElementById('doc-scan-panel').style.display='none';docScanImage=null;
   const next=docSelectedFiles.findIndex((f,i)=>i>docScanFileIndex&&f.type.startsWith('image/'));if(next>=0)docScanStart(next);else showToast('Zuschnitt übernommen. Du kannst jetzt die PDF-Vorschau prüfen.','green');
@@ -13185,7 +13246,7 @@ async function odUploadDocument(){
       state.documents=docItems().filter(x=>x.driveItemId!==uploaded.id);state.documents.unshift(d);uploadedItems.push(d);
       if(ocrValue&&i===0)docSetOcr(uploaded.id,ocrValue);
     }
-    save('documents');docCurrentFolder=folderPath;docCurrentPage=1;const categoryFilter=document.getElementById('doc-filter');if(categoryFilter)categoryFilter.value='';const favoritesFilter=document.getElementById('doc-favorites-only');if(favoritesFilter)favoritesFilter.checked=false;const searchFilter=document.getElementById('doc-search');if(searchFilter)searchFilter.value='';docSetUploadProgress(100,'Upload abgeschlossen.','OneDrive hat '+uploadedItems.length+' Datei(en) bestätigt.');
+    save('documents');docCurrentFolder=folderPath;docCurrentPage=1;docSetUploadTargetToCurrentFolder();const categoryFilter=document.getElementById('doc-filter');if(categoryFilter)categoryFilter.value='';const favoritesFilter=document.getElementById('doc-favorites-only');if(favoritesFilter)favoritesFilter.checked=false;const searchFilter=document.getElementById('doc-search');if(searchFilter)searchFilter.value='';docSetUploadProgress(100,'Upload abgeschlossen.','OneDrive hat '+uploadedItems.length+' Datei(en) bestätigt.');
     document.getElementById('doc-file').value='';docSelectedFiles=[];document.getElementById('doc-file-name').value='';document.getElementById('doc-tags').value='';document.getElementById('doc-note').value='';document.getElementById('doc-ocr-text').value='';document.getElementById('doc-ocr-status').textContent='OCR läuft lokal im Browser, ohne KI.';
     const info=document.getElementById('doc-file-info');if(info)info.textContent='Keine Datei ausgewählt.';docRenderSelectedFiles();docClearPdfPreview();docRender();if(uploadButton){uploadButton.disabled=false;uploadButton.textContent='☁️ Dokument in OneDrive speichern';}showToast(uploadedItems.length>1?uploadedItems.length+' Bilddateien in OneDrive/'+category+' gespeichert.':'Dokument in OneDrive/'+folderPath+' gespeichert.','green');
   }catch(e){console.error(e);if(uploadButton){uploadButton.disabled=false;uploadButton.textContent='☁️ Dokument in OneDrive speichern';}docSetUploadProgress(0,'Upload nicht abgeschlossen.',e.message+' Du kannst es nach Prüfung erneut versuchen.');showToast(e.message,'red');const st=document.getElementById('doc-ocr-status');if(st)st.textContent=e.message}
@@ -13220,7 +13281,7 @@ function docRender(){
  const cat=docCurrentFolder?'':selectedCategory;
  let docs=all.filter(d=>(!cat||d.category===cat)&&(!favOnly||d.favorite)&&(!q||[d.name,d.note,d.category,d.documentDate,d.expiryDate,docGetOcr(d),...(d.tags||[])].join(' ').toLowerCase().includes(q)));
  const folderBox=document.getElementById('doc-folder-browser'),pager=document.getElementById('doc-pagination');
- if(!q&&!favOnly){
+ if(!q&&!favOnly&&!docTrashMode){
    const paths=new Set((docFolderCache||[]).map(f=>String(f.path||'').replace(/^\/+|\/+$/g,'')).filter(Boolean));
    docs.forEach(d=>{let p=docFolderPath(d);while(p.includes('/')){p=p.slice(0,p.lastIndexOf('/'));if(p)paths.add(p);}});
    const current=docCurrentFolder,children=[...paths].filter(p=>{const parent=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';return parent===current;}).sort((a,b)=>a.localeCompare(b,'de'));
@@ -13240,7 +13301,7 @@ function docRender(){
    list.innerHTML=`<div class="empty-state doc-empty-state"><div class="icon">${hasFolderTiles&&!docCurrentFolder?'🗂️':'📁'}</div><p>${msg}</p></div>`;
    if(pager)pager.style.display='none';docRenderBulkToolbar();return;
  }
- list.innerHTML=pageDocs.map(d=>{const id=String(d.id).replace(/'/g,''),isPreviewable=/\.(pdf|png|jpe?g|gif|webp)$/i.test(d.name||''),checked=docSelectedIds.has(d.id);return `<article class="doc-file-card"><div class="doc-file-head"><input type="checkbox" aria-label="Dokument auswählen" ${checked?'checked':''} onchange="docToggleSelect('${id}',this.checked)"><div class="doc-file-main"><div class="doc-file-name">${d.favorite?'⭐ ':''}📄 ${esc(d.name||'Dokument')}</div><div class="doc-file-meta">📁 ${esc(d.folderPath||d.category||'Sonstiges')}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.documentDate?`<div class="doc-file-meta">📅 Dokumentdatum: ${esc(d.documentDate)}</div>`:''}${d.expiryDate?`<div class="doc-file-meta">⏳ Ablaufdatum: ${esc(d.expiryDate)}</div>`:''}${d.tags?.length?`<div class="doc-file-meta">🏷️ ${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div class="doc-file-note">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div class="doc-file-meta">Texterkennung lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div></div><div class="doc-file-actions doc-action-grid">${isPreviewable?`<button class="btn btn-sm btn-primary" onclick="docPreview('${id}')">👁 Anzeigen</button>`:`<button class="btn btn-sm btn-primary" onclick="docDownload('${id}')">⬇ Herunterladen</button>`}<button class="btn btn-sm btn-cancel" onclick="docToggleFavorite('${id}')">${d.favorite?'⭐ Favorit':'☆ Merken'}</button><details class="doc-details doc-more-actions" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:7px;"><summary>Weitere Aktionen</summary><div class="doc-action-grid" style="margin-top:9px;"><button class="btn btn-sm btn-cancel" onclick="docEditDetails('${id}')">📝 Details bearbeiten</button><button class="btn btn-sm btn-cancel" onclick="docDownload('${id}')">⬇ Herunterladen</button><button class="btn btn-sm btn-cancel" onclick="docRename('${id}')">✏️ Umbenennen</button><button class="btn btn-sm btn-cancel" onclick="docMoveCategory('${id}')">📂 Verschieben</button><button class="btn btn-sm btn-cancel doc-delete-action" onclick="odDeleteDocument('${id}')">🗑 Löschen</button></div></details></div></article>`}).join('');
+ list.innerHTML=pageDocs.map(d=>{const id=String(d.id).replace(/'/g,''),isPreviewable=/\.(pdf|png|jpe?g|gif|webp)$/i.test(d.name||''),checked=docSelectedIds.has(d.id);return `<article class="doc-file-card"><div class="doc-file-head"><input type="checkbox" aria-label="Dokument auswählen" ${checked?'checked':''} onchange="docToggleSelect('${id}',this.checked)"><div class="doc-file-main"><div class="doc-file-name">${d.favorite?'⭐ ':''}📄 ${esc(d.name||'Dokument')}</div><div class="doc-file-meta">📁 ${esc(d.folderPath||d.category||'Sonstiges')}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.documentDate?`<div class="doc-file-meta">📅 Dokumentdatum: ${esc(d.documentDate)}</div>`:''}${d.expiryDate?`<div class="doc-file-meta">⏳ Ablaufdatum: ${esc(d.expiryDate)}</div>`:''}${d.tags?.length?`<div class="doc-file-meta">🏷️ ${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div class="doc-file-note">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div class="doc-file-meta">Texterkennung lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div></div><div class="doc-file-actions doc-action-grid">${isPreviewable?`<button class="btn btn-sm btn-primary" onclick="docPreview('${id}')">👁 Anzeigen</button>`:`<button class="btn btn-sm btn-primary" onclick="docDownload('${id}')">⬇ Herunterladen</button>`}<button class="btn btn-sm btn-cancel" onclick="docToggleFavorite('${id}')">${d.favorite?'⭐ Favorit':'☆ Merken'}</button><details class="doc-details doc-more-actions" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:7px;"><summary>Weitere Aktionen</summary><div class="doc-action-grid" style="margin-top:9px;"><button class="btn btn-sm btn-cancel" onclick="docEditDetails('${id}')">📝 Details bearbeiten</button><button class="btn btn-sm btn-cancel" onclick="docDownload('${id}')">⬇ Herunterladen</button><button class="btn btn-sm btn-cancel" onclick="docRename('${id}')">✏️ Umbenennen</button><button class="btn btn-sm btn-cancel" onclick="docMoveCategory('${id}')">📂 Verschieben</button><button class="btn btn-sm btn-cancel" onclick="docLinkRelated('${id}')">🔗 Verknüpfen</button><button class="btn btn-sm btn-cancel doc-delete-action" onclick="odDeleteDocument('${id}')">🗑 Löschen</button></div></details></div></article>`}).join('');
  docRenderBulkToolbar();
  if(pager){pager.style.display='block';pager.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;"><label style="font-size:13px;color:var(--text2);">${from+1}–${Math.min(from+docPageSize,total)} von ${total}</label><label style="font-size:13px;display:flex;gap:6px;align-items:center;">Pro Seite <select class="doc-field" style="width:auto;padding:6px;" onchange="docSetPageSize(this.value)"><option value="10" ${docPageSize===10?'selected':''}>10</option><option value="25" ${docPageSize===25?'selected':''}>25</option><option value="50" ${docPageSize===50?'selected':''}>50</option><option value="100" ${docPageSize===100?'selected':''}>100</option><option value="200" ${docPageSize===200?'selected':''}>200</option></select></label><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-cancel" onclick="docChangePage(-1)" ${docCurrentPage<=1?'disabled':''}>‹ Zurück</button><span style="font-size:13px;align-self:center;">Seite ${docCurrentPage}/${pages}</span><button class="btn btn-sm btn-cancel" onclick="docChangePage(1)" ${docCurrentPage>=pages?'disabled':''}>Weiter ›</button></div></div>`;}
 }
@@ -13284,9 +13345,9 @@ function docPushFolderHistory(path){
     history.pushState({oneBookDocFolder:true,path:String(path||'')},'',location.href);
   }catch(e){/* Ordnernavigation bleibt auch ohne History-Unterstützung nutzbar. */}
 }
-function docOpenFolder(path){const next=String(path||'');if(next===docCurrentFolder)return;docPushFolderHistory(next);docCurrentFolder=next;docCurrentPage=1;const f=document.getElementById('doc-filter');if(f)f.value='';const fav=document.getElementById('doc-favorites-only');if(fav)fav.checked=false;const q=document.getElementById('doc-search');if(q)q.value='';docRender();}
-function docGoRoot(){docCurrentFolder='';docCurrentPage=1;try{if(history.state?.oneBookDocFolder===true)history.replaceState({oneBookDocFolder:true,path:''},'',location.href);}catch(e){}docRender();}
-function docGoParent(){if(docCurrentFolder&&history.state?.oneBookDocFolder===true){history.back();return;}docCurrentFolder=docCurrentFolder.includes('/')?docCurrentFolder.slice(0,docCurrentFolder.lastIndexOf('/')):'';docCurrentPage=1;docRender();}
+function docOpenFolder(path){const next=String(path||'');if(next===docCurrentFolder)return;docPushFolderHistory(next);docCurrentFolder=next;docCurrentPage=1;const f=document.getElementById('doc-filter');if(f)f.value='';const fav=document.getElementById('doc-favorites-only');if(fav)fav.checked=false;const q=document.getElementById('doc-search');if(q)q.value='';docSetUploadTargetToCurrentFolder();docRender();}
+function docGoRoot(){docCurrentFolder='';docCurrentPage=1;try{if(history.state?.oneBookDocFolder===true)history.replaceState({oneBookDocFolder:true,path:''},'',location.href);}catch(e){}docSetUploadTargetToCurrentFolder();docRender();}
+function docGoParent(){if(docCurrentFolder&&history.state?.oneBookDocFolder===true){history.back();return;}docCurrentFolder=docCurrentFolder.includes('/')?docCurrentFolder.slice(0,docCurrentFolder.lastIndexOf('/')):'';docCurrentPage=1;docSetUploadTargetToCurrentFolder();docRender();}
 
 let docPreviewObjectUrl=null,docPreviewScale=1,docPreviewCurrentId=null;
 async function docGetFileBlob(d){if(!d?.driveItemId)throw new Error('Für dieses Dokument ist keine OneDrive-Datei-ID vorhanden.');const token=await odToken();const response=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+encodeURIComponent(d.driveItemId)+'/content',{headers:{Authorization:'Bearer '+token}});if(!response.ok)throw new Error('Datei konnte nicht aus OneDrive geladen werden (HTTP '+response.status+').');return await response.blob();}
@@ -16869,4 +16930,20 @@ setTimeout(()=>{if(document.getElementById('od-status'))odRestoreSession();},700
 <script>
 // V41.68: initialize the upload destination and selected-file summary without rendering code as page text.
 setTimeout(()=>{if(typeof docUpdateUploadDestination==='function')docUpdateUploadDestination();if(typeof docRenderSelectedFiles==='function')docRenderSelectedFiles();},0);
+</script>
+
+<script>
+// V41.93 – Erweiterungen der Dokumentenzentrale.
+let docViewMode='normal', docTrashMode=false;
+function docSetView(mode){docViewMode=mode==='recent'?'recent':'normal';docTrashMode=false;docCurrentFolder='';docCurrentPage=1;docRender();}
+function docSetTrashView(){docTrashMode=!docTrashMode;docViewMode='normal';docCurrentFolder='';docCurrentPage=1;docSelectedIds.clear();docRender();showToast(docTrashMode?'Papierkorb geöffnet.':'Normale Dokumentansicht geöffnet.','green');}
+async function docEnsureTrashFolder(){await odEnsureFolder();const kids=await odListAllChildren(odFolderId,'id,name,folder');let f=kids.find(x=>x.folder&&x.name==='Papierkorb');if(!f)f=await odGraph('/me/drive/items/'+odFolderId+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Papierkorb',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});return f.id;}
+async function docTrashOne(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId)return;const ok=await mConfirm('In den Papierkorb verschieben?',`„${d.name}“ wird in den OneBook-Papierkorb verschoben.`);if(!ok)return;try{const folder=await docEnsureTrashFolder();d.originalFolderPath=d.folderPath||d.category||'';d.trashedAt=new Date().toISOString();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});d.folderPath='Papierkorb';save('documents');await odRefresh(true);docTrashMode=true;docRender();showToast('In den Papierkorb verschoben.','green');}catch(e){showToast('Verschieben fehlgeschlagen: '+e.message,'red');}}
+odDeleteDocument=docTrashOne;
+async function docRestoreOne(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId||!d.trashedAt)return;try{await odEnsureFolder();let target=odFolderId;const path=String(d.originalFolderPath||d.category||'').split('/').filter(Boolean);for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');save('documents');await odRefresh(true);docRender();showToast('Dokument wiederhergestellt.','green');}catch(e){showToast('Wiederherstellung fehlgeschlagen: '+e.message,'red');}}
+async function docPurgeOne(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId||!d.trashedAt)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus OneDrive gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});state.documents=docItems().filter(x=>x.id!==d.id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast(e.message,'red');}}
+function docLinkRelated(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d)return;const choices=docItems().filter(x=>x.id!==d.id&&!x.trashedAt);const current=(d.relatedNames||[]).join(', ');mPrompt('Dokumente verknüpfen','Andere Dokumentnamen kommasepariert eingeben. Nur exakt passende Dateinamen werden verknüpft.',current,'Dateiname 1, Dateiname 2').then(v=>{if(v===null)return;const names=v.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);const matched=choices.filter(x=>names.includes(String(x.name||'').toLowerCase()));d.relatedIds=matched.map(x=>x.id);d.relatedNames=matched.map(x=>x.name);save('documents');docRender();showToast(matched.length+' Verknüpfung(en) gespeichert.','green');});}
+async function docDownloadSelected(){const items=docItems().filter(d=>docSelectedIds.has(d.id)&&!d.trashedAt);if(!items.length){showToast('Bitte zuerst Dokumente auswählen.','red');return;}for(const d of items)await docDownload(d.id);showToast(items.length+' Download(s) gestartet.','green');}
+const _docRenderV4192=docRender;
+docRender=function(){const raw=docItems(),trash=raw.filter(d=>!!d.trashedAt),count=document.getElementById('doc-trash-count');if(count)count.textContent=trash.length?'('+trash.length+')':'';const original=docItems;try{docItems=function(){let rows=raw.filter(d=>!!d.trashedAt===!!docTrashMode);if(docViewMode==='recent'&&!docTrashMode)rows.sort((a,b)=>new Date(b.modifiedAt||b.createdAt||0)-new Date(a.modifiedAt||a.createdAt||0));return rows;};_docRenderV4192();}finally{docItems=original;}if(docTrashMode){const list=document.getElementById('doc-list');if(list){list.querySelectorAll('.doc-file-actions').forEach((box,i)=>{const d=trash.slice((docCurrentPage-1)*docPageSize+i);if(d)box.innerHTML=`<button class="btn btn-sm btn-primary" onclick="docRestoreOne('${String(d.id).replace(/'/g,'')}')">↩ Wiederherstellen</button><button class="btn btn-sm btn-cancel" onclick="docPurgeOne('${String(d.id).replace(/'/g,'')}')">✖ Endgültig löschen</button>`;});}}};
 </script>
