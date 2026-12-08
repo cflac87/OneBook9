@@ -3044,8 +3044,8 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
           <button type="button" class="btn btn-primary" onclick="docScanApply()">✓ Zuschnitt übernehmen</button>
           <button type="button" class="btn btn-cancel" onclick="docScanSkip()">Ohne Zuschnitt</button>
         </div>
-        <details open style="margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface);">
-          <summary style="font-weight:750;cursor:pointer;">✨ Scan verbessern – Helligkeit, Kontrast & Schärfe</summary>
+        <details style="margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface);">
+          <summary style="font-weight:750;cursor:pointer;">✨ Scan verbessern – optional bei Bedarf aufklappen</summary>
           <div class="doc-subtle" style="margin:7px 0 10px;">Die Vorschau zeigt das zugeschnittene Ergebnis. Die Anpassungen werden beim Erstellen des PDFs übernommen; das Originalfoto bleibt unverändert.</div>
           <label for="doc-scan-brightness" style="display:flex;justify-content:space-between;font-size:13px;margin:9px 0 4px;">Helligkeit <strong id="doc-scan-brightness-value">0</strong></label>
           <input id="doc-scan-brightness" type="range" min="-50" max="50" value="0" step="1" oninput="docScanSettingsChanged()" style="width:100%;">
@@ -3104,6 +3104,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
       <div id="doc-folder-hint" class="doc-subtle" style="margin-top:5px;">Ohne eigene Auswahl wird der passende Kategorieordner verwendet.</div>
       <div class="doc-action-grid" style="margin-top:11px;">
         <button class="btn btn-primary" type="button" onclick="docCreateFolder()">＋ Ordner erstellen</button>
+        <button class="btn btn-cancel" type="button" onclick="docCreateCategoryFolder()">📁 Kategorieordner erstellen</button>
         <button class="btn btn-cancel" type="button" onclick="docRenameFolder()">✏️ Ordner umbenennen</button>
         <button class="btn btn-cancel" type="button" onclick="docMoveFolderToCategory()">📂 Kategorie ändern</button>
         <button class="btn btn-cancel" type="button" onclick="docDeleteFolder()">🗑 Ordner löschen</button>
@@ -12998,7 +12999,7 @@ let odRefreshPromise=null;
 function odSetSyncUi(active){const b=document.getElementById('od-quick-refresh');if(!b)return;if(active){b.dataset.idleText=b.dataset.idleText||b.textContent;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='⏳ Synchronisiere …';b.style.opacity='.8';}else{b.disabled=false;b.removeAttribute('aria-busy');b.textContent=b.dataset.idleText||'↻ Jetzt aktualisieren';b.style.opacity='';}}
 async function odRefresh(silent=false){
  if(odRefreshPromise)return odRefreshPromise;
- odRefreshPromise=(async()=>{odSetSyncUi(true);try{await odEnsureFolder();await docLoadFolderTree();const remote=await docCollectRecursive(odFolderId,'');const remoteIds=new Set(remote.map(f=>String(f.id)));state.documents=docItems().filter(d=>!d.driveItemId||remoteIds.has(String(d.driveItemId)));const docs=docItems();remote.forEach(f=>{let d=docs.find(x=>x.driveItemId===f.id);if(d){d.name=f.name;d.webUrl=f.webUrl;d.size=f.size;d.modifiedAt=f.lastModifiedDateTime;d.folderPath=f._folderPath||'';}else docs.unshift({id:'od_'+f.id,driveItemId:f.id,name:f.name,webUrl:f.webUrl,size:f.size,category:'Sonstiges',folderPath:f._folderPath||'',tags:[],note:'',documentDate:(f.createdDateTime||'').slice(0,10),expiryDate:'',favorite:false,ocrText:'',createdAt:f.createdDateTime,modifiedAt:f.lastModifiedDateTime,source:'onedrive'});});save('documents');docRender();if(!silent)showToast(remote.length+' Dokument(e) aus OneDrive geladen.','green');return true}catch(e){console.error('OneDrive-Aktualisierung',e);if(!silent)showToast('OneDrive-Aktualisierung fehlgeschlagen: '+(e.message||e),'red');return false}finally{odSetSyncUi(false);docRenderStatus();odRefreshPromise=null}})();
+ odRefreshPromise=(async()=>{odSetSyncUi(true);try{await odEnsureFolder();await docLoadFolderTree();const remote=await docCollectRecursive(odFolderId,'');const remoteIds=new Set(remote.map(f=>String(f.id)));state.documents=docItems().filter(d=>!d.driveItemId||remoteIds.has(String(d.driveItemId)));const docs=docItems();remote.forEach(f=>{let d=docs.find(x=>x.driveItemId===f.id);if(d){const incomingPath=f._folderPath||'';if(incomingPath==='Papierkorb'||incomingPath.startsWith('Papierkorb/')){if(!d.trashedAt)d.trashedAt=f.lastModifiedDateTime||new Date().toISOString();if(!d.originalFolderPath)d.originalFolderPath=(d.folderPath&&d.folderPath!=='Papierkorb'?d.folderPath:(d.category&&d.category!=='Sonstiges'?d.category:'Persönlich'));}d.name=f.name;d.webUrl=f.webUrl;d.size=f.size;d.modifiedAt=f.lastModifiedDateTime;d.folderPath=incomingPath;}else{const inTrash=(f._folderPath||'')==='Papierkorb'||(f._folderPath||'').startsWith('Papierkorb/');docs.unshift({id:'od_'+f.id,driveItemId:f.id,name:f.name,webUrl:f.webUrl,size:f.size,category:'Sonstiges',folderPath:f._folderPath||'',originalFolderPath:inTrash?'Persönlich':'',trashedAt:inTrash?(f.lastModifiedDateTime||new Date().toISOString()):'',tags:[],note:'',documentDate:(f.createdDateTime||'').slice(0,10),expiryDate:'',favorite:false,ocrText:'',createdAt:f.createdDateTime,modifiedAt:f.lastModifiedDateTime,source:'onedrive'});}});save('documents');docRender();if(!silent)showToast(remote.length+' Dokument(e) aus OneDrive geladen.','green');return true}catch(e){console.error('OneDrive-Aktualisierung',e);if(!silent)showToast('OneDrive-Aktualisierung fehlgeschlagen: '+(e.message||e),'red');return false}finally{odSetSyncUi(false);docRenderStatus();odRefreshPromise=null}})();
  return odRefreshPromise;
 }
 async function odRefreshOnTabOpen(){
@@ -16940,7 +16941,7 @@ setTimeout(()=>{if(typeof docUpdateUploadDestination==='function')docUpdateUploa
 </script>
 
 <script>
-// V41.94 – Erweiterungen der Dokumentenzentrale.
+// V41.95 – Erweiterungen der Dokumentenzentrale.
 let docViewMode='normal', docTrashMode=false;
 function docSetView(mode){docViewMode=mode==='recent'?'recent':'normal';docTrashMode=false;docCurrentFolder='';docCurrentPage=1;docRender();}
 function docSetTrashView(){docTrashMode=!docTrashMode;docViewMode='normal';docCurrentFolder='';docCurrentPage=1;docSelectedIds.clear();docRender();showToast(docTrashMode?'Papierkorb geöffnet.':'Normale Dokumentansicht geöffnet.','green');}
@@ -16953,4 +16954,42 @@ function docLinkRelated(id){const d=docItems().find(x=>String(x.id)===String(id)
 async function docDownloadSelected(){const items=docItems().filter(d=>docSelectedIds.has(d.id)&&!d.trashedAt);if(!items.length){showToast('Bitte zuerst Dokumente auswählen.','red');return;}for(const d of items)await docDownload(d.id);showToast(items.length+' Download(s) gestartet.','green');}
 const _docRenderV4192=docRender;
 docRender=function(){const raw=docItems(),trash=raw.filter(d=>!!d.trashedAt),count=document.getElementById('doc-trash-count');if(count)count.textContent=trash.length?'('+trash.length+')':'';const original=docItems;try{docItems=function(){let rows=raw.filter(d=>!!d.trashedAt===!!docTrashMode);if(docViewMode==='recent'&&!docTrashMode)rows.sort((a,b)=>new Date(b.modifiedAt||b.createdAt||0)-new Date(a.modifiedAt||a.createdAt||0));return rows;};_docRenderV4192();}finally{docItems=original;}if(docTrashMode){const list=document.getElementById('doc-list');if(list){list.querySelectorAll('.doc-file-actions').forEach((box,i)=>{const d=trash.slice((docCurrentPage-1)*docPageSize+i);if(d){box.innerHTML=`<button class="btn btn-sm btn-primary" onclick="docRestoreOne('${String(d.id).replace(/'/g,'')}')">↩ Wiederherstellen</button>`;const head=box.closest('.doc-file-card')?.querySelector('.doc-file-head');const icon=head?.querySelector('.doc-trash-icon');if(icon){icon.onclick=()=>docPurgeOne(d.id);icon.setAttribute('aria-label','Endgültig löschen');icon.title='Endgültig löschen';icon.textContent='✖';}}});}}};
+
+// V41.95 – Papierkorb-Aktionen stabilisieren, Sammelaktionen und Kategorieordner.
+async function docCreateCategoryFolder(){
+  const category=await docChooseCategory('Kategorieordner erstellen',document.getElementById('doc-category')?.value||'Persönlich');
+  if(!category)return;
+  try{await odEnsureCategoryFolder(category);await docLoadFolderTree();const f=docFolderCache.find(x=>x.path===category);const sel=document.getElementById('doc-folder-select');if(f&&sel)sel.value=f.id;docFolderChanged();docRender();showToast('Kategorieordner „'+category+'“ ist verfügbar.','green');}
+  catch(e){showToast('Kategorieordner konnte nicht erstellt werden: '+e.message,'red');}
+}
+async function docTrashOne(id){
+ const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId)return;
+ const ok=await mConfirm('In den Papierkorb verschieben?',`„${d.name}“ wird in den OneBook-Papierkorb verschoben.`);if(!ok)return;
+ try{const folder=await docEnsureTrashFolder();d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();
+ await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});
+ d.folderPath='Papierkorb';save('documents');docCurrentPage=1;docSelectedIds.clear();docRender();showToast('In den Papierkorb verschoben. Du bleibst in deiner Ansicht.','green');
+ }catch(e){delete d.trashedAt;showToast('Verschieben fehlgeschlagen: '+e.message,'red');}
+}
+odDeleteDocument=docTrashOne;
+async function docRestoreOne(id){
+ const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId)return;
+ try{await odEnsureFolder();let target=odFolderId;const savedPath=String(d.originalFolderPath||d.category||'Persönlich');const path=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);
+ for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}
+ await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});
+ delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');save('documents');docSelectedIds.clear();docRender();showToast('Dokument wiederhergestellt.','green');
+ }catch(e){showToast('Wiederherstellung fehlgeschlagen: '+e.message,'red');}
+}
+async function docPurgeOne(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.driveItemId)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus OneDrive gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});state.documents=docItems().filter(x=>String(x.id)!==String(id));docSelectedIds.delete(id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast('Endgültiges Löschen fehlgeschlagen: '+e.message,'red');}}
+async function docBulkDelete(){
+ const items=docItems().filter(d=>docSelectedIds.has(d.id));if(!items.length)return;
+ const action=docTrashMode?'endgültig gelöscht':'in den Papierkorb verschoben';
+ const ok=await mConfirm('Ausgewählte Dokumente '+(docTrashMode?'endgültig löschen?':'löschen?'),items.length+' Dokument(e) werden '+action+'.');if(!ok)return;
+ let failed=0,done=0;
+ for(const d of items){try{if(!d.driveItemId)throw new Error('Keine OneDrive-ID');if(docTrashMode){await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});state.documents=docItems().filter(x=>String(x.id)!==String(d.id));}else{const folder=await docEnsureTrashFolder();d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});d.folderPath='Papierkorb';}done++;}catch(e){failed++;}}
+ save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) '+action+(failed?'; '+failed+' fehlgeschlagen.':''),'green');
+}
+async function docBulkRestore(){const items=docItems().filter(d=>docSelectedIds.has(d.id)&&d.trashedAt);if(!items.length)return;const ok=await mConfirm('Auswahl wiederherstellen?',items.length+' Dokument(e) werden an ihren ursprünglichen Speicherort verschoben.');if(!ok)return;let done=0,failed=0;for(const d of items){try{await odEnsureFolder();let target=odFolderId;const savedPath=String(d.originalFolderPath||d.category||'Persönlich');const path=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');done++;}catch(e){failed++;}}save('documents');docSelectedIds.clear();docRender();showToast(done+' wiederhergestellt'+(failed?'; '+failed+' fehlgeschlagen.':''),'green');}
+function docRenderBulkToolbar(){const box=document.getElementById('doc-bulk-toolbar');if(!box)return;const valid=docItems().filter(d=>docSelectedIds.has(d.id));const n=valid.length;box.style.display=n?'block':'none';if(!n){box.innerHTML='';return;}box.innerHTML=`<strong>${n} ausgewählt</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${docTrashMode?`<button class="btn btn-sm btn-primary" onclick="docBulkRestore()">↩ Alle wiederherstellen</button>`:''}<button class="btn btn-sm btn-cancel" onclick="docBulkDelete()">${docTrashMode?'✖ Endgültig löschen':'🗑 In Papierkorb'}</button><button class="btn btn-sm btn-cancel" onclick="docSelectedIds.clear();docRender()">Auswahl aufheben</button></div>`;}
+const _docRenderV4195Base=docRender;
+docRender=function(){_docRenderV4195Base();const list=document.getElementById('doc-list');if(!list)return;list.querySelectorAll('.doc-file-card').forEach(card=>{const cb=card.querySelector('input[type="checkbox"][onchange*="docToggleSelect"]');const raw=cb?.getAttribute('onchange')||'';const m=raw.match(/docToggleSelect\('([^']+)'/);if(!m)return;const id=m[1],d=docItems().find(x=>String(x.id)===id);if(!d)return;const head=card.querySelector('.doc-file-head');let icon=head?.querySelector('.doc-trash-icon');if(!icon&&head){icon=document.createElement('button');icon.type='button';icon.className='doc-trash-icon';head.appendChild(icon);}if(icon){icon.textContent=docTrashMode?'✖':'🗑';icon.title=docTrashMode?'Endgültig löschen':'In Papierkorb verschieben';icon.setAttribute('aria-label',icon.title);icon.onclick=()=>docTrashMode?docPurgeOne(id):docTrashOne(id);}const actions=card.querySelector('.doc-file-actions');if(actions&&docTrashMode){actions.innerHTML=`<button class="btn btn-sm btn-primary" onclick="docRestoreOne('${id.replace(/'/g,'')}')">↩ Wiederherstellen</button>`;}});docRenderBulkToolbar();};
 </script>
