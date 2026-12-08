@@ -2962,17 +2962,30 @@ body { scroll-padding-bottom: 24px; }
     /* Speicherort-Auswahl: bewusst einspaltig, damit auch lange Beschriftungen
        auf schmalen Android-Ansichten niemals ineinanderlaufen oder abgeschnitten werden. */
     #doc-storage-provider-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;}
+    #doc-storage-provider-card>summary{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;list-style:none;}
+    #doc-storage-provider-card>summary::-webkit-details-marker{display:none;}
+    #doc-storage-provider-card>summary::after{content:'＋';margin-left:auto;font-size:18px;color:var(--text2);}
+    #doc-storage-provider-card[open]>summary::after{content:'−';}
     #doc-storage-provider-card .doc-provider-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0;}
     #doc-storage-provider-card .doc-provider-choice{box-sizing:border-box;display:flex;width:100%;min-width:0;max-width:100%;min-height:58px;padding:11px 12px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4;text-align:center;justify-content:center;align-items:center;flex-wrap:wrap;}
     #doc-storage-provider-card .doc-provider-choice small{display:block;flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35;margin-top:3px;font-size:12px;}
     #doc-storage-provider-card .doc-subtle{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.5;}
+    #module-dokumente .doc-settings-bottom{margin-bottom:10px;}
+    #module-dokumente .doc-quick-refresh-top{display:inline-flex;align-items:center;justify-content:center;}
+    #module-dokumente #doc-folder-browser{margin-top:8px;}
+    #module-dokumente #doc-add-details{margin-top:16px;}
+    #module-dokumente #doc-add-details>summary,
+    #module-dokumente #doc-storage-provider-card>summary,
+    #module-dokumente #doc-onedrive-connection>summary{min-height:44px;}
+
     #doc-local-folder-controls>div:last-child{min-width:0;}
     #doc-local-folder-controls button{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 
   </style>
   <div class="doc-helpbar"><span style="font-size:22px;">💡</span><div><strong>Deine Dokumente – einfach organisiert</strong>Ordner antippen zum Öffnen. Über ⋮ findest du die Ordneraktionen. Neue Dateien kannst du direkt im gewünschten Zielordner speichern.</div></div>
-  <section class="doc-card" id="doc-storage-provider-card" style="margin-bottom:12px;">
-    <div class="doc-section-title">🗄️ Speicherort auswählen</div>
+  <details class="doc-card doc-top-details" id="doc-storage-provider-card" style="margin-bottom:12px;">
+    <summary class="doc-section-title">🗄️ Speicherort <span id="doc-storage-provider-current" class="doc-subtle" style="margin-left:6px;">☁️ OneDrive ausgewählt</span></summary>
+    <div style="margin-top:10px;">
     <div class="doc-subtle" style="margin:4px 0 10px;">Lege fest, wo neue Dokumente gespeichert werden. Deine vorhandenen OneDrive-Dateien bleiben unverändert.</div>
     <div class="doc-provider-grid">
       <button type="button" class="btn btn-cancel doc-provider-choice" data-provider="onedrive" onclick="docSetStorageProvider('onedrive')">☁️ OneDrive<br><small>Geräteübergreifend</small></button>
@@ -2992,13 +3005,14 @@ body { scroll-padding-bottom: 24px; }
         <div style="margin-top:9px;padding:10px 11px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);"><strong style="color:var(--text);">🔐 Hinweis zur Android-Freigabe</strong><br>Beim Auswählen oder erneuten Freigeben zeigt Android bzw. dein Browser eine eigene Sicherheitsabfrage. Diese Systemmeldung wird vom Gerät gestaltet und kann von OneBook nicht verändert werden. Wähle dort <strong style="color:var(--text);">„Zulassen“</strong>, damit OneBook Dateien in diesem Ordner lesen und speichern darf.</div>
       </div>
     </div>
-  </section>
+    </div>
+  </details>
   <details class="doc-card doc-top-details" id="doc-onedrive-connection">
     <summary class="doc-section-title">☁️ OneDrive-Verbindung <span id="od-compact-state" class="doc-subtle">Einrichtung und Synchronisierung</span></summary>
     <div style="margin-top:10px;">
     <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;">
       <div id="od-status" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#15803d;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);padding:8px 12px;border-radius:999px;">● Noch nicht verbunden</div>
-      <button id="od-quick-refresh" class="btn btn-primary btn-sm" type="button" onclick="odRefresh()" style="display:none;">↻ Jetzt aktualisieren</button>
+
     </div>
     <details class="doc-details">
       <summary>Verbindung einrichten / verwalten</summary>
@@ -3016,6 +3030,8 @@ body { scroll-padding-bottom: 24px; }
     </details>
     </div>
   </details>
+  <!-- Bleibt auch bei eingeklappter OneDrive-Verbindung erreichbar. -->
+  <button id="od-quick-refresh" class="btn btn-primary btn-sm" type="button" onclick="odRefresh()" style="display:none;margin:10px 0 12px;">↻ Jetzt aktualisieren</button>
   <div class="doc-filter-row">
     <div><label class="doc-search-label" for="doc-search">🔎 Dokumente finden</label><input id="doc-search" oninput="docCurrentPage=1;docRender()" placeholder="Name, Inhalt (OCR), Notiz oder Schlagwort …" style="width:100%;box-sizing:border-box;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"></div>
     <div><label class="doc-search-label" for="doc-filter">Kategorie</label><select id="doc-filter" onchange="docCurrentPage=1;docRender()" style="width:100%;min-height:44px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);"><option value="">Alle Kategorien</option><option>Persönlich</option><option>Immobilien</option><option>Finanzen</option><option>Versicherungen</option><option>Fahrzeuge</option><option>Arbeit</option><option>Gesundheit</option><option>Verträge</option><option>Steuern</option><option>Sonstiges</option></select></div>
@@ -12902,6 +12918,7 @@ window.addEventListener('popstate', e => {
     docCurrentFolder=String(e.state.path||'');docCurrentPage=1;
     if(typeof docSetUploadTargetToCurrentFolder==='function')docSetUploadTargetToCurrentFolder();
     if(typeof docRender==='function')docRender();
+    if(typeof docScrollToContext==='function')docScrollToContext('folder');
     return;
   }
   if(window._kalIgnoreNextPopState) { window._kalIgnoreNextPopState=false; return; }
@@ -13134,7 +13151,7 @@ function docItems(){if(!Array.isArray(state.documents))state.documents=[];return
 const DOC_STORAGE_PROVIDER_KEY='ob_doc_storage_provider_v1';
 function docStorageProvider(){try{return localStorage.getItem(DOC_STORAGE_PROVIDER_KEY)||'onedrive'}catch(e){return 'onedrive'}}
 function docSetStorageProvider(provider){if(!['onedrive','local','server'].includes(provider))return;if(provider==='server'){showToast('Der eigene Cloud-Server ist als nächster Ausbau vorgemerkt. Noch werden dort keine Dateien gespeichert.','');return;}try{localStorage.setItem(DOC_STORAGE_PROVIDER_KEY,provider)}catch(e){}docUpdateStorageProviderUI();if(provider==='local')docSyncLocalFolder(true);}
-function docUpdateStorageProviderUI(){const p=docStorageProvider(),info=document.getElementById('doc-storage-provider-info'),od=document.getElementById('doc-onedrive-connection'),btn=document.getElementById('doc-upload-button'),localBox=document.getElementById('doc-local-folder-controls'),targetBox=document.getElementById('doc-upload-target-box');document.querySelectorAll('.doc-provider-choice').forEach(b=>{const active=b.dataset.provider===p;b.style.borderColor=active?'var(--accent)':'var(--border)';b.style.background=active?'rgba(93,190,195,.18)':'var(--surface2)';b.setAttribute('aria-pressed',active?'true':'false');});if(info)info.textContent=p==='local'?'📱 Lokal ausgewählt: Neue Dateien werden auf diesem Gerät gespeichert – im gewählten Geräteordner oder ersatzweise im internen OneBook-Speicher.':'☁️ OneDrive ausgewählt: Neue Dateien werden in deinem OneDrive-App-Ordner gespeichert und sind auf deinen angemeldeten Geräten verfügbar.';if(od)od.style.display=p==='onedrive'?'':'none';if(localBox)localBox.style.display=p==='local'?'block':'none';if(targetBox)targetBox.style.display='';if(btn)btn.textContent=p==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';if(p==='local'){docUpdateLocalFolderStatus();try{const a=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]');docFolderCache=a.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));}catch(e){docFolderCache=[];}}docRenderFolderSelect();docUpdateUploadDestination();if(typeof docRender==='function')docRender();}
+function docUpdateStorageProviderUI(){const p=docStorageProvider(),info=document.getElementById('doc-storage-provider-info'),current=document.getElementById('doc-storage-provider-current'),od=document.getElementById('doc-onedrive-connection'),btn=document.getElementById('doc-upload-button'),localBox=document.getElementById('doc-local-folder-controls'),targetBox=document.getElementById('doc-upload-target-box');if(current)current.textContent=p==='local'?'📱 Lokal auf diesem Gerät':'☁️ OneDrive';document.querySelectorAll('.doc-provider-choice').forEach(b=>{const active=b.dataset.provider===p;b.style.borderColor=active?'var(--accent)':'var(--border)';b.style.background=active?'rgba(93,190,195,.18)':'var(--surface2)';b.setAttribute('aria-pressed',active?'true':'false');});if(info)info.textContent=p==='local'?'📱 Lokal ausgewählt: Neue Dateien werden auf diesem Gerät gespeichert – im gewählten Geräteordner oder ersatzweise im internen OneBook-Speicher.':'☁️ OneDrive ausgewählt: Neue Dateien werden in deinem OneDrive-App-Ordner gespeichert und sind auf deinen angemeldeten Geräten verfügbar.';if(od)od.style.display=p==='onedrive'?'':'none';if(localBox)localBox.style.display=p==='local'?'block':'none';if(targetBox)targetBox.style.display='';if(btn)btn.textContent=p==='local'?'📱 Dokument lokal auf diesem Gerät speichern':'☁️ Dokument in OneDrive speichern';if(p==='local'){docUpdateLocalFolderStatus();try{const a=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]');docFolderCache=a.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));}catch(e){docFolderCache=[];}}docRenderFolderSelect();docUpdateUploadDestination();if(typeof docRender==='function')docRender();}
 let docLocalDbPromise=null;
 function docLocalDb(){if(docLocalDbPromise)return docLocalDbPromise;docLocalDbPromise=new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Lokaler Browserspeicher wird nicht unterstützt.'));return;}const req=indexedDB.open('OneBookDocumentStore',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'});if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Lokaler Speicher konnte nicht geöffnet werden.'));});return docLocalDbPromise;}
 async function docLocalSettingGet(key){const db=await docLocalDb();return new Promise((resolve,reject)=>{const r=db.transaction('settings','readonly').objectStore('settings').get(key);r.onsuccess=()=>resolve(r.result?.value??null);r.onerror=()=>reject(r.error);});}
@@ -17898,5 +17915,73 @@ function journalRender(){
   const nav=document.getElementById('journal-navigation');if(nav&&!nav.dataset.journalBound){nav.dataset.journalBound='1';nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const label=b.getAttribute('aria-label')||'';if(label==='Vorheriger Tag'){e.preventDefault();journalStepDay(-1);}else if(label==='Nächster Tag'){e.preventDefault();journalStepDay(1);}else if(label==='Kalender öffnen'){e.preventDefault();journalToggleCalendar();}else if(b.textContent.trim()==='Heute'&&b.parentElement===nav.firstElementChild){e.preventDefault();journalGoToday();}});}
   const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}journalRender();})();
 
+// V42.31 – Dokumentenverwaltung: klare Reihenfolge und kompakte Verwaltung.
+(function oneBookDocumentLayoutV4231(){
+  const arrange=()=>{
+    const root=document.getElementById('module-dokumente');
+    if(!root || root.dataset.docLayout4231==='1') return;
+    const ids=['doc-storage-provider-card','doc-onedrive-connection','od-quick-refresh',
+      'doc-filter-row','doc-smart-tools','doc-bulk-toolbar','doc-reminders',
+      'doc-folder-browser','doc-list','doc-pagination','doc-add-details'];
+    const el=id=>document.getElementById(id);
+    const help=root.querySelector('.doc-helpbar');
+    const quick=el('od-quick-refresh'), filter=root.querySelector('.doc-filter-row');
+    const smart=el('doc-smart-tools'), bulk=el('doc-bulk-toolbar'), reminders=el('doc-reminders');
+    const folders=el('doc-folder-browser'), list=el('doc-list'), pager=el('doc-pagination');
+    const add=el('doc-add-details'), storage=el('doc-storage-provider-card'), connection=el('doc-onedrive-connection');
+    // Reorder only existing nodes; IDs, event handlers, state and storage remain untouched.
+    const ordered=[help,quick,filter,smart,
+      root.querySelector('input#doc-favorites-only')?.closest('div'),bulk,reminders,
+      folders,list,pager,add,storage,connection];
+    let anchor=help?.nextSibling || root.firstChild;
+    ordered.filter(Boolean).forEach(node=>{
+      if(node===help) return;
+      if(node.parentNode!==root) return;
+      root.insertBefore(node,anchor);
+      anchor=node.nextSibling;
+    });
+    if(storage){storage.classList.add('doc-settings-bottom');storage.style.marginTop='18px';}
+    if(connection){connection.classList.add('doc-settings-bottom');connection.style.marginTop='10px';}
+    if(quick){quick.classList.add('doc-quick-refresh-top');quick.style.margin='0 0 12px';quick.style.minHeight='40px';}
+    if(filter)filter.id='doc-filter-row';
+    root.dataset.docLayout4231='1';
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrange,{once:true}); else arrange();
+})();
+
+// V42.30 – Dokumentenverwaltung: kontextbezogene Scrollführung.
+// Nur bewusste Navigationsaktionen scrollen; normales Rendern/Bearbeiten
+// behält die aktuelle Position bei.
+function docScrollToContext(context='folder') {
+  const target = context==='folder'
+    ? document.getElementById('doc-folder-browser')
+    : context==='pagination'
+      ? (document.getElementById('doc-list') || document.getElementById('doc-pagination'))
+      : (document.getElementById('doc-list') || document.getElementById('doc-folder-browser'));
+  if(!target || target.offsetParent===null) return;
+  requestAnimationFrame(()=>setTimeout(()=>{
+    const rect=target.getBoundingClientRect();
+    const top=Math.max(0,window.scrollY+rect.top-104);
+    window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  },60));
+}
+(function oneBookDocumentContextScrollV4230(){
+  const wrap=(name,context,delay=80)=>{
+    const original=window[name];if(typeof original!=='function'||original._obScrollWrapped)return;
+    const wrapped=function(...args){const result=original.apply(this,args);setTimeout(()=>docScrollToContext(context),delay);return result;};
+    wrapped._obScrollWrapped=true;window[name]=wrapped;
+  };
+  wrap('docOpenFolder','folder');
+  wrap('docGoRoot','folder');
+  // docGoParent may invoke browser history; popstate handles that path.
+  const parent=window.docGoParent;
+  if(typeof parent==='function'&&!parent._obScrollWrapped){
+    const wrapped=function(...args){const before=docCurrentFolder;const result=parent.apply(this,args);if(before && history.state?.oneBookDocFolder!==true)setTimeout(()=>docScrollToContext('folder'),100);return result;};
+    wrapped._obScrollWrapped=true;window.docGoParent=wrapped;
+  }
+  wrap('docSetView','list');
+  wrap('docSetTrashView','list');
+  wrap('docChangePage','pagination');
+})();
 
 </script>
