@@ -12922,7 +12922,28 @@ async function docCheckLocalFolderPermission(){try{const h=await docLocalRootHan
 async function docLocalDirectoryForPath(root,path){let dir=root;for(const part of String(path||'').split('/').filter(Boolean))dir=await dir.getDirectoryHandle(part,{create:true});return dir;}
 async function docLocalPut(id,blob,folderPath='',fileName='Datei'){const db=await docLocalDb();let fileHandle=null;const root=await docLocalRootHandle();if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Zugriff auf den ausgewählten Geräteordner freigeben.');const dir=await docLocalDirectoryForPath(root,folderPath);try{await dir.getFileHandle(fileName);throw new Error('Im ausgewählten Geräteordner existiert bereits eine Datei namens „'+fileName+'“. Bitte einen anderen Dateinamen wählen.');}catch(checkError){if(checkError?.name!=='NotFoundError'&&!String(checkError.message||'').includes('existiert bereits'))throw checkError;if(String(checkError.message||'').includes('existiert bereits'))throw checkError;}fileHandle=await dir.getFileHandle(fileName,{create:true});const writable=await fileHandle.createWritable();await writable.write(blob);await writable.close();}return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,blob,fileHandle,folderPath,fileName,updatedAt:Date.now()});tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokale Datei konnte nicht gespeichert werden.'));});}
 async function docLocalGet(id){const db=await docLocalDb();return new Promise((resolve,reject)=>{const req=db.transaction('files','readonly').objectStore('files').get(id);req.onsuccess=async()=>{try{const rec=req.result;if(rec?.fileHandle){const f=await rec.fileHandle.getFile();resolve(f);}else resolve(rec?.blob||null);}catch(e){reject(new Error('Datei im Geräteordner ist nicht erreichbar: '+e.message));}};req.onerror=()=>reject(req.error||new Error('Lokale Datei konnte nicht gelesen werden.'));});}
-async function docLocalDelete(id){const db=await docLocalDb();const rec=await new Promise((resolve,reject)=>{const r=db.transaction('files','readonly').objectStore('files').get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(rec?.fileHandle){try{await rec.fileHandle.remove();}catch(e){console.warn('Datei im Geräteordner konnte nicht entfernt werden:',e);}}return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokale Datei konnte nicht gelöscht werden.'));});}
+async function docLocalDelete(id){
+ const db=await docLocalDb();
+ const rec=await new Promise((resolve,reject)=>{const r=db.transaction('files','readonly').objectStore('files').get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+ // If the file lives in a user-selected device folder, remove it through its
+ // parent directory. FileSystemFileHandle.remove() is not broadly supported.
+ if(rec?.fileHandle){
+   const root=await docLocalRootHandle();
+   if(!root)throw new Error('Der Geräteordner ist nicht mehr verbunden. Die Datei wurde nicht aus OneBook entfernt.');
+   let permission=await root.queryPermission({mode:'readwrite'});
+   if(permission!=='granted')permission=await root.requestPermission({mode:'readwrite'});
+   if(permission!=='granted')throw new Error('Keine Schreibberechtigung für den Geräteordner. Die Datei wurde nicht gelöscht.');
+   const folderPath=String(rec.folderPath||'');
+   const fileName=String(rec.fileName||rec.fileHandle.name||'');
+   if(!fileName)throw new Error('Dateiname im lokalen Index fehlt. Die Datei wurde nicht gelöscht.');
+   const parent=await docLocalDirectoryForPath(root,folderPath);
+   // Verify that the entry still exists before deleting it.
+   await parent.getFileHandle(fileName);
+   await parent.removeEntry(fileName);
+ }
+ // Only remove the IndexedDB record after physical deletion succeeded.
+ return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokaler Dateiindex konnte nicht aktualisiert werden.'));});
+}
 async function docLocalIndexHandle(id,fileHandle,folderPath,fileName){const db=await docLocalDb();return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,fileHandle,folderPath,fileName,updatedAt:Date.now()});tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Dateiverweis konnte nicht gespeichert werden.'));});}
 function docLocalCategory(path){const first=String(path||'').split('/').filter(Boolean)[0]||'';return DOC_CATEGORIES.includes(first)?first:'Sonstiges';}
 async function docSyncLocalFolder(silent=false){
@@ -13063,25 +13084,96 @@ function docSetUploadProgress(percent,label,detail){const box=document.getElemen
 function docHideUploadProgress(){const box=document.getElementById('doc-upload-progress');if(box)box.style.display='none';}
 
 async function docCreateFolder(){try{if(docStorageProvider()==='local'){const root=await docLocalRootHandle();const parentPath=docCurrentFolder||document.getElementById('doc-category')?.value||'Sonstiges';const name=await mPrompt('Neuen Ordner erstellen','Der Ordner wird lokal unter „'+parentPath+'“ angelegt.','','Ordnername');if(name===null)return;const n=String(name).trim();if(!n||/[\\/:*?"<>|\x00-\x1f]/.test(n))throw new Error('Ungültiger Ordnername.');const path=parentPath+'/'+n;if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Geräteordner-Zugriff freigeben.');const parent=await docLocalDirectoryForPath(root,parentPath);await parent.getDirectoryHandle(n,{create:true});}let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}if(!saved.includes(path))saved.push(path);localStorage.setItem('ob_local_doc_folders_v1',JSON.stringify(saved));docFolderCache=saved.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));docCurrentFolder=path;docRender();showToast('Lokaler Ordner angelegt.','green');return;}await odEnsureFolder();const sel=document.getElementById('doc-folder-select'),category=document.getElementById('doc-category')?.value||'Sonstiges',parent=sel?.value||await odEnsureCategoryFolder(category),parentLabel=docFolderCache.find(x=>x.id===sel?.value)?.path||category;const name=await mPrompt('Neuen Ordner erstellen','Der Ordner wird in folgendem Speicherort angelegt:\nDokumente / '+parentLabel,'','Ordnername');if(name===null)return;const n=String(name).trim();if(!n||/[\\/:*?"<>|\x00-\x1f]/.test(n))throw new Error('Ungültiger Ordnername.');const siblings=await odListAllChildren(parent,'id,name,folder');if(siblings.some(x=>x.folder&&x.name.toLocaleLowerCase()===n.toLocaleLowerCase()))throw new Error('Ein Ordner mit diesem Namen existiert bereits.');const f=await odGraph('/me/drive/items/'+parent+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});await docLoadFolderTree();document.getElementById('doc-folder-select').value=f.id;const up=document.getElementById('doc-upload-folder-select');if(up)up.value=f.id;docFolderChanged();docUpdateUploadDestination();docRender();showToast('Ordner angelegt.','green');}catch(e){showToast('Ordner konnte nicht erstellt werden: '+e.message,'red')}}
-async function docMoveFolderToCategory(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);if(!f)return showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');const category=await docChooseCategory('Ordner verschieben','Fahrzeuge');if(!category)return;try{const target=await odEnsureCategoryFolder(category);if(target===f.id)return showToast('Ordner kann nicht in sich selbst verschoben werden.','red');await odGraph('/me/drive/items/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});await docLoadFolderTree();const moved=docFolderCache.find(x=>x.id===f.id);if(moved){sel.value=moved.id;const oldPrefix=f.path.replace(/^\/+|\/+$/g,'');for(const d of docItems()){const p=docFolderPath(d);if(p===oldPrefix||p.startsWith(oldPrefix+'/'))d.folderPath=moved.path+p.slice(oldPrefix.length);}}docFolderChanged();save('documents');docRender();showToast('Ordner nach '+category+' verschoben.','green')}catch(e){showToast('Verschieben fehlgeschlagen: '+e.message,'red')}}
-async function docRenameFolder(){const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);if(!f){showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');return;}const n=await mPrompt('Ordner umbenennen','Neuer Name für „'+f.name+'“:',f.name,'Ordnername');if(n===null)return;const name=String(n).trim();if(!name||/[\\/:*?"<>|\x00-\x1f]/.test(name))return showToast('Ungültiger Ordnername.','red');try{await odGraph('/me/drive/items/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});await docLoadFolderTree();const renamed=docFolderCache.find(x=>x.id===f.id);if(renamed){sel.value=f.id;const oldPrefix=f.path.replace(/^\/+|\/+$/g,'');for(const d of docItems()){const p=docFolderPath(d);if(p===oldPrefix||p.startsWith(oldPrefix+'/'))d.folderPath=renamed.path+p.slice(oldPrefix.length);}}docFolderChanged();save('documents');docRender();showToast('Ordner umbenannt.','green')}catch(e){showToast('Umbenennen fehlgeschlagen: '+e.message,'red')}}
+async function docLocalCopyDirectory(sourceDir,targetDir){
+  for await (const [name,handle] of sourceDir.entries()){
+    if(handle.kind==='directory'){
+      const child=await targetDir.getDirectoryHandle(name,{create:true});
+      await docLocalCopyDirectory(handle,child);
+    }else if(handle.kind==='file'){
+      const file=await handle.getFile(),target=await targetDir.getFileHandle(name,{create:true}),w=await target.createWritable();
+      await w.write(file);await w.close();
+    }
+  }
+}
+async function docLocalRefreshFolderCache(){
+  let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}
+  docFolderCache=saved.map(x=>({id:'localfolder:'+x,name:x.split('/').pop(),path:x,depth:x.split('/').length-1}));
+  docRenderFolderSelect();
+}
+async function docMoveFolderToCategory(){
+ const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);
+ if(!f)return showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');
+ if(docStorageProvider()==='local'){
+   const category=await docChooseCategory('Lokalen Ordner verschieben',f.path.split('/')[0]);if(!category)return;
+   const oldPrefix=f.path.replace(/^\/+|\/+$/g,''),newPath=category+'/'+f.name;
+   if(newPath===oldPrefix)return;
+   try{
+     const root=await docLocalRootHandle();
+     if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Geräteordner-Zugriff freigeben.');
+       const src=await docLocalDirectoryForPath(root,oldPrefix),dst=await docLocalDirectoryForPath(root,category);
+       try{await dst.getDirectoryHandle(f.name);throw new Error('Im Zielordner existiert bereits ein Ordner mit diesem Namen.')}catch(e){if(e.name!=='NotFoundError'&&!String(e.message).includes('existiert bereits'))throw e;if(String(e.message).includes('existiert bereits'))throw e;}
+       const target=await dst.getDirectoryHandle(f.name,{create:true});await docLocalCopyDirectory(src,target);await (await docLocalDirectoryForPath(root,oldPrefix.split('/').slice(0,-1).join('/'))).removeEntry(f.name,{recursive:true});
+     }
+     const docs=docItems().filter(d=>d.source==='local');for(const d of docs){const path=String(d.localPath||((d.folderPath?d.folderPath+'/':'')+d.name));if(path===oldPrefix||path.startsWith(oldPrefix+'/')){const suffix=path.slice(oldPrefix.length).replace(/^\//,'');d.folderPath=newPath;d.localPath=newPath+(suffix?'/'+suffix:'');if(d.trashedAt)d.originalFolderPath=newPath+(suffix?'/'+suffix.slice(0,Math.max(0,suffix.lastIndexOf('/'))):'');}}
+     let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}saved=saved.map(x=>x===oldPrefix?newPath:x.startsWith(oldPrefix+'/')?newPath+x.slice(oldPrefix.length):x);saved.push(newPath);localStorage.setItem('ob_local_doc_folders_v1',JSON.stringify([...new Set(saved)]));
+     if(docCurrentFolder===oldPrefix||docCurrentFolder.startsWith(oldPrefix+'/'))docCurrentFolder=newPath+docCurrentFolder.slice(oldPrefix.length);
+     await docLocalRefreshFolderCache();
+     // Re-index the destination after the physical move so IndexedDB stores fresh
+     // FileSystemFileHandle references (the old handles point to deleted paths).
+     if(root) await docSyncLocalFolder(true);
+     save('documents');docRender();showToast('Lokaler Ordner nach „'+category+'“ verschoben.','green');
+   }catch(e){showToast('Lokaler Ordner konnte nicht verschoben werden: '+e.message,'red')}
+   return;
+ }
+ const category=await docChooseCategory('Ordner verschieben','Fahrzeuge');if(!category)return;
+ try{const target=await odEnsureCategoryFolder(category);if(target===f.id)return showToast('Ordner kann nicht in sich selbst verschoben werden.','red');await odGraph('/me/drive/items/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});await docLoadFolderTree();const moved=docFolderCache.find(x=>x.id===f.id);if(moved){sel.value=moved.id;const oldPrefix=f.path.replace(/^\/+|\/+$/g,'');for(const d of docItems()){const p=docFolderPath(d);if(p===oldPrefix||p.startsWith(oldPrefix+'/'))d.folderPath=moved.path+p.slice(oldPrefix.length);}}docFolderChanged();save('documents');docRender();showToast('Ordner nach '+category+' verschoben.','green')}catch(e){showToast('Verschieben fehlgeschlagen: '+e.message,'red')}
+}
+async function docRenameFolder(){
+ const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);
+ if(!f){showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');return;}
+ const n=await mPrompt('Ordner umbenennen','Neuer Name für „'+f.name+'“:',f.name,'Ordnername');if(n===null)return;
+ const name=String(n).trim();if(!name||/[\\/:*?"<>|\x00-\x1f]/.test(name))return showToast('Ungültiger Ordnername.','red');
+ try{
+   if(docStorageProvider()==='local'){
+     const oldPrefix=f.path.replace(/^\/+|\/+$/g,''),parentPath=oldPrefix.includes('/')?oldPrefix.slice(0,oldPrefix.lastIndexOf('/')):'',newPath=parentPath?parentPath+'/'+name:name;
+     if(newPath===oldPrefix)return;
+     let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}
+     if(saved.some(x=>x.toLowerCase()===newPath.toLowerCase()&&x!==oldPrefix))throw new Error('Ein Ordner mit diesem Namen existiert bereits.');
+     const root=await docLocalRootHandle();
+     if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Geräteordner-Zugriff freigeben.');
+       const parent=await docLocalDirectoryForPath(root,parentPath);let source;try{source=await parent.getDirectoryHandle(f.name)}catch(e){throw new Error('Der lokale Ordner wurde nicht gefunden. Bitte zuerst „Ordner einlesen / aktualisieren“.')}
+       try{await parent.getDirectoryHandle(name);throw new Error('Ein Ordner mit diesem Namen existiert bereits.')}catch(e){if(e.name!=='NotFoundError'&&!String(e.message).includes('existiert bereits'))throw e;if(String(e.message).includes('existiert bereits'))throw e;}
+       const target=await parent.getDirectoryHandle(name,{create:true});await docLocalCopyDirectory(source,target);await parent.removeEntry(f.name,{recursive:true});
+     }
+     const docs=docItems().filter(d=>d.source==='local');for(const d of docs){const path=String(d.localPath||((d.folderPath?d.folderPath+'/':'')+d.name));if(path===oldPrefix||path.startsWith(oldPrefix+'/')){const suffix=path.slice(oldPrefix.length).replace(/^\//,'');d.folderPath=newPath;d.localPath=newPath+(suffix?'/'+suffix:'');}}
+     saved=saved.map(x=>x===oldPrefix?newPath:x.startsWith(oldPrefix+'/')?newPath+x.slice(oldPrefix.length):x);saved.push(newPath);localStorage.setItem('ob_local_doc_folders_v1',JSON.stringify([...new Set(saved)]));
+     if(docCurrentFolder===oldPrefix||docCurrentFolder.startsWith(oldPrefix+'/'))docCurrentFolder=newPath+docCurrentFolder.slice(oldPrefix.length);
+     await docLocalRefreshFolderCache();await docSyncLocalFolder(true);save('documents');docRender();showToast('Lokaler Ordner wurde umbenannt.','green');return;
+   }
+   await odGraph('/me/drive/items/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});await docLoadFolderTree();const renamed=docFolderCache.find(x=>x.id===f.id);if(renamed){sel.value=f.id;const oldPrefix=f.path.replace(/^\/+|\/+$/g,'');for(const d of docItems()){const p=docFolderPath(d);if(p===oldPrefix||p.startsWith(oldPrefix+'/'))d.folderPath=renamed.path+p.slice(oldPrefix.length);}}docFolderChanged();save('documents');docRender();showToast('Ordner umbenannt.','green')
+ }catch(e){showToast('Umbenennen fehlgeschlagen: '+e.message,'red')}
+}
 async function docDeleteFolder(){
  const sel=document.getElementById('doc-folder-select'),f=docFolderCache.find(x=>x.id===sel?.value);
  if(!f)return showToast('Bitte zuerst einen eigenen Ordner auswählen.','red');
  try{
+   if(docStorageProvider()==='local'){
+     const prefix=f.path.replace(/^\/+|\/+$/g,''),docs=docItems().filter(d=>d.source==='local'&&!d.trashedAt&&((docFolderPath(d)===prefix)||docFolderPath(d).startsWith(prefix+'/')));
+     const childFolders=(docFolderCache||[]).filter(x=>x.path===prefix||x.path.startsWith(prefix+'/')).length;
+     const ok=await mConfirm('Lokalen Ordner wirklich löschen?',`„${prefix}“ enthält ${docs.length} erkannte Datei(en) und ${Math.max(0,childFolders-1)} Unterordner. Der Ordner und sein gesamter Inhalt werden dauerhaft vom Gerät gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.`);if(!ok)return;
+     const root=await docLocalRootHandle();
+     if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Geräteordner-Zugriff freigeben.');const parentPath=prefix.includes('/')?prefix.slice(0,prefix.lastIndexOf('/')):'';const parent=await docLocalDirectoryForPath(root,parentPath);await parent.removeEntry(f.name,{recursive:true});}
+     for(const d of docs){try{await docLocalDelete(d.localBlobKey||d.id)}catch(e){console.warn('Lokaler Indexeintrag konnte nicht entfernt werden:',e)}}
+     state.documents=docItems().filter(d=>!(d.source==='local'&&(docFolderPath(d)===prefix||docFolderPath(d).startsWith(prefix+'/'))));
+     let saved=[];try{saved=JSON.parse(localStorage.getItem('ob_local_doc_folders_v1')||'[]')}catch(e){}saved=saved.filter(x=>x!==prefix&&!x.startsWith(prefix+'/'));localStorage.setItem('ob_local_doc_folders_v1',JSON.stringify(saved));
+     if(docCurrentFolder===prefix||docCurrentFolder.startsWith(prefix+'/'))docCurrentFolder='';
+     if(sel)sel.value='';await docLocalRefreshFolderCache();save('documents');docRender();showToast('Lokaler Ordner und sein Inhalt wurden gelöscht.','green');return;
+   }
    const descendants=await docCollectRecursive(f.id,f.path),direct=await odListAllChildren(f.id,'id,name,folder,file');
    const fileCount=descendants.length,folderCount=direct.filter(x=>x.folder).length;
    const detail=fileCount||folderCount?`Der Ordner enthält ${fileCount} Datei(en)${folderCount?' und '+folderCount+' direkten Unterordner(n)':''}. Der gesamte Ordner inklusive Inhalt wird in den OneDrive-Papierkorb verschoben.`:`Der leere Ordner „${f.path}“ wird in den OneDrive-Papierkorb verschoben.`;
-   const ok=await mConfirm('Ordner wirklich löschen?',detail+' Wiederherstellung ist über den OneDrive-Papierkorb möglich.');
-   if(!ok)return;
-   await odGraph('/me/drive/items/'+f.id,{method:'DELETE'});
-   const prefix=f.path.replace(/^\/+|\/+$/g,'');
-   state.documents=docItems().filter(d=>{const p=docFolderPath(d);return !(p===prefix||p.startsWith(prefix+'/'));});
-   docSelectedIds?.clear?.();
-   if(docCurrentFolder===prefix||docCurrentFolder.startsWith(prefix+'/'))docCurrentFolder='';
-   if(sel)sel.value='';
-   await docLoadFolderTree();docFolderChanged();save('documents');docRender();
-   showToast('Ordner samt Inhalt in den OneDrive-Papierkorb verschoben.','green');
+   const ok=await mConfirm('Ordner wirklich löschen?',detail+' Wiederherstellung ist über den OneDrive-Papierkorb möglich.');if(!ok)return;
+   await odGraph('/me/drive/items/'+f.id,{method:'DELETE'});const prefix=f.path.replace(/^\/+|\/+$/g,'');state.documents=docItems().filter(d=>{const p=docFolderPath(d);return !(p===prefix||p.startsWith(prefix+'/'));});docSelectedIds?.clear?.();if(docCurrentFolder===prefix||docCurrentFolder.startsWith(prefix+'/'))docCurrentFolder='';if(sel)sel.value='';await docLoadFolderTree();docFolderChanged();save('documents');docRender();showToast('Ordner samt Inhalt in den OneDrive-Papierkorb verschoben.','green');
  }catch(e){showToast('Ordner konnte nicht gelöscht werden: '+e.message,'red')}
 }
 async function docCollectRecursive(id,path,depth=0,out=[]){if(depth>8)return out;const items=await odListAllChildren(id);for(const x of items){if(x.file)out.push({...x,_folderPath:path});else if(x.folder)await docCollectRecursive(x.id,path?path+'/'+x.name:x.name,depth+1,out);}return out;}
@@ -13393,7 +13485,7 @@ function docRender(){
    docs.forEach(d=>{let p=docFolderPath(d);while(p.includes('/')){p=p.slice(0,p.lastIndexOf('/'));if(p)paths.add(p);}});
    const current=docCurrentFolder,children=[...paths].filter(p=>{const parent=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';return parent===current;}).sort((a,b)=>a.localeCompare(b,'de'));
    const shownDocs=docs.filter(d=>docFolderPath(d)===current);
-   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div class="doc-folder-grid">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>(docStorageProvider()==='local'||String(d.driveItemId||''))&&(docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/'))).length,encoded=encodeURIComponent(p);return `<div class="doc-folder-card"><button type="button" class="doc-folder-open" onclick="docOpenFolder(decodeURIComponent('${encoded}'))" aria-label="Ordner ${esc(name)} öffnen"><strong>📁 ${esc(name)}</strong><span class="doc-folder-count">${count} Datei${count===1?'':'en'} inkl. Unterordner</span></button>${docStorageProvider()==='local'?'':`<button type="button" class="doc-folder-menu" onclick="docShowFolderActions(decodeURIComponent('${encoded}'))" aria-label="Aktionen für ${esc(name)}" title="Ordneraktionen">⋮</button>`}</div>`}).join('')}</div>`:''}`;}
+   if(folderBox){folderBox.style.display=(paths.size||current)?'block':'none';folderBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-cancel" ${current?'':'disabled'} onclick="docGoParent()">⬅ Zurück</button><strong style="flex:1;min-width:120px;overflow-wrap:anywhere;">📁 ${current?esc(current):'Alle Dokumentenordner'}</strong><span style="font-size:11px;color:var(--text2);">${current?'Ordnerinhalt':'Ordnerübersicht'}</span><button class="btn btn-sm btn-cancel" onclick="docGoRoot()">Übersicht</button></div>${children.length?`<div class="doc-folder-grid">${children.map(p=>{const name=p.split('/').pop(),count=all.filter(d=>(docStorageProvider()==='local'||String(d.driveItemId||''))&&(docFolderPath(d)===p||docFolderPath(d).startsWith(p+'/'))).length,encoded=encodeURIComponent(p);return `<div class="doc-folder-card"><button type="button" class="doc-folder-open" onclick="docOpenFolder(decodeURIComponent('${encoded}'))" aria-label="Ordner ${esc(name)} öffnen"><strong>📁 ${esc(name)}</strong><span class="doc-folder-count">${count} Datei${count===1?'':'en'} inkl. Unterordner</span></button><button type="button" class="doc-folder-menu" onclick="docShowFolderActions(decodeURIComponent('${encoded}'))" aria-label="Aktionen für ${esc(name)}" title="Ordneraktionen">⋮</button></div>`}).join('')}</div>`:''}`;}
    docs=shownDocs;
  } else {if(folderBox)folderBox.style.display='none';}
  const today=new Date();today.setHours(0,0,0,0);const soon=new Date(today);soon.setDate(soon.getDate()+30);
@@ -17101,7 +17193,209 @@ async function docBulkDelete(){
  save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) '+action+(failed?'; '+failed+' fehlgeschlagen.':''),'green');
 }
 async function docBulkRestore(){const items=docItems().filter(d=>docSelectedIds.has(d.id)&&d.trashedAt);if(!items.length)return;const ok=await mConfirm('Auswahl wiederherstellen?',items.length+' Dokument(e) werden an ihren ursprünglichen Speicherort verschoben.');if(!ok)return;let done=0,failed=0;for(const d of items){try{await odEnsureFolder();let target=odFolderId;const savedPath=String(d.originalFolderPath||d.category||'Persönlich');const path=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');done++;}catch(e){failed++;}}save('documents');docSelectedIds.clear();docRender();showToast(done+' wiederhergestellt'+(failed?'; '+failed+' fehlgeschlagen.':''),'green');}
-function docRenderBulkToolbar(){const box=document.getElementById('doc-bulk-toolbar');if(!box)return;const valid=docItems().filter(d=>docSelectedIds.has(d.id));const n=valid.length;box.style.display=n?'block':'none';if(!n){box.innerHTML='';return;}box.innerHTML=`<strong>${n} ausgewählt</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${docTrashMode?`<button class="btn btn-sm btn-primary" onclick="docBulkRestore()">↩ Alle wiederherstellen</button>`:''}<button class="btn btn-sm btn-cancel" onclick="docBulkDelete()">${docTrashMode?'✖ Endgültig löschen':'🗑 In Papierkorb'}</button><button class="btn btn-sm btn-cancel" onclick="docSelectedIds.clear();docRender()">Auswahl aufheben</button></div>`;}
+function docRenderBulkToolbar(){const box=document.getElementById('doc-bulk-toolbar');if(!box)return;const valid=docItems().filter(d=>docSelectedIds.has(d.id));const n=valid.length;box.style.display=n?'block':'none';if(!n){box.innerHTML='';return;}box.innerHTML=`<strong>${n} ausgewählt</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${docTrashMode?`<button class="btn btn-sm btn-primary" onclick="docBulkRestore()">↩ Alle wiederherstellen</button>`:`<button class="btn btn-sm btn-cancel" onclick="docBulkMoveCategory()">📂 Kategorie ändern</button>`}<button class="btn btn-sm btn-cancel" onclick="docBulkDelete()">${docTrashMode?'✖ Endgültig löschen':'🗑 In Papierkorb'}</button><button class="btn btn-sm btn-cancel" onclick="docSelectedIds.clear();docRender()">Auswahl aufheben</button></div>`;}
 const _docRenderV4195Base=docRender;
 docRender=function(){_docRenderV4195Base();const list=document.getElementById('doc-list');if(!list)return;list.querySelectorAll('.doc-file-card').forEach(card=>{const cb=card.querySelector('input[type="checkbox"][onchange*="docToggleSelect"]');const raw=cb?.getAttribute('onchange')||'';const m=raw.match(/docToggleSelect\('([^']+)'/);if(!m)return;const id=m[1],d=docItems().find(x=>String(x.id)===id);if(!d)return;const head=card.querySelector('.doc-file-head');let icon=head?.querySelector('.doc-trash-icon');if(!icon&&head){icon=document.createElement('button');icon.type='button';icon.className='doc-trash-icon';head.appendChild(icon);}if(icon){icon.textContent=docTrashMode?'✖':'🗑';icon.title=docTrashMode?'Endgültig löschen':'In Papierkorb verschieben';icon.setAttribute('aria-label',icon.title);icon.onclick=()=>docTrashMode?docPurgeOne(id):docTrashOne(id);}const actions=card.querySelector('.doc-file-actions');if(actions&&docTrashMode){actions.innerHTML=`<button class="btn btn-sm btn-primary" onclick="docRestoreOne('${id.replace(/'/g,'')}')">↩ Wiederherstellen</button>`;}});docRenderBulkToolbar();};
+// V42.07 document-management fixes: refreshed local handles, provider-aware bulk actions.
+// V42.06 hardening patch: source isolation, local file actions, trash/restore, safe folder ops.
+(function(){
+  const _docSetStorageProviderV4206 = docSetStorageProvider;
+  docSetStorageProvider = function(provider){
+    if(!['onedrive','local','server'].includes(provider)) return;
+    if(provider==='server'){showToast('Der eigene Cloud-Server ist noch nicht verbunden. Es wurde nichts umgestellt.','');return;}
+    try{localStorage.setItem(DOC_STORAGE_PROVIDER_KEY,provider);}catch(e){}
+    docCurrentFolder=''; docCurrentPage=1; docSelectedIds.clear();
+    if(provider==='local'){
+      docUpdateStorageProviderUI();
+      docSyncLocalFolder(true).then(()=>{docRender();});
+    }else{
+      docUpdateStorageProviderUI();
+      if(typeof docLoadFolderTree==='function') docLoadFolderTree().then(()=>{docRenderFolderSelect();docRender();}).catch(e=>{console.warn('OneDrive-Ordner konnten nicht aktualisiert werden',e);docRender();});
+      if(typeof odRefresh==='function' && odAccount) odRefresh(true).then(()=>docRender()).catch(e=>{console.warn('OneDrive-Aktualisierung fehlgeschlagen',e);docRender();});
+      else docRender();
+    }
+  };
+
+  const _docUpdateStorageProviderUIV4206 = docUpdateStorageProviderUI;
+  docUpdateStorageProviderUI = function(){
+    if(docStorageProvider()==='onedrive' && !odAccount){docFolderCache=[];}
+    _docUpdateStorageProviderUIV4206();
+  };
+
+  // The same document list is retained in state, but the active provider gets its own view.
+  const _docRenderV4206 = docRender;
+  docRender = function(){
+    const all = state.documents;
+    if(Array.isArray(all)){
+      const active = docStorageProvider()==='local' ? 'local' : 'onedrive';
+      state.documents = all.filter(d => active==='local' ? d.source==='local' : d.source!=='local');
+      try{ _docRenderV4206(); }
+      finally{ state.documents = all; }
+    } else _docRenderV4206();
+  };
+
+  async function localGetRecord(id){
+    const db=await docLocalDb();
+    return new Promise((resolve,reject)=>{const r=db.transaction('files','readonly').objectStore('files').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});
+  }
+  async function localPutRecord(record){
+    const db=await docLocalDb();
+    return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put(record);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokaler Dateiindex konnte nicht aktualisiert werden.'));});
+  }
+  async function localPermission(root,write=true){
+    if(!root) return null;
+    let p=await root.queryPermission({mode:write?'readwrite':'read'});
+    if(p!=='granted' && write) p=await root.requestPermission({mode:'readwrite'});
+    if(p!=='granted') throw new Error('Der Zugriff auf den ausgewählten OneBook-Ordner ist nicht freigegeben. Bitte die Ordnerberechtigung erneut bestätigen.');
+    return root;
+  }
+  async function localFileHandleForDoc(d){
+    const rec=await localGetRecord(d.localBlobKey||d.id);
+    if(rec?.fileHandle) return {rec,handle:rec.fileHandle};
+    const root=await docLocalRootHandle();
+    if(root && d.localPath){
+      const bits=String(d.localPath).split('/').filter(Boolean),name=bits.pop(),dir=await docLocalDirectoryForPath(root,bits.join('/'));
+      try{const h=await dir.getFileHandle(name);return {rec:rec||{id:d.localBlobKey||d.id},handle:h,dir,name};}catch(e){if(e.name!=='NotFoundError')throw e;}
+    }
+    return {rec,handle:null};
+  }
+  async function localMoveOrRenameDoc(d,newFolder,newName){
+    const oldName=d.name||'Datei',oldPath=String(d.localPath||((d.folderPath?d.folderPath+'/':'')+oldName));
+    const root=await docLocalRootHandle();
+    if(root){await localPermission(root,true);const src=await localFileHandleForDoc(d);if(!src.handle)throw new Error('Die Quelldatei wurde im ausgewählten Geräteordner nicht gefunden. Bitte den Ordner zuerst aktualisieren.');
+      const destDir=await docLocalDirectoryForPath(root,newFolder||'');
+      try{await destDir.getFileHandle(newName);if(oldPath!==(newFolder?newFolder+'/':'')+newName)throw new Error('Im Zielordner existiert bereits eine Datei mit diesem Namen.');}catch(e){if(e.name!=='NotFoundError'&&!String(e.message||'').includes('existiert bereits'))throw e;if(String(e.message||'').includes('existiert bereits'))throw e;}
+      const file=await src.handle.getFile(),target=await destDir.getFileHandle(newName,{create:true}),w=await target.createWritable();await w.write(file);await w.close();
+      // Do not remove the source until the destination has been completely written.
+      if(oldPath!==(newFolder?newFolder+'/':'')+newName){try{await src.handle.remove();}catch(e){try{await destDir.removeEntry(newName);}catch(_){}throw new Error('Zieldatei wurde geschrieben, die Quelldatei konnte aber nicht entfernt werden. Es wurde versucht, die Kopie zurückzunehmen. '+e.message);}}
+      const rec={...(src.rec||{}),id:d.localBlobKey||d.id,fileHandle:target,folderPath:newFolder||'',fileName:newName,updatedAt:Date.now()};
+      await localPutRecord(rec);
+    }else{
+      // IndexedDB-only mode: the blob remains under the same key; only metadata path changes.
+      const rec=await localGetRecord(d.localBlobKey||d.id);if(!rec?.blob)throw new Error('Die Datei ist im internen OneBook-Speicher nicht vorhanden.');
+      await localPutRecord({...rec,folderPath:newFolder||'',fileName:newName,updatedAt:Date.now()});
+    }
+    d.name=newName;d.folderPath=newFolder||'';d.category=docLocalCategory(newFolder||'');d.localPath=(newFolder?newFolder+'/':'')+newName;d.size=(await docLocalGet(d.localBlobKey||d.id))?.size||d.size;d.modifiedAt=new Date().toISOString();d.localMissing=false;
+    save('documents');docCurrentFolder=newFolder||'';docCurrentPage=1;docRender();
+  }
+
+  docRename = async function(id){
+    const d=docItems().find(x=>String(x.id)===String(id));if(!d)return;
+    const proposed=await showModal({icon:'✏️',title:'Datei umbenennen',msg:'Neuen Dateinamen inklusive Dateiendung eingeben.',confirmText:'Umbenennen',cancelText:'Abbrechen',input:true,inputDefault:d.name||'',inputPlaceholder:'Dateiname.pdf'});if(proposed===null)return;
+    const name=String(proposed).trim();if(!name||/[\\/:*?"<>|\x00-\x1f]/.test(name)){showToast('Bitte einen gültigen Dateinamen eingeben.','red');return;}
+    try{
+      if(d.source==='local'){await localMoveOrRenameDoc(d,d.folderPath||'',name);showToast('Lokale Datei umbenannt.','green');return;}
+      if(!d.driveItemId)throw new Error('Die OneDrive-Datei besitzt keine gültige Datei-ID.');
+      const meta=await odGraph('/me/drive/items/'+d.driveItemId+'?$select=parentReference');const used=await docGetDriveNames(meta.parentReference.id);used.delete(String(d.name||'').toLocaleLowerCase());if(used.has(name.toLocaleLowerCase()))throw new Error('Dieser Dateiname ist in diesem Ordner bereits vorhanden.');
+      const r=await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});d.name=r.name||name;d.modifiedAt=r.lastModifiedDateTime||new Date().toISOString();save('documents');docRender();showToast('Datei umbenannt.','green');
+    }catch(e){showToast('Umbenennen fehlgeschlagen: '+e.message,'red');}
+  };
+
+  docMoveCategory = async function(id){
+    const d=docItems().find(x=>String(x.id)===String(id));if(!d)return;
+    const category=await docChooseCategory('Dokument verschieben',d.category||'Sonstiges');if(!category)return;
+    try{
+      if(d.source==='local'){
+        const current=String(d.folderPath||'');const leaf=String(d.name||'');const targetPath=category;
+        if(current===targetPath){showToast('Das Dokument liegt bereits in diesem Ordner.','');return;}
+        await localMoveOrRenameDoc(d,targetPath,leaf);d.category=category;save('documents');showToast('Lokales Dokument nach „'+category+'“ verschoben.','green');return;
+      }
+      if(!d.driveItemId)throw new Error('Die OneDrive-Datei besitzt keine gültige Datei-ID.');
+      const target=await odEnsureCategoryFolder(category);await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});d.category=category;d.folderPath=category;d.modifiedAt=new Date().toISOString();save('documents');docRender();showToast('Dokument nach '+category+' verschoben.','green');
+    }catch(e){showToast('Verschieben fehlgeschlagen: '+e.message,'red');}
+  };
+
+  docRestoreOne = async function(id){
+    const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.trashedAt)return;
+    try{
+      const savedPath=String(d.originalFolderPath||d.category||'Persönlich');
+      if(d.source==='local'){
+        // Local trash is a metadata state; the physical file remains in its original folder.
+        d.folderPath=savedPath;d.localPath=(savedPath? savedPath+'/':'')+d.name;d.localMissing=false;
+      }else{
+        if(!d.driveItemId)throw new Error('Die OneDrive-Datei besitzt keine gültige Datei-ID.');
+        await odEnsureFolder();let target=odFolderId;const parts=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);
+        for(const part of parts){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}
+        await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});d.folderPath=parts.join('/');
+      }
+      delete d.trashedAt;delete d.originalFolderPath;save('documents');docSelectedIds.clear();docRender();showToast('Dokument wiederhergestellt.','green');
+    }catch(e){showToast('Wiederherstellung fehlgeschlagen: '+e.message,'red');}
+  };
+
+  docBulkDelete = async function(){
+    const items=docItems().filter(d=>docSelectedIds.has(d.id));if(!items.length)return;
+    const ok=await mConfirm(docTrashMode?'Auswahl endgültig löschen?':'Auswahl in den Papierkorb verschieben?',items.length+' Dokument(e) werden '+(docTrashMode?'endgültig gelöscht.':'in den OneBook-Papierkorb verschoben.'));if(!ok)return;
+    let done=0,failed=0;
+    for(const d of items){try{
+      if(docTrashMode){if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId)await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));}
+      else{if(d.trashedAt)continue;d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('Datei-ID fehlt');const folder=await docEnsureTrashFolder();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}d.folderPath='Papierkorb';}
+      done++;
+    }catch(e){failed++;console.warn('Dokumenten-Massenaktion fehlgeschlagen',d.name,e);}}
+    save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) verarbeitet'+(failed?'; '+failed+' fehlgeschlagen.':'')+'.','green');
+  };
+
+  // Provider-aware bulk category move. Local files are moved through the
+  // File System Access API; OneDrive files use Microsoft Graph.
+  docBulkMoveCategory = async function(){
+    const items=docItems().filter(d=>docSelectedIds.has(d.id)&&!d.trashedAt);if(!items.length)return;
+    const cat=await docChooseCategory('Zielkategorie auswählen');if(!cat)return;
+    const ok=await mConfirm('Dokumente verschieben?',items.length+' ausgewählte Dokument(e) werden nach „'+cat+'“ verschoben.');if(!ok)return;
+    let done=0,failed=0;
+    for(const d of items){try{
+      if(d.source==='local'){
+        await localMoveOrRenameDoc(d,cat,String(d.name||'Datei'));
+      }else{
+        if(!d.driveItemId)throw new Error('OneDrive-Datei-ID fehlt.');
+        const target=await odEnsureCategoryFolder(cat);
+        await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});
+        d.category=cat;d.folderPath=cat;d.modifiedAt=new Date().toISOString();
+      }
+      done++;
+    }catch(e){failed++;console.warn('Dokumenten-Massenverschiebung fehlgeschlagen',d.name,e);}}
+    save('documents');docSelectedIds.clear();docRender();
+    if(docStorageProvider()==='onedrive'&&odAccount){try{await odRefresh(true);}catch(e){console.warn(e);}}
+    showToast(done+' Dokument(e) verschoben'+(failed?'; '+failed+' fehlgeschlagen.':'')+'.',failed?'':'green');
+  };
+
+  // Bulk restore must not count docRestoreOne's internally handled errors as
+  // successes. Perform each provider operation here and count only real success.
+  docBulkRestore = async function(){
+    const items=docItems().filter(d=>docSelectedIds.has(d.id)&&d.trashedAt);if(!items.length)return;
+    const ok=await mConfirm('Auswahl wiederherstellen?',items.length+' Dokument(e) werden an ihren ursprünglichen Speicherort zurückgesetzt.');if(!ok)return;
+    let done=0,failed=0;
+    for(const d of items){try{
+      const savedPath=String(d.originalFolderPath||d.category||'Persönlich');
+      if(d.source==='local'){
+        // Local trash is metadata-only; the original file has not moved.
+        d.folderPath=savedPath;d.localPath=(savedPath?savedPath+'/':'')+d.name;d.localMissing=false;
+      }else{
+        if(!d.driveItemId)throw new Error('OneDrive-Datei-ID fehlt.');
+        await odEnsureFolder();let target=odFolderId;
+        const parts=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);
+        for(const part of parts){
+          const kids=await odListAllChildren(target,'id,name,folder');
+          let folder=kids.find(x=>x.folder&&x.name===part);
+          if(!folder)folder=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+          target=folder.id;
+        }
+        await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});
+        d.folderPath=parts.join('/');
+      }
+      delete d.trashedAt;delete d.originalFolderPath;done++;
+    }catch(e){failed++;console.warn('Wiederherstellung fehlgeschlagen',d.name,e);}}
+    save('documents');docSelectedIds.clear();docRender();
+    showToast(done+' Dokument(e) wiederhergestellt'+(failed?'; '+failed+' fehlgeschlagen.':'')+'.',failed?'':'green');
+  };
+
+  docTrashOne = async function(id){
+    const d=docItems().find(x=>String(x.id)===String(id));if(!d||d.trashedAt)return;
+    const ok=await mConfirm('In den OneBook-Papierkorb verschieben?',`„${d.name}“ wird in den OneBook-Papierkorb verschoben. Die Originaldatei bleibt bis zum endgültigen Löschen erhalten.`);if(!ok)return;
+    try{d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('OneDrive-Datei-ID fehlt.');const folder=await docEnsureTrashFolder();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}d.folderPath='Papierkorb';save('documents');docSelectedIds.clear();docRender();showToast('In den OneBook-Papierkorb verschoben.','green');}
+    catch(e){delete d.trashedAt;delete d.originalFolderPath;showToast('Verschieben fehlgeschlagen: '+e.message,'red');}
+  };
+  odDeleteDocument=docTrashOne;
+
+  docPurgeOne = async function(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.trashedAt)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus ${d.source==='local'?'dem lokalen Geräteordner bzw. OneBook-Speicher':'OneDrive'} gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId)await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));docSelectedIds.delete(d.id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast('Endgültiges Löschen fehlgeschlagen: '+e.message,'red');}};
+})();
+
 </script>
