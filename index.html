@@ -12922,26 +12922,43 @@ async function docCheckLocalFolderPermission(){try{const h=await docLocalRootHan
 async function docLocalDirectoryForPath(root,path){let dir=root;for(const part of String(path||'').split('/').filter(Boolean))dir=await dir.getDirectoryHandle(part,{create:true});return dir;}
 async function docLocalPut(id,blob,folderPath='',fileName='Datei'){const db=await docLocalDb();let fileHandle=null;const root=await docLocalRootHandle();if(root){let perm=await root.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await root.requestPermission({mode:'readwrite'});if(perm!=='granted')throw new Error('Bitte den Zugriff auf den ausgewählten Geräteordner freigeben.');const dir=await docLocalDirectoryForPath(root,folderPath);try{await dir.getFileHandle(fileName);throw new Error('Im ausgewählten Geräteordner existiert bereits eine Datei namens „'+fileName+'“. Bitte einen anderen Dateinamen wählen.');}catch(checkError){if(checkError?.name!=='NotFoundError'&&!String(checkError.message||'').includes('existiert bereits'))throw checkError;if(String(checkError.message||'').includes('existiert bereits'))throw checkError;}fileHandle=await dir.getFileHandle(fileName,{create:true});const writable=await fileHandle.createWritable();await writable.write(blob);await writable.close();}return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,blob,fileHandle,folderPath,fileName,updatedAt:Date.now()});tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokale Datei konnte nicht gespeichert werden.'));});}
 async function docLocalGet(id){const db=await docLocalDb();return new Promise((resolve,reject)=>{const req=db.transaction('files','readonly').objectStore('files').get(id);req.onsuccess=async()=>{try{const rec=req.result;if(rec?.fileHandle){const f=await rec.fileHandle.getFile();resolve(f);}else resolve(rec?.blob||null);}catch(e){reject(new Error('Datei im Geräteordner ist nicht erreichbar: '+e.message));}};req.onerror=()=>reject(req.error||new Error('Lokale Datei konnte nicht gelesen werden.'));});}
+function docIsMissingFileError(e){
+ const name=String(e?.name||'');
+ const message=String(e?.message||e||'').toLowerCase();
+ return name==='NotFoundError' || /requested file or directory could not be found|file or directory.*not found|could not be found|no such file|notfounderror/.test(message);
+}
 async function docLocalDelete(id){
  const db=await docLocalDb();
- const rec=await new Promise((resolve,reject)=>{const r=db.transaction('files','readonly').objectStore('files').get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
- // If the file lives in a user-selected device folder, remove it through its
- // parent directory. FileSystemFileHandle.remove() is not broadly supported.
+ const rec=await new Promise((resolve,reject)=>{const r=db.transaction('files','readonly').objectStore('files').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error||new Error('Lokaler Dateiindex konnte nicht gelesen werden.'));});
+ // A user may have deleted the original file outside OneBook. Treat a genuine
+ // File System Access NotFound condition as an already-absent file and still
+ // remove the orphaned IndexedDB record. Permission and other I/O errors remain
+ // hard failures so we never silently discard a file that may still exist.
  if(rec?.fileHandle){
-   const root=await docLocalRootHandle();
-   if(!root)throw new Error('Der Geräteordner ist nicht mehr verbunden. Die Datei wurde nicht aus OneBook entfernt.');
-   let permission=await root.queryPermission({mode:'readwrite'});
-   if(permission!=='granted')permission=await root.requestPermission({mode:'readwrite'});
-   if(permission!=='granted')throw new Error('Keine Schreibberechtigung für den Geräteordner. Die Datei wurde nicht gelöscht.');
-   const folderPath=String(rec.folderPath||'');
-   const fileName=String(rec.fileName||rec.fileHandle.name||'');
-   if(!fileName)throw new Error('Dateiname im lokalen Index fehlt. Die Datei wurde nicht gelöscht.');
-   const parent=await docLocalDirectoryForPath(root,folderPath);
-   // Verify that the entry still exists before deleting it.
-   await parent.getFileHandle(fileName);
-   await parent.removeEntry(fileName);
+   let missing=false;
+   try{
+     const root=await docLocalRootHandle();
+     if(!root)throw new Error('Der Geräteordner ist nicht verbunden. Bitte verbinde ihn erneut; der Eintrag bleibt erhalten.');
+     let permission=await root.queryPermission({mode:'readwrite'});
+     if(permission!=='granted')permission=await root.requestPermission({mode:'readwrite'});
+     if(permission!=='granted')throw new Error('Keine Schreibberechtigung für den Geräteordner. Der Eintrag bleibt erhalten.');
+     const parts=String(rec.folderPath||'').split('/').filter(Boolean);
+     let parent=root;
+     // Do not recreate missing directories during a delete operation.
+     for(const part of parts) parent=await parent.getDirectoryHandle(part);
+     const fileName=String(rec.fileName||rec.fileHandle.name||'');
+     if(!fileName)throw new Error('Dateiname im lokalen Index fehlt. Der Eintrag bleibt erhalten.');
+     // Resolve by current path, not by the possibly stale saved FileSystemFileHandle.
+     await parent.getFileHandle(fileName);
+     try{await parent.removeEntry(fileName);}catch(e){if(docIsMissingFileError(e))missing=true;else throw e;}
+   }catch(e){
+     if(docIsMissingFileError(e)) missing=true;
+     else throw e;
+   }
+   if(missing) console.info('OneBook: Originaldatei fehlt bereits; entferne nur den verwaisten Indexeintrag.',id);
  }
- // Only remove the IndexedDB record after physical deletion succeeded.
+ // For IndexedDB-only storage this removes the stored Blob. For a missing
+ // device file it removes the orphaned handle record after confirming NotFound.
  return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Lokaler Dateiindex konnte nicht aktualisiert werden.'));});
 }
 async function docLocalIndexHandle(id,fileHandle,folderPath,fileName){const db=await docLocalDb();return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,fileHandle,folderPath,fileName,updatedAt:Date.now()});tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Dateiverweis konnte nicht gespeichert werden.'));});}
@@ -12981,7 +12998,7 @@ async function odLoadMsal(){if(window.msal)return window.msal;if(!window.__odMsa
 async function odInit(){const clientId=odClientId();if(!clientId)throw new Error('Bitte zuerst die Microsoft Client-ID speichern.');const m=await odLoadMsal();if(!odMsal){odMsal=new m.PublicClientApplication({auth:{clientId,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});await odMsal.initialize();const accts=odMsal.getAllAccounts();odAccount=accts[0]||null;}return odMsal}
 async function odSignIn(){try{if(!odClientId())odSaveClientId();const app=await odInit();const r=await app.loginPopup({scopes:['User.Read','Files.ReadWrite.AppFolder']});odAccount=r.account;await odEnsureFolder();await odRefresh();showToast('OneDrive erfolgreich verbunden.','green');}catch(e){console.error('OneDrive login',e);showToast('OneDrive-Anmeldung: '+(e.message||'Fehler'),'red')}docRenderStatus()}
 async function odToken(){const app=await odInit();if(!odAccount)odAccount=app.getAllAccounts()[0]||null;if(!odAccount)throw new Error('Bitte zuerst bei Microsoft anmelden.');try{return (await app.acquireTokenSilent({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}catch(e){return (await app.acquireTokenPopup({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}}
-async function odGraph(path,opts={}){const token=await odToken();const r=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{Authorization:'Bearer '+token,...(opts.headers||{})}});if(!r.ok){let msg='Microsoft Graph Fehler '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}throw new Error(msg)}if(r.status===204)return null;return r.json()}
+async function odGraph(path,opts={}){const token=await odToken();const r=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{Authorization:'Bearer '+token,...(opts.headers||{})}});if(!r.ok){let msg='Microsoft Graph Fehler '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}const err=new Error(msg);err.status=r.status;throw err}if(r.status===204)return null;return r.json()}
 async function odEnsureFolder(){let root=await odGraph('/me/drive/special/approot');const r=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+root.id+'/children',{headers:{Authorization:'Bearer '+await odToken()}});if(!r.ok)throw new Error('OneDrive-App-Ordner konnte nicht gelesen werden.');const j=await r.json();let folder=(j.value||[]).find(x=>x.name==='Dokumente'&&x.folder);if(!folder)folder=await odGraph('/me/drive/items/'+root.id+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Dokumente',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});odFolderId=folder.id;return folder.id}
 async function odEnsureCategoryFolder(category){await odEnsureFolder();const safe=String(category||'Sonstiges').replace(/[\\/:*?"<>|]/g,'_');const j=await odGraph('/me/drive/items/'+odFolderId+'/children?$select=id,name,folder&$top=200');let f=(j.value||[]).find(x=>x.name===safe&&x.folder);if(!f)f=await odGraph('/me/drive/items/'+odFolderId+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:safe,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});return f.id}
 async function odListAllChildren(folderId,select='id,name,size,webUrl,createdDateTime,lastModifiedDateTime,file,folder'){let all=[],path='/me/drive/items/'+folderId+'/children?$select='+encodeURIComponent(select)+'&$top=200',pages=0;while(path&&pages++<100){const page=await odGraph(path);all.push(...(page.value||[]));const next=page['@odata.nextLink'];path=next?next.replace('https://graph.microsoft.com/v1.0',''):'';}return all;}
@@ -17327,8 +17344,8 @@ docRender=function(){_docRenderV4195Base();const list=document.getElementById('d
     const ok=await mConfirm(docTrashMode?'Auswahl endgültig löschen?':'Auswahl in den Papierkorb verschieben?',items.length+' Dokument(e) werden '+(docTrashMode?'endgültig gelöscht.':'in den OneBook-Papierkorb verschoben.'));if(!ok)return;
     let done=0,failed=0;
     for(const d of items){try{
-      if(docTrashMode){if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId)await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));}
-      else{if(d.trashedAt)continue;d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('Datei-ID fehlt');const folder=await docEnsureTrashFolder();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}d.folderPath='Papierkorb';}
+      if(docTrashMode){if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId){try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});}catch(deleteError){if(Number(deleteError?.status)!==404)throw deleteError;}}else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));}
+      else{if(d.trashedAt)continue;d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('Datei-ID fehlt');const folder=await docEnsureTrashFolder();try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}catch(moveError){if(Number(moveError?.status)!==404)throw moveError;d.remoteMissing=true;}}d.folderPath='Papierkorb';}
       done++;
     }catch(e){failed++;console.warn('Dokumenten-Massenaktion fehlgeschlagen',d.name,e);}}
     save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) verarbeitet'+(failed?'; '+failed+' fehlgeschlagen.':'')+'.','green');
@@ -17390,12 +17407,12 @@ docRender=function(){_docRenderV4195Base();const list=document.getElementById('d
   docTrashOne = async function(id){
     const d=docItems().find(x=>String(x.id)===String(id));if(!d||d.trashedAt)return;
     const ok=await mConfirm('In den OneBook-Papierkorb verschieben?',`„${d.name}“ wird in den OneBook-Papierkorb verschoben. Die Originaldatei bleibt bis zum endgültigen Löschen erhalten.`);if(!ok)return;
-    try{d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('OneDrive-Datei-ID fehlt.');const folder=await docEnsureTrashFolder();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}d.folderPath='Papierkorb';save('documents');docSelectedIds.clear();docRender();showToast('In den OneBook-Papierkorb verschoben.','green');}
+    try{d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();if(d.source!=='local'){if(!d.driveItemId)throw new Error('OneDrive-Datei-ID fehlt.');const folder=await docEnsureTrashFolder();try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});}catch(moveError){if(Number(moveError?.status)!==404)throw moveError;d.remoteMissing=true;}}d.folderPath='Papierkorb';save('documents');docSelectedIds.clear();docRender();showToast('In den OneBook-Papierkorb verschoben.','green');}
     catch(e){delete d.trashedAt;delete d.originalFolderPath;showToast('Verschieben fehlgeschlagen: '+e.message,'red');}
   };
   odDeleteDocument=docTrashOne;
 
-  docPurgeOne = async function(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.trashedAt)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus ${d.source==='local'?'dem lokalen Geräteordner bzw. OneBook-Speicher':'OneDrive'} gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId)await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));docSelectedIds.delete(d.id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast('Endgültiges Löschen fehlgeschlagen: '+e.message,'red');}};
+  docPurgeOne = async function(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.trashedAt)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus ${d.source==='local'?'dem lokalen Geräteordner bzw. OneBook-Speicher':'OneDrive'} gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId){try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});}catch(deleteError){if(Number(deleteError?.status)!==404)throw deleteError;}}else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));docSelectedIds.delete(d.id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast('Endgültiges Löschen fehlgeschlagen: '+e.message,'red');}};
 })();
 
 </script>
