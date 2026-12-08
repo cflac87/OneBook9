@@ -4472,9 +4472,10 @@ function switchModule(mod) {
   document.querySelectorAll('.module-tab').forEach(t=>{ if(t.getAttribute('onclick')?.includes("'"+mod+"'")) t.classList.add('active'); });
   // Scroll to top when switching modules
   window.scrollTo({top:0, behavior:'smooth'});
-  // Push browser history so back gesture works
-  if(history.state?.mod !== mod) {
-    history.pushState({mod}, '', '');
+  // Navigationseinträge nur bei echter Nutzer-Navigation anlegen.
+  // Beim Zurückspringen selbst darf kein neuer History-Eintrag entstehen.
+  if(!window._oneBookHandlingPop && history.state?.mod !== mod) {
+    history.pushState({mod}, '', location.href);
   }
   // Highlight ⚙️ button when in settings
   const hBtn = document.getElementById('header-settings-btn');
@@ -12568,6 +12569,40 @@ if(window.visualViewport) {
 
 // Browser back gesture → go to previous module
 window.addEventListener('popstate', e => {
+  // Zentrale Zurück-Priorität: zuerst die oberste temporäre Ansicht schließen,
+  // erst danach innerhalb eines Moduls bzw. zwischen Modulen navigieren.
+  // Der Guard hält die App auf derselben History-Ebene, nachdem ein Overlay
+  // durch die Android-/Browser-Zurück-Geste geschlossen wurde.
+  const backGuard = () => {
+    // Den aktuellen UI-Kontext wieder als oberste Ebene setzen. So schließt
+    // Zurück nur das Overlay und überspringt danach keine Ordner-/Modul-Ebene.
+    let state = {mod:getCurrentTabId()||'home'};
+    if((getCurrentTabId()==='dokumente' || history.state?.oneBookDocFolder===true) && typeof docCurrentFolder==='string') {
+      state = {oneBookDocFolder:true,path:docCurrentFolder};
+    }
+    try { history.pushState(state, '', location.href); } catch(_) {}
+  };
+  const visible = el => !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+  const preview = document.getElementById('doc-preview-overlay');
+  if(preview && visible(preview)) { docClosePreview(); backGuard(); return; }
+  const quickAdd = document.getElementById('quick-add-overlay');
+  if(quickAdd && visible(quickAdd)) { quickAddClose(); backGuard(); return; }
+  const exportBox = document.getElementById('export-overlay');
+  if(exportBox && exportBox.classList.contains('open')) { closeExport(); backGuard(); return; }
+  const catSheet = document.getElementById('cat-sheet-overlay');
+  if(catSheet && visible(catSheet)) { catSheetClose(); backGuard(); return; }
+  const belegPicker = document.getElementById('beleg-picker-overlay');
+  if(belegPicker && visible(belegPicker)) { belegPickerClose(); backGuard(); return; }
+  const genericModal = document.getElementById('modal-overlay');
+  if(genericModal && genericModal.classList.contains('open')) { modalCancel(); backGuard(); return; }
+
+  // Dokumentenordner: Android-Zurück navigiert zuerst eine Ordnerebene zurück,
+  // statt die gesamte Dokumentenverwaltung bzw. das Modul zu verlassen.
+  if(e.state && e.state.oneBookDocFolder === true){
+    docCurrentFolder=String(e.state.path||'');docCurrentPage=1;
+    if(typeof docRender==='function')docRender();
+    return;
+  }
   if(window._kalIgnoreNextPopState) { window._kalIgnoreNextPopState=false; return; }
   // If note modal is open → close it first
   const modal = document.getElementById('note-modal');
@@ -12619,7 +12654,9 @@ window.addEventListener('popstate', e => {
   }
   const mod = e.state?.mod || 'home';
   if(mod === 'note-modal') return;
-  switchModule(mod);
+  // Beim Wiederherstellen eines Moduls keine neue History-Ebene erzeugen.
+  window._oneBookHandlingPop = true;
+  try { switchModule(mod); } finally { window._oneBookHandlingPop = false; }
 });
 
 // Note body charcount
@@ -12627,6 +12664,7 @@ const noteBodyEl = document.getElementById('note-body');
 if(noteBodyEl) noteBodyEl.addEventListener('input', noteUpdateCount);
 </script>
 <script>
+/* OneBook global back-navigation refinement V41.89. */
 /* OneBook appearance preference. Kept outside generated HTML/template strings. */
 (function(){
   const KEY='onebook-theme';
@@ -12926,16 +12964,20 @@ function docRenderSelectedFiles(){const box=document.getElementById('doc-file-or
 function docMoveFile(i,delta){const j=i+delta;if(j<0||j>=docSelectedFiles.length)return;[docSelectedFiles[i],docSelectedFiles[j]]=[docSelectedFiles[j],docSelectedFiles[i]];docSyncFileInput();docClearPdfPreview();docRenderSelectedFiles();}
 function docRemoveFile(i){docSelectedFiles.splice(i,1);docSyncFileInput();docClearPdfPreview();docRenderSelectedFiles();}
 function docFormatChanged(){const mode=document.getElementById('doc-save-format')?.value||'pdf',btn=document.getElementById('doc-make-pdf-btn');if(btn)btn.style.display=mode==='pdf'?'inline-flex':'none';docClearPdfPreview();}
+function docTimestampForName(date=new Date()){
+  const pad=n=>String(n).padStart(2,'0');
+  return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+'_'+pad(date.getHours())+'-'+pad(date.getMinutes());
+}
 function docDefaultFileName(file){
   const raw=String(file?.name||'').replace(/\.[^.]+$/,'').trim();
-  const cameraLike=/^\d{10,}$/.test(raw)||/^img[_-]?\d+/i.test(raw)||/^dsc[_-]?\d+/i.test(raw);
+  const cameraLike=/^\d{10,}$/.test(raw)||/^img[_-]?\d+/i.test(raw)||/^dsc[_-]?\d+/i.test(raw)||/^document$/i.test(raw);
   if(raw&&!cameraLike)return raw.slice(0,90);
-  return 'Dokument_'+new Date().toISOString().slice(0,10);
+  return 'Dokument_'+docTimestampForName();
 }
 function docCleanFileName(value){
   let name=String(value||'').trim().replace(/\.[a-z0-9]{1,8}$/i,'');
   name=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\s+/g,'_').replace(/[. ]+$/g,'').slice(0,90);
-  return name||'Dokument_'+new Date().toISOString().slice(0,10);
+  return name||'Dokument_'+docTimestampForName();
 }
 
 let docScanImage=null,docScanFileIndex=0,docScanPoints=[[60,60],[940,60],[940,940],[60,940]],docScanDrag=-1,docScanMode='pdf';
@@ -13180,7 +13222,7 @@ function docRender(){
    list.innerHTML=`<div class="empty-state doc-empty-state"><div class="icon">${hasFolderTiles&&!docCurrentFolder?'🗂️':'📁'}</div><p>${msg}</p></div>`;
    if(pager)pager.style.display='none';docRenderBulkToolbar();return;
  }
- list.innerHTML=pageDocs.map(d=>{const id=String(d.id).replace(/'/g,''),isPreviewable=/\.(pdf|png|jpe?g|gif|webp)$/i.test(d.name||''),checked=docSelectedIds.has(d.id);return `<article class="doc-file-card"><div class="doc-file-head"><input type="checkbox" aria-label="Dokument auswählen" ${checked?'checked':''} onchange="docToggleSelect('${id}',this.checked)"><div class="doc-file-main"><div class="doc-file-name">${d.favorite?'⭐ ':''}📄 ${esc(d.name||'Dokument')}</div><div class="doc-file-meta">📁 ${esc(d.folderPath||d.category||'Sonstiges')}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.documentDate?`<div class="doc-file-meta">📅 Dokumentdatum: ${esc(d.documentDate)}</div>`:''}${d.expiryDate?`<div class="doc-file-meta">⏳ Ablaufdatum: ${esc(d.expiryDate)}</div>`:''}${d.tags?.length?`<div class="doc-file-meta">🏷️ ${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div class="doc-file-note">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div class="doc-file-meta">Texterkennung lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div></div><div class="doc-file-actions">${isPreviewable?`<button class="btn btn-sm btn-primary" onclick="docPreview('${id}')">👁 Vorschau</button>`:''}<button class="btn btn-sm btn-cancel" onclick="docToggleFavorite('${id}')">${d.favorite?'⭐ Favorit':'☆ Favorit'}</button><button class="btn btn-sm btn-cancel" onclick="docEditDetails('${id}')">📝 Details</button><button class="btn btn-sm btn-cancel" onclick="docDownload('${id}')">⬇ Download</button><button class="btn btn-sm btn-cancel" onclick="docOpenExternal('${id}')">↗ Öffnen</button><button class="btn btn-sm btn-cancel" onclick="docRename('${id}')">✎ Umbenennen</button><button class="btn btn-sm btn-cancel" onclick="docMoveCategory('${id}')">📂 Verschieben</button><button class="btn btn-sm btn-cancel doc-delete-action" onclick="odDeleteDocument('${id}')">🗑 Löschen</button></div></article>`}).join('');
+ list.innerHTML=pageDocs.map(d=>{const id=String(d.id).replace(/'/g,''),isPreviewable=/\.(pdf|png|jpe?g|gif|webp)$/i.test(d.name||''),checked=docSelectedIds.has(d.id);return `<article class="doc-file-card"><div class="doc-file-head"><input type="checkbox" aria-label="Dokument auswählen" ${checked?'checked':''} onchange="docToggleSelect('${id}',this.checked)"><div class="doc-file-main"><div class="doc-file-name">${d.favorite?'⭐ ':''}📄 ${esc(d.name||'Dokument')}</div><div class="doc-file-meta">📁 ${esc(d.folderPath||d.category||'Sonstiges')}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+' KB':''}</div>${d.documentDate?`<div class="doc-file-meta">📅 Dokumentdatum: ${esc(d.documentDate)}</div>`:''}${d.expiryDate?`<div class="doc-file-meta">⏳ Ablaufdatum: ${esc(d.expiryDate)}</div>`:''}${d.tags?.length?`<div class="doc-file-meta">🏷️ ${esc(d.tags.join(', '))}</div>`:''}${d.note?`<div class="doc-file-note">${esc(d.note)}</div>`:''}${docGetOcr(d)?`<div class="doc-file-meta">Texterkennung lokal gespeichert · ${docGetOcr(d).length} Zeichen</div>`:''}</div></div><div class="doc-file-actions doc-action-grid">${isPreviewable?`<button class="btn btn-sm btn-primary" onclick="docPreview('${id}')">👁 Anzeigen</button>`:`<button class="btn btn-sm btn-primary" onclick="docDownload('${id}')">⬇ Herunterladen</button>`}<button class="btn btn-sm btn-cancel" onclick="docToggleFavorite('${id}')">${d.favorite?'⭐ Favorit':'☆ Merken'}</button><details class="doc-details doc-more-actions" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:7px;"><summary>Weitere Aktionen</summary><div class="doc-action-grid" style="margin-top:9px;"><button class="btn btn-sm btn-cancel" onclick="docEditDetails('${id}')">📝 Details bearbeiten</button><button class="btn btn-sm btn-cancel" onclick="docDownload('${id}')">⬇ Herunterladen</button><button class="btn btn-sm btn-cancel" onclick="docRename('${id}')">✏️ Umbenennen</button><button class="btn btn-sm btn-cancel" onclick="docMoveCategory('${id}')">📂 Verschieben</button><button class="btn btn-sm btn-cancel doc-delete-action" onclick="odDeleteDocument('${id}')">🗑 Löschen</button></div></details></div></article>`}).join('');
  docRenderBulkToolbar();
  if(pager){pager.style.display='block';pager.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;"><label style="font-size:13px;color:var(--text2);">${from+1}–${Math.min(from+docPageSize,total)} von ${total}</label><label style="font-size:13px;display:flex;gap:6px;align-items:center;">Pro Seite <select class="doc-field" style="width:auto;padding:6px;" onchange="docSetPageSize(this.value)"><option value="10" ${docPageSize===10?'selected':''}>10</option><option value="25" ${docPageSize===25?'selected':''}>25</option><option value="50" ${docPageSize===50?'selected':''}>50</option><option value="100" ${docPageSize===100?'selected':''}>100</option><option value="200" ${docPageSize===200?'selected':''}>200</option></select></label><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-cancel" onclick="docChangePage(-1)" ${docCurrentPage<=1?'disabled':''}>‹ Zurück</button><span style="font-size:13px;align-self:center;">Seite ${docCurrentPage}/${pages}</span><button class="btn btn-sm btn-cancel" onclick="docChangePage(1)" ${docCurrentPage>=pages?'disabled':''}>Weiter ›</button></div></div>`;}
 }
@@ -13218,9 +13260,15 @@ async function docBulkDelete(){const items=docItems().filter(d=>docSelectedIds.h
 
 function docSetPageSize(v){docPageSize=Math.max(1,Math.min(200,parseInt(v,10)||25));docCurrentPage=1;try{localStorage.setItem('ob_doc_page_size',String(docPageSize));}catch(e){}docRender();}
 function docChangePage(delta){docCurrentPage=Math.max(1,docCurrentPage+delta);docRender();}
-function docOpenFolder(path){docCurrentFolder=String(path||'');docCurrentPage=1;const f=document.getElementById('doc-filter');if(f)f.value='';const fav=document.getElementById('doc-favorites-only');if(fav)fav.checked=false;const q=document.getElementById('doc-search');if(q)q.value='';docRender();}
-function docGoRoot(){docCurrentFolder='';docCurrentPage=1;docRender();}
-function docGoParent(){docCurrentFolder=docCurrentFolder.includes('/')?docCurrentFolder.slice(0,docCurrentFolder.lastIndexOf('/')):'';docCurrentPage=1;docRender();}
+function docPushFolderHistory(path){
+  try{
+    if(!history.state||history.state.oneBookDocFolder!==true){history.pushState({oneBookDocFolder:true,path:docCurrentFolder},'',location.href);}
+    history.pushState({oneBookDocFolder:true,path:String(path||'')},'',location.href);
+  }catch(e){/* Ordnernavigation bleibt auch ohne History-Unterstützung nutzbar. */}
+}
+function docOpenFolder(path){const next=String(path||'');if(next===docCurrentFolder)return;docPushFolderHistory(next);docCurrentFolder=next;docCurrentPage=1;const f=document.getElementById('doc-filter');if(f)f.value='';const fav=document.getElementById('doc-favorites-only');if(fav)fav.checked=false;const q=document.getElementById('doc-search');if(q)q.value='';docRender();}
+function docGoRoot(){docCurrentFolder='';docCurrentPage=1;try{if(history.state?.oneBookDocFolder===true)history.replaceState({oneBookDocFolder:true,path:''},'',location.href);}catch(e){}docRender();}
+function docGoParent(){if(docCurrentFolder&&history.state?.oneBookDocFolder===true){history.back();return;}docCurrentFolder=docCurrentFolder.includes('/')?docCurrentFolder.slice(0,docCurrentFolder.lastIndexOf('/')):'';docCurrentPage=1;docRender();}
 
 let docPreviewObjectUrl=null,docPreviewScale=1,docPreviewCurrentId=null;
 async function docGetFileBlob(d){if(!d?.driveItemId)throw new Error('Für dieses Dokument ist keine OneDrive-Datei-ID vorhanden.');const token=await odToken();const response=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+encodeURIComponent(d.driveItemId)+'/content',{headers:{Authorization:'Bearer '+token}});if(!response.ok)throw new Error('Datei konnte nicht aus OneDrive geladen werden (HTTP '+response.status+').');return await response.blob();}
