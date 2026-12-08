@@ -1,20 +1,17 @@
-OneBook V41.54 – vollständiges PWA-Paket mit ORIGINALEN OneBook-Symbolen
+OneBook PWA – GitHub-Version V42.27
 
-Dateien:
-- index.html: aktuelle OneBook-Anwendung V41.54
-- OneBook_V41_54_index.html: identische Kopie der Anwendung
-- manifest.json: PWA-Manifest
-- sw.js: Service Worker
-- icon.svg, icon-192.png, icon-512.png: ORIGINAL-Branding aus V41.46
-- HBuch.html: zusätzliche vorhandene HTML-Datei aus dem bisherigen vollständigen V41.46-Paket
+Enthalten:
+- index.html: aktuelle OneBook-Anwendung
+- HBuch.html: identischer Stand wie index.html
+- manifest.json, sw.js und Icons für die PWA-Installation
 
-Deployment:
-1. Alle Dateien gemeinsam in das Hauptverzeichnis des GitHub-Pages-Repositories legen.
-2. GitHub Pages über HTTPS bereitstellen.
-3. App einmal online öffnen und Manifest/Service Worker im Browser prüfen.
-4. Vor dem produktiven Einsatz OneBook-Daten sichern.
+Update:
+1. Vorhandene OneBook-Dateien im GitHub-Repository sichern.
+2. Dateien aus diesem ZIP ins Repository hochladen und vorhandene Dateien ersetzen.
+3. GitHub Pages aktualisieren lassen.
+4. Auf Smartphone/PC die App vollständig neu laden. Falls noch eine alte Version angezeigt wird, Browser-/PWA-Cache aktualisieren.
 
-Hinweise:
-- Die Originalgrafiken wurden unverändert aus dem vom Nutzer hochgeladenen V41.46-Vollpaket übernommen.
-- Der Service Worker cached die App-eigenen Dateien; Firebase und externe Dienste benötigen weiterhin Internet.
-- Das Vorhandensein der Dateien bestätigt noch keinen vollständigen Offline- oder Firebase-Laufzeittest.
+Hinweis:
+Diese Version enthält einen Fix für Mehrfachaktionen im Dokumenten-Papierkorb: lokale Dokumente werden beim endgültigen Löschen korrekt aus dem lokalen Dateispeicher entfernt; lokale Dokumente können gesammelt in den Papierkorb verschoben und wiederhergestellt werden. OneDrive-Aktionen bleiben OneDrive-basiert.
+
+Wichtig: OneDrive- und Firebase-Livezugriffe müssen nach dem Update mit eigenen Testdateien bzw. Geräten geprüft werden. Keine echte Cloud-Verbindung oder Kontozugriffe wurden hier ausgeführt.

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF</title>
+<title>OneBook by CF · V42.25</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -1205,6 +1205,15 @@ html[data-onebook-theme="modern"] hr { border-color:var(--border); }
 .theme-choice { border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:999px;padding:8px 13px;font:600 12px 'Nunito',sans-serif;cursor:pointer; }
 .theme-choice.active { background:var(--accent);color:var(--header-text);border-color:var(--accent); }
 
+
+.home-date-action-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px;width:100%}
+.home-date-action-row #home-date{overflow-wrap:anywhere}
+.home-date-action-row .home-journal-quick-btn{justify-self:end;flex-shrink:0}
+.home-journal-quick-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid color-mix(in srgb,var(--accent) 58%,var(--border));border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--surface)),var(--surface2));color:var(--text);font-family:inherit;font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.home-journal-quick-btn span{display:block;font-size:21px;line-height:1}
+.home-journal-quick-btn:active{transform:scale(.94)}
+.home-journal-quick-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:360px){.home-date-action-row{gap:6px}.home-journal-quick-btn{width:40px;height:40px;min-width:40px;min-height:40px}}
 </style>
 
 <style id="onebook-modern-complete">
@@ -1983,6 +1992,14 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
 #module-dokumente .doc-trash-icon{flex:0 0 38px;width:38px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text2);font-size:17px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto;}
 #module-dokumente .doc-trash-icon:active{transform:scale(.94);}
 </style>
+
+<style id="onebook-smart-scroll-v4217">
+/* Einheitliche, mobile Scroll- und Fokusführung in allen Modulen. */
+html { scroll-behavior: smooth; scroll-padding-top: 14px; }
+body { scroll-padding-bottom: 24px; }
+:where(input,textarea,select,[contenteditable="true"],.card,[id$="-form"],[id$="-editor"],[id$="-list"]) { scroll-margin-block: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+</style>
 </head>
 <body>
 
@@ -2070,6 +2087,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
     <span class="tab-sep"></span>
     <button class="module-tab" onclick="switchModule('einkauf')">🛒 Einkauf</button>
     <button class="module-tab" onclick="switchModule('notizen')">📝 Notizen</button>
+    <button class="module-tab" onclick="switchModule('tagebuch')">📓 Tageslogbuch</button>
     <button class="module-tab" onclick="switchModule('dokumente')">📁 Dokumente</button>
     <button class="module-tab" onclick="switchModule('portfolio')">📈 Portfolio</button>
     <button class="module-tab" onclick="switchModule('spk')">🏦 Sparen</button>
@@ -2085,9 +2103,12 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
 <!-- ======== HOME / DASHBOARD ======== -->
 <div id="module-home">
   <!-- Begrüßung -->
-  <div style="margin-bottom:14px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-    <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--accent);" id="home-greeting">Hallo 👋</div>
-    <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;" id="home-date"></div>
+  <div class="home-welcome-wrap" style="margin-bottom:14px;">
+    <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--accent);line-height:1.3;" id="home-greeting">Hallo 👋</div>
+    <div class="home-date-action-row">
+      <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;text-align:left;min-width:0;line-height:1.5;" id="home-date"></div>
+      <button type="button" class="home-journal-quick-btn" onclick="journalQuickEntryFromDashboard()" aria-label="Heutigen Tagebucheintrag erstellen" title="Heutigen Tagebucheintrag erstellen"><span aria-hidden="true">✍️</span></button>
+    </div>
   </div>
 
   <!-- Gepinnte Termine — immer ganz oben, nicht sortierbar -->
@@ -3241,6 +3262,78 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
   <div id="note-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;width:100%;overflow:hidden;"></div>
 </div>
 
+
+<!-- ======== TAGESLOGBUCH ======== -->
+<div id="module-tagebuch" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <div><h2 style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--accent);margin:0;">📓 Tageslogbuch</h2>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px;">Gedanken, Termine und Erlebnisse schnell festhalten.</div></div>
+    <button class="btn btn-primary btn-sm" onclick="journalFocus()">＋ Eintrag</button>
+  </div>
+  <div class="card" style="padding:13px;margin-bottom:14px;">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:7px;font-weight:600;" id="journal-compose-label">Was möchtest du festhalten?</div>
+    <textarea id="journal-text" placeholder="Einfach losschreiben …" rows="3" style="width:100%;box-sizing:border-box;resize:vertical;min-height:90px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;color:var(--text);font:14px/1.55 inherit;outline:none;" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();journalSave();}"></textarea>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;">
+      <label for="journal-entry-date" style="font-size:11px;color:var(--text3);">Eintragsdatum</label>
+      <input id="journal-entry-date" type="date" aria-label="Datum des Eintrags" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 8px;color:var(--text);font:12px inherit;">
+      <button type="button" class="btn btn-cancel btn-sm" onclick="journalSetEntryDateToday()">Heute</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;">
+      <span id="journal-entry-hint" style="font-size:11px;color:var(--text3);">Datum ist frei wählbar – standardmäßig heute.</span>
+      <div style="display:flex;gap:7px;"><button id="journal-cancel" class="btn btn-cancel btn-sm" style="display:none;" onclick="journalCancelEdit()">Abbrechen</button><button id="journal-save-button" type="button" class="btn btn-primary btn-sm">Speichern</button></div>
+    </div>
+    <div id="journal-save-status" role="status" aria-live="polite" style="font-size:11px;color:var(--text3);margin-top:7px;min-height:14px;"></div>
+  </div>
+  <input id="journal-date" type="hidden" value="">
+  <div class="card" id="journal-navigation" style="padding:12px;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <button type="button" class="btn btn-cancel btn-sm"  aria-label="Vorheriger Tag">‹</button>
+      <div style="text-align:center;min-width:0;flex:1;">
+        <div id="journal-current-day" style="font-size:15px;font-weight:800;color:var(--text);">Heute</div>
+        <div id="journal-date-subtitle" style="font-size:10px;color:var(--text3);margin-top:2px;">Ausgewählter Tag</div>
+      </div>
+      <button type="button" class="btn btn-cancel btn-sm"  aria-label="Nächster Tag">›</button>
+      <button type="button" class="btn btn-cancel btn-sm" >Heute</button>
+      <button type="button" class="btn btn-cancel btn-sm"  aria-label="Kalender öffnen">▦</button>
+    </div>
+    <div id="journal-week-strip" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;"></div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:9px;">
+      <button id="journal-show-day" type="button" class="btn btn-primary btn-sm" onclick="journalSetShowAll(false)">Dieser Tag</button>
+      <button id="journal-show-all" type="button" class="btn btn-cancel btn-sm" onclick="journalSetShowAll(true)">Alle Einträge</button>
+      <button id="journal-show-year" type="button" class="btn btn-cancel btn-sm" onclick="journalSetYearView()">Jahresübersicht</button>
+    </div>
+    <div id="journal-year-panel" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <button type="button" class="btn btn-cancel btn-sm" onclick="journalStepOverviewYear(-1)" aria-label="Vorheriges Jahr">‹</button>
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <strong id="journal-year-label" style="font-size:16px;color:var(--text);">2026</strong>
+          <select id="journal-year-select" aria-label="Jahr auswählen" onchange="journalGoToYear(this.value)" style="max-width:100px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;font:12px inherit;"></select>
+        </div>
+        <button type="button" class="btn btn-cancel btn-sm" onclick="journalStepOverviewYear(1)" aria-label="Nächstes Jahr">›</button>
+      </div>
+      <div id="journal-year-count" style="font-size:11px;color:var(--text3);margin:0 2px 9px;">0 Einträge</div>
+      <div id="journal-year-list"></div>
+    </div>
+    <div id="journal-calendar-panel" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+        <button type="button" class="btn btn-cancel btn-sm" onclick="journalCalendarStep(-1)" aria-label="Vorheriger Monat">‹</button>
+        <div style="display:flex;gap:6px;min-width:0;">
+          <select id="journal-calendar-month" aria-label="Monat auswählen" style="min-width:0;max-width:145px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;font:13px inherit;"></select>
+          <select id="journal-calendar-year" aria-label="Jahr auswählen" style="width:90px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;font:13px inherit;"></select>
+        </div>
+        <button type="button" class="btn btn-cancel btn-sm" onclick="journalCalendarStep(1)" aria-label="Nächster Monat">›</button>
+      </div>
+      <div id="journal-calendar-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <input id="journal-search" type="search" placeholder="Einträge durchsuchen …" oninput="journalRender()" style="flex:1;min-width:170px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;color:var(--text);font:13px inherit;">
+  </div>
+  <div id="journal-list"></div>
+  <div id="journal-empty" style="display:none;text-align:center;padding:28px 14px;color:var(--text3);font-size:13px;">Noch keine Einträge. Halte deinen ersten Gedanken fest. ✨</div>
+  <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:8px;">Dein privates Logbuch · Synchronisierung nur mit deinem persönlichen OneBook-Konto, nicht geteilt.</div>
+</div>
+
 <!-- ======== VERTRÄGE ======== -->
 <div id="module-vertraege" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
@@ -3892,7 +3985,26 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
         </div>
       </div>
 
-      <!-- 3. TABS & ANSICHT -->
+      <!-- 3. DOKUMENTE & TAGEBUCH -->
+      <div class="acc-group">
+        <button class="acc-header" onclick="accToggle('acc-module-tools')">
+          <span>📁 Dokumente &amp; Tagebuch</span><span class="acc-chevron">›</span>
+        </button>
+        <div class="acc-body" id="acc-module-tools" style="display:none;">
+          <div class="settings-card" style="margin-bottom:12px;">
+            <div class="acc-sub-title">📁 Dokumentenverwaltung</div>
+            <div style="padding:8px 18px 12px;font-size:12px;line-height:1.5;color:var(--text2);">Dokumente, Ordner, Scan- und Speicheroptionen sowie die Verbindung zu OneDrive verwaltest du direkt im Dokumente-Modul.</div>
+            <div style="padding:0 18px 14px;"><button type="button" class="btn btn-primary" style="width:100%;" onclick="switchModule('dokumente')">📁 Dokumentenverwaltung öffnen&nbsp; →</button></div>
+          </div>
+          <div class="settings-card">
+            <div class="acc-sub-title">📓 Tagebuch</div>
+            <div style="padding:8px 18px 12px;font-size:12px;line-height:1.5;color:var(--text2);">Deine persönlichen Tagebucheinträge und die Kalenderansicht findest du im Tageslogbuch. Die Einträge bleiben privat und werden deinem persönlichen Firebase-Bereich zugeordnet.</div>
+            <div style="padding:0 18px 14px;"><button type="button" class="btn btn-primary" style="width:100%;" onclick="switchModule('tagebuch')">📓 Tagebuch öffnen&nbsp; →</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. TABS & ANSICHT -->
       <div class="acc-group">
         <button class="acc-header" onclick="accToggle('acc-tabs')">
           <span>📑 Tabs &amp; Ansicht</span><span class="acc-chevron">›</span>
@@ -3901,7 +4013,7 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
 
           <div class="settings-card" style="margin-bottom:12px;">
             <div class="acc-sub-title">📑 Tabs verwalten</div>
-            <div style="font-size:12px;color:var(--text3);padding:8px 18px 6px;">Reihenfolge mit ↑↓ ändern, ein-/ausblenden mit dem Toggle.</div>
+            <div style="font-size:12px;color:var(--text3);padding:8px 18px 6px;">Reihenfolge mit ↑↓ ändern, ein-/ausblenden mit dem Toggle. Dokumente und Tagebuch sind hier ebenfalls enthalten und lassen sich auch dem Dashboard-Schnellzugriff hinzufügen.</div>
             <div id="tab-order-list"></div>
           </div>
 
@@ -4024,6 +4136,8 @@ body.theme-arctic .theme-choice.active{background:var(--accent)!important;color:
             <div class="sync-module-row" id="srow-immobilien"><div class="sync-module-icon">🏘️</div><div class="sync-module-info"><div class="sync-module-name">Immobilien</div><div class="sync-module-sub">Mieteinnahmen, Finanzierung und laufende Kosten</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-immobilien" onclick="toggleSyncModule('immobilien')"><span>🔒 Privat</span></button></div></div>
             <div class="sync-module-row" id="srow-inventar"><div class="sync-module-icon">📦</div><div class="sync-module-info"><div class="sync-module-name">Inventar</div><div class="sync-module-sub">Anschaffungen, Kaufdaten und Garantien</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-inventar" onclick="toggleSyncModule('inventar')"><span>🔒 Privat</span></button></div></div>
             <div class="sync-module-row" id="srow-todo"><div class="sync-module-icon">✅</div><div class="sync-module-info"><div class="sync-module-name">To-Do Liste</div><div class="sync-module-sub">Gemeinsame Aufgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-todo" onclick="toggleSyncModule('todo')"><span>🔒 Privat</span></button></div></div>
+            <div class="sync-module-row" id="srow-tagebuch"><div class="sync-module-icon">📓</div><div class="sync-module-info"><div class="sync-module-name">Tageslogbuch</div><div class="sync-module-sub">Immer privat · bei aktiver Firebase-Verbindung automatisch synchronisiert</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.75;cursor:default;pointer-events:none;"><span>🔒 Privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-documents"><div class="sync-module-icon">📁</div><div class="sync-module-info"><div class="sync-module-name">Dokumentenverwaltung</div><div class="sync-module-sub">Metadaten privat in Firebase · Dateien über OneDrive oder lokal auf dem Gerät</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.75;cursor:default;pointer-events:none;"><span>☁️ Extern</span></span></div></div>
             <div style="margin-top:14px;text-align:right;padding:0 18px 14px;">
               <button class="btn btn-primary btn-sm" onclick="saveSyncSettings()">Einstellungen speichern</button>
               <button class="btn btn-sm" style="background:var(--green-light);color:var(--green);border:1.5px solid var(--green);margin-top:8px;width:100%;" onclick="fbForceSync()">☁️ Ausstehende Änderungen synchronisieren</button>
@@ -4564,6 +4678,7 @@ function switchModule(mod) {
   if(mod==='settings') openSettings();
   if(mod==='eigen') { fixInjectAllCurrentMonths(); fixRender(); incInjectMonth(modYear['e'], modMonth['e']); incRender(); eApplyMode(); if(typeof sparRender==='function') sparRender(); modRender('e'); }
   if(mod==='notizen') noteRender();
+  if(mod==='tagebuch') journalRender();
   if(mod==='dokumente') { docRender(); if(docStorageProvider()==='local')docSyncLocalFolder(true);else odRefreshOnTabOpen(); }
   if(mod==='portfolio') { if(typeof pfRender==='function'){pfRender();pfFetch();} if(typeof wlRenderChips==='function') wlRenderChips(); }
   if(mod==='spk') { spkAutoBook(); spkRender(); }
@@ -6142,7 +6257,7 @@ function openExport() {
   const backup = {
     _format: 'onebook-full-backup',
     _version: 3,
-    _appVersion: 'V41.43',
+    _appVersion: 'V42.26',
     _exported: new Date().toISOString(),
     _contents: {localStorageKeys:Object.keys(storage).length, modules:Object.keys(stateObj).length, mediaReferences:mediaCount},
     localStorage: storage
@@ -6338,7 +6453,7 @@ function getCfgSync() {
 
 function openSettings() {
   // Close all accordions on every open
-  ['acc-profil','acc-design','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
+  ['acc-profil','acc-design','acc-module-tools','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
     const b = document.getElementById(id);
     const h = b?.previousElementSibling;
     if(b) b.style.display = 'none';
@@ -6499,6 +6614,8 @@ function getFirebasePath(modKey) {
   const username = String(cfg.username || '').trim().replace(/\//g,'_');
   if(!username) throw new Error('Benutzername fehlt – private Firebase-Pfade können nicht bestimmt werden.');
   if(modKey === 'sharedNotes') return 'shared/sharedNotes';
+  // Tageslogbuch ist IMMER privat und wird nie in einen shared/-Pfad geschrieben.
+  if(modKey === 'tagebuch') return `users/${username}_tagebuch`;
   if(modKey === 'kalender') return sync.kalender ? 'shared/kalender' : `users/${username}_kalender`;
   return sync[modKey] ? `shared/${modKey}` : `users/${username}_${modKey}`;
 }
@@ -6526,13 +6643,14 @@ const MOD_STATE_KEYS = {
   spkPrivat: 'spkPrivat',
   spkShared: 'spkShared',
   kalender: 'kalender',
+  tagebuch: 'tagebuch',
   sparziel: 'sparziele'
 };
 
 // ==================== DATENAENDERUNGSPROTOKOLL ====================
 const AUDIT_KEY='ob_data_change_log_v1';
 const AUDIT_MAX=300;
-const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',documents:'Dokumentenverwaltung',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',sparziel:'Sparziele'};
+const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',documents:'Dokumentenverwaltung',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',tagebuch:'Tageslogbuch (privat)',sparziel:'Sparziele'};
 let auditBaselines={};
 function auditRead(){try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]').filter(x=>x&&x.id)}catch(e){return []}}
 function auditWrite(list){try{localStorage.setItem(AUDIT_KEY,JSON.stringify(list.slice(0,AUDIT_MAX)));return true}catch(e){console.warn('Audit-Protokoll konnte nicht gespeichert werden',e);return false}}
@@ -6640,6 +6758,7 @@ function fbLocalPayload(modKey) {
   if(modKey==='spkPrivat') return {spkPrivat:copy(state.spkPrivat||[])};
   if(modKey==='spkShared') return {spkShared:copy(state.spkShared||[])};
   if(modKey==='kalender') return {kalender:copy(state.kalender||[])};
+  if(modKey==='tagebuch') return {tagebuch:copy(state.tagebuch||[])};
   if(modKey==='sparziel') return {
     sparziele:copy(state.sparziele||[]), sparplan:copy(state.sparplan||[]),
     sparEntries:copy(state.sparEntries||{}), sparToepfe:copy(state.sparToepfe||[])
@@ -6671,6 +6790,7 @@ function fbExtractRemote(modKey, remoteData) {
   if(modKey==='spkPrivat') return tombstoneFilter(remoteData.spkPrivat||[]);
   if(modKey==='spkShared') return tombstoneFilter(remoteData.spkShared||[]);
   if(modKey==='kalender') return tombstoneFilter(remoteData.kalender||[]);
+  if(modKey==='tagebuch') return Array.isArray(remoteData.tagebuch)?remoteData.tagebuch:[];
   if(modKey==='sparziel') return remoteData;
   const stateKey=MOD_STATE_KEYS[modKey];
   return stateKey ? remoteData : {};
@@ -6698,6 +6818,21 @@ function fbInventoryArraysEqual(a,b) {
 
 function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   const value=fbExtractRemote(modKey,remoteData);
+  if(modKey==='tagebuch') {
+    // Lokale und Cloud-Einträge anhand ihrer IDs zusammenführen. Löschmarkierungen
+    // werden mitgeführt, damit Offline-Geräte entfernte Einträge nicht wiederbeleben.
+    const localItems=Array.isArray(state.tagebuch)?state.tagebuch:[];
+    const deleted=new Set([...(Array.isArray(state._journalDeletedIds)?state._journalDeletedIds:[]),...(Array.isArray(remoteData.journalDeletedIds)?remoteData.journalDeletedIds:[])].map(String));
+    const byId=new Map();
+    const stamp=x=>Date.parse(x?.updatedAt||x?.createdAt||0)||Number(x?.updatedAt||x?.createdAt)||0;
+    [...(Array.isArray(value)?value:[]),...localItems].forEach(x=>{if(!x||!x.id||deleted.has(String(x.id)))return;const id=String(x.id),old=byId.get(id);if(!old||stamp(x)>=stamp(old))byId.set(id,x);});
+    const merged=[...byId.values()];
+    const stable=a=>JSON.stringify((Array.isArray(a)?a:[]).slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))));
+    const remoteItems=(Array.isArray(value)?value:[]).filter(x=>x&&x.id&&!deleted.has(String(x.id)));
+    state.tagebuch=merged;
+    state._journalDeletedIds=[...deleted];
+    if(stable(merged)!==stable(remoteItems)||JSON.stringify(deleted)!==JSON.stringify([...(remoteData.journalDeletedIds||[])].map(String).sort())) setTimeout(()=>fbQueueSaveModule('tagebuch'),0);
+  }
   if(modKey==='sparziel') {
     state.sparziele=tombstoneFilter(value.sparziele||[]);
     state.sparplan=value.sparplan||[]; state.sparEntries=value.sparEntries||{}; state.sparToepfe=value.sparToepfe||[];
@@ -6705,7 +6840,7 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   } else {
     const stateKey=MOD_STATE_KEYS[modKey];
     if(modKey==='todo') state.todos=value;
-    else if(stateKey) state[stateKey]=value;
+    else if(stateKey && modKey!=='tagebuch') state[stateKey]=value;
     if(modKey==='haushalt') {
       const remoteCycle=Object.values(state.hb_months||{}).map(d=>Number(d?.cycleStartDay)).find(n=>Number.isInteger(n)&&n>=1&&n<=28);
       if(remoteCycle) state.hb_cycle_start_day=remoteCycle;
@@ -6725,6 +6860,7 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   if(['haushalt','eigen','kindergeld'].includes(modKey) && typeof cleanupFixkosten==='function')
     fixedDuplicatesRemoved=cleanupFixkosten();
   _saveLocal();
+  if(modKey==='tagebuch') { try{localStorage.setItem('onebook-journal-items-v1',JSON.stringify(state.tagebuch||[]));}catch(e){console.warn('Privater Logbuch-Cache konnte nicht aktualisiert werden:',e);} }
   if(fixedDuplicatesRemoved) fbQueueSaveModule(modKey);
   auditBaselineModule(modKey); // Cloud-Updates sind keine lokalen Benutzeränderungen.
   if(modKey==='haushalt') fbDebouncedRender('h');
@@ -6744,6 +6880,42 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   else if((modKey==='spkPrivat'||modKey==='spkShared') && typeof spkRender==='function') spkRender();
   else if(modKey==='sparziel' && typeof sparRenderAll==='function') sparRenderAll();
   else if(modKey==='kalender') { if(typeof kalRender==='function') kalRender(); if(typeof homeRender==='function') homeRender(); }
+  else if(modKey==='tagebuch') { if(typeof journalRender==='function') journalRender(); }
+}
+
+function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
+  const localTs=Number((state._syncMeta&&state._syncMeta[modKey]) ||
+    (modKey==='kalender'?state._kalenderTs:modKey==='sparziel'?state._sparzielTs:modKey==='spkPrivat'?state._spkPrivatTs:modKey==='spkShared'?state._spkSharedTs:0) ||
+    (state[MOD_STATE_KEYS[modKey]] && state[MOD_STATE_KEYS[modKey]]._lastModified) || 0);
+  const wasEditedBeforeLoad = fbPendingWrites.has(modKey);
+  fbPendingWrites.delete(modKey);
+  fbSyncReady.add(modKey);
+  updateSyncStatusBanner();
+  if(wasEditedBeforeLoad) { fbQueueSaveModule(modKey); return; }
+  if(modKey==='inventar') {
+    const localItems=tombstoneFilter(Array.isArray(state.inventar)?state.inventar:[]);
+    const remoteItems=tombstoneFilter(remoteData.inventar||[]);
+    const merged=fbMergeInventory(localItems,remoteItems);
+    const changed=!fbInventoryArraysEqual(localItems,merged) || !fbInventoryArraysEqual(remoteData.inventar||[],merged);
+    state.inventar=merged;
+    if(!state._syncMeta) state._syncMeta={};
+    state._syncMeta.inventar=Math.max(localTs,remoteTs,Date.now());
+    _saveLocal();
+    fbSyncReady.add('inventar');
+    if(typeof invRender==='function') invRender();
+    if(changed) fbQueueSaveModule('inventar');
+    updateSyncStatusBanner();
+    return;
+  }
+  if(localTs>remoteTs && modKey!=='tagebuch') {
+    // Lokaler Stand ist neuer: beim Start nicht automatisch zurückschreiben.
+    // Lokale Daten bleiben erhalten und werden als prüfbedürftig markiert.
+    fbDirtyModules.add(modKey);
+    console.info('OneBook: lokaler Stand neuer als Cloud für',modKey,'– automatischer Upload ausgesetzt.');
+    return;
+  }
+  fbApplyRemoteModule(modKey,remoteData,remoteTs);
+  if(modKey==='tagebuch'&&remoteData._journalSharded!==true)setTimeout(()=>fbQueueSaveModule('tagebuch'),0);
 }
 
 function startFirebaseListeners() {
@@ -6783,38 +6955,15 @@ function startFirebaseListeners() {
         return;
       }
       const remoteData=snap.data()||{};
-      const remoteTs=Number(remoteData._lastModified||remoteData._ts||0);
-      const localTs=Number((state._syncMeta&&state._syncMeta[modKey]) ||
-        (modKey==='kalender'?state._kalenderTs:modKey==='sparziel'?state._sparzielTs:modKey==='spkPrivat'?state._spkPrivatTs:modKey==='spkShared'?state._spkSharedTs:0) ||
-        (state[MOD_STATE_KEYS[modKey]] && state[MOD_STATE_KEYS[modKey]]._lastModified) || 0);
-      const wasEditedBeforeLoad = fbPendingWrites.has(modKey);
-      fbPendingWrites.delete(modKey);
-      fbSyncReady.add(modKey);
-      updateSyncStatusBanner();
-      if(wasEditedBeforeLoad) { fbQueueSaveModule(modKey); return; }
-      if(modKey==='inventar') {
-        const localItems=tombstoneFilter(Array.isArray(state.inventar)?state.inventar:[]);
-        const remoteItems=tombstoneFilter(remoteData.inventar||[]);
-        const merged=fbMergeInventory(localItems,remoteItems);
-        const changed=!fbInventoryArraysEqual(localItems,merged) || !fbInventoryArraysEqual(remoteData.inventar||[],merged);
-        state.inventar=merged;
-        if(!state._syncMeta) state._syncMeta={};
-        state._syncMeta.inventar=Math.max(localTs,remoteTs,Date.now());
-        _saveLocal();
-        fbSyncReady.add('inventar');
-        if(typeof invRender==='function') invRender();
-        if(changed) fbQueueSaveModule('inventar');
-        updateSyncStatusBanner();
+      if(modKey==='tagebuch'&&remoteData._journalSharded===true){
+        const chunkIds=Array.isArray(remoteData.journalChunks)?remoteData.journalChunks:[];
+        Promise.all(chunkIds.map(id=>fbDB.doc('users/'+String(id)).get())).then(snaps=>{
+          const entries=[];snaps.forEach((part,i)=>{if(!part.exists)throw new Error('Logbuch-Cloudpartition fehlt: '+chunkIds[i]);const data=part.data()||{};if(!Array.isArray(data.entries))throw new Error('Ungültige Logbuch-Cloudpartition: '+chunkIds[i]);entries.push(...data.entries);});
+          fbProcessRemoteModuleSnapshot(modKey,{...remoteData,tagebuch:entries},Number(remoteData._lastModified||remoteData._ts||0));
+        }).catch(err=>{fbLastError='Logbuch konnte nicht vollständig aus der Cloud geladen werden: '+(err?.message||String(err));console.error(err);updateSyncStatusBanner();});
         return;
       }
-      if(localTs>remoteTs) {
-        // Lokaler Stand ist neuer: beim Start nicht automatisch zurückschreiben.
-        // Lokale Daten bleiben erhalten und werden als prüfbedürftig markiert.
-        fbDirtyModules.add(modKey);
-        console.info('OneBook: lokaler Stand neuer als Cloud für',modKey,'– automatischer Upload ausgesetzt.');
-        return;
-      }
-      fbApplyRemoteModule(modKey,remoteData,remoteTs);
+      fbProcessRemoteModuleSnapshot(modKey,remoteData,Number(remoteData._lastModified||remoteData._ts||0));
     },err=>{
       fbLastError=err?.message||String(err); console.error('OneBook Firebase listener '+modKey+':',err); updateSyncStatusBanner();
     });
@@ -7031,8 +7180,57 @@ function fbPayloadDepth(value, depth=0, seen=new WeakSet()) {
   return max;
 }
 
+function fbJournalStamp(item){return Date.parse(item?.updatedAt||item?.createdAt||0)||Number(item?.updatedAt||item?.createdAt)||0;}
+function fbJournalYear(item){const key=typeof journalEntryDateKey==='function'?journalEntryDateKey(item):String(item?.dateKey||'');const m=/^(\d{4})-/.exec(key);return m?m[1]:'undated';}
+function fbJournalByteLength(value){return new TextEncoder().encode(JSON.stringify(value)).length;}
+async function fbSaveJournalModule(){
+  if(!fbDB||!cfg.username||!fbSyncReady.has('tagebuch'))return false;
+  const rootPath=getFirebasePath('tagebuch'),username=String(cfg.username).trim().replace(/\//g,'_');
+  const deleted=[...new Set((Array.isArray(state._journalDeletedIds)?state._journalDeletedIds:[]).map(String))].sort();
+  const groups=new Map();
+  (Array.isArray(state.tagebuch)?state.tagebuch:[]).filter(x=>x&&x.id&&!deleted.includes(String(x.id))).forEach(item=>{const y=fbJournalYear(item);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(item);});
+  const oldSnap=await fbDB.doc(rootPath).get();
+  const oldManifest=oldSnap&&oldSnap.exists?oldSnap.data()||{}:{};
+  // Vor dem Schreiben den zuletzt bestätigten Cloud-Stand einlesen und mit
+  // lokalen Änderungen zusammenführen. So gehen Einträge von einem zweiten
+  // Gerät bei zeitnahen Änderungen nicht einfach durch einen Komplett-Upload verloren.
+  let remoteItems=[];
+  if(oldManifest._journalSharded===true){
+    const ids=Array.isArray(oldManifest.journalChunks)?oldManifest.journalChunks:[];
+    const snaps=await Promise.all(ids.map(id=>fbDB.doc('users/'+String(id)).get()));
+    snaps.forEach((snap,i)=>{if(!snap.exists)throw new Error('Vorhandene Logbuch-Cloudpartition fehlt: '+ids[i]);const d=snap.data()||{};if(!Array.isArray(d.entries))throw new Error('Ungültige vorhandene Logbuch-Cloudpartition: '+ids[i]);remoteItems.push(...d.entries);});
+  }else if(Array.isArray(oldManifest.tagebuch)) remoteItems=oldManifest.tagebuch;
+  const allDeleted=[...new Set([...deleted,...(Array.isArray(oldManifest.journalDeletedIds)?oldManifest.journalDeletedIds:[])].map(String))].sort();
+  const deletedSet=new Set(allDeleted),byId=new Map();
+  [...remoteItems,...(Array.isArray(state.tagebuch)?state.tagebuch:[])].forEach(item=>{if(!item||!item.id||deletedSet.has(String(item.id)))return;const id=String(item.id),prev=byId.get(id);if(!prev||fbJournalStamp(item)>=fbJournalStamp(prev))byId.set(id,item);});
+  state.tagebuch=[...byId.values()];state._journalDeletedIds=allDeleted;
+  try{localStorage.setItem('onebook-journal-items-v1',JSON.stringify(state.tagebuch));}catch(e){console.warn('Logbuch-Cache konnte vor Cloud-Sync nicht aktualisiert werden:',e);}
+  _saveLocal();
+  groups.clear();
+  state.tagebuch.forEach(item=>{const y=fbJournalYear(item);if(!groups.has(y))groups.set(y,[]);groups.get(y).push(item);});
+  const chunks=[];
+  for(const [year,items] of [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){
+    items.sort((a,b)=>fbJournalStamp(a)-fbJournalStamp(b));let part=[],partNo=0;
+    for(const item of items){const candidate=[...part,item];if(fbJournalByteLength({entries:candidate})>500000){if(!part.length){throw new Error('Ein einzelner Tagebucheintrag ist zu groß für die sichere Cloud-Speicherung.');}const id=username+'_tagebuch_'+year+'_p'+partNo++;chunks.push({id,year,part:partNo-1,entries:part});part=[item];}else part=candidate;}
+    if(part.length){const id=username+'_tagebuch_'+year+'_p'+partNo;chunks.push({id,year,part:partNo,entries:part});}
+  }
+  const ts=Date.now();
+  // Alle Daten-Chunks werden zuerst geschrieben. Der Manifest-Wechsel erfolgt erst,
+  // wenn jeder Chunk erfolgreich gespeichert wurde – ein Teilfehler lässt den alten
+  // Cloud-Stand weiterhin als gültigen Stand bestehen.
+  await Promise.all(chunks.map(c=>fbDB.doc('users/'+c.id).set({entries:c.entries,_year:c.year,_part:c.part,_lastModified:ts})));
+  const manifest={_journalSharded:true,journalChunks:chunks.map(c=>c.id),journalYears:[...groups.keys()].sort(),journalCount:chunks.reduce((n,c)=>n+c.entries.length,0),journalDeletedIds:allDeleted,_lastModified:ts};
+  await fbDB.doc(rootPath).set(manifest);
+  const oldChunks=Array.isArray(oldManifest.journalChunks)?oldManifest.journalChunks:[];
+  const stale=oldChunks.filter(id=>!manifest.journalChunks.includes(id));
+  if(stale.length) await Promise.all(stale.map(id=>fbDB.doc('users/'+id).delete().catch(e=>console.warn('Alte Logbuch-Cloudpartition konnte nicht bereinigt werden:',id,e))));
+  if(!state._syncMeta)state._syncMeta={};state._syncMeta.tagebuch=ts;_saveLocal();
+  fbLastError='';updateSyncStatusBanner();return true;
+}
+
 function fbSaveModule(modKey) {
   if(!fbDB || !cfg.username || !(modKey in MOD_STATE_KEYS)) return Promise.resolve(false);
+  if(modKey==='tagebuch')return fbSaveJournalModule().catch(e=>{fbLastError=e?.message||String(e);console.error('Firebase write error (tagebuch):',e);updateSyncStatusBanner();showToast('Logbuch-Synchronisierung fehlgeschlagen: '+fbLastError,'red');return false;});
   if(!fbSyncReady.has(modKey)) { fbPendingWrites.add(modKey); return Promise.resolve(false); }
   let path;
   try { path=getFirebasePath(modKey); } catch(e) { console.warn(e); return Promise.resolve(false); }
@@ -7053,6 +7251,8 @@ function fbSaveModule(modKey) {
     console.error('OneBook Firebase payload too deep:',modKey,payloadDepth);
     return Promise.resolve(false);
   }
+  const byteSize=fbJournalByteLength(data);
+  if(byteSize>850000){fbLastError='Cloud-Datensatz zu groß ('+Math.round(byteSize/1024)+' KB). Bitte Datenbestand prüfen; lokale Daten bleiben erhalten.';updateSyncStatusBanner();showToast('Cloud-Speichern gestoppt: Datensatz überschreitet die sichere Größenreserve.','red');return Promise.resolve(false);}
   const ts=Date.now();
   data._lastModified=ts;
   if(!state._syncMeta) state._syncMeta={};
@@ -9384,6 +9584,8 @@ const ALL_TABS = [
   {id:'urlaub',    label:'✈️ Urlaub'},
   {id:'einkauf',   label:'🛒 Einkauf'},
   {id:'notizen',   label:'📝 Notizen'},
+  {id:'tagebuch',  label:'📓 Tageslogbuch'},
+  {id:'dokumente', label:'📁 Dokumente'},
   {id:'portfolio', label:'📈 Portfolio'},
   {id:'spk',        label:'🏦 Sparen'},
   {id:'kalender',   label:'📅 Kalender'},
@@ -10286,6 +10488,28 @@ html[data-onebook-theme="modern"] .inline-jahres-table td[style*="var(--red)"],
 html[data-onebook-theme="modern"] .year-table td.neg,
 html[data-onebook-theme="modern"] .year-table td.cur.neg {
   color:var(--red) !important;
+}
+</style>
+
+<style id="onebook-dashboard-date-spacing-v4224">
+/* Feiner Abstand zwischen Begrüßung und Datum; Datum auf Mobilgeräten besser lesbar. */
+.home-date-action-row{
+  margin-top:3px !important;
+  align-items:start !important;
+  gap:6px !important;
+}
+.home-date-action-row #home-date{
+  font-size:13px !important;
+  line-height:1.35 !important;
+  align-self:start !important;
+  padding-top:2px;
+}
+.home-date-action-row .home-journal-quick-btn{
+  align-self:start !important;
+}
+@media(max-width:360px){
+  .home-date-action-row{margin-top:2px !important;gap:5px !important}
+  .home-date-action-row #home-date{font-size:12.5px !important}
 }
 </style>
 </head><body>
@@ -17206,14 +17430,44 @@ async function docBulkDelete(){
  const action=docTrashMode?'endgültig gelöscht':'in den Papierkorb verschoben';
  const ok=await mConfirm('Ausgewählte Dokumente '+(docTrashMode?'endgültig löschen?':'löschen?'),items.length+' Dokument(e) werden '+action+'.');if(!ok)return;
  let failed=0,done=0;
- for(const d of items){try{if(!d.driveItemId)throw new Error('Keine OneDrive-ID');if(docTrashMode){await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});state.documents=docItems().filter(x=>String(x.id)!==String(d.id));}else{const folder=await docEnsureTrashFolder();d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});d.folderPath='Papierkorb';}done++;}catch(e){failed++;}}
- save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) '+action+(failed?'; '+failed+' fehlgeschlagen.':''),'green');
+ for(const d of items){try{
+   if(docTrashMode){
+     if(d.source==='local') await docLocalDelete(d.localBlobKey||d.id);
+     else {if(!d.driveItemId)throw new Error('Keine OneDrive-ID');await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});}
+     state.documents=docItems().filter(x=>String(x.id)!==String(d.id));
+   }else{
+     d.originalFolderPath=d.folderPath||d.category||'Persönlich';d.trashedAt=new Date().toISOString();
+     if(d.source==='local'){d.folderPath='Papierkorb';}
+     else {if(!d.driveItemId)throw new Error('Keine OneDrive-ID');const folder=await docEnsureTrashFolder();await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:folder}})});d.folderPath='Papierkorb';}
+   }
+   done++;
+ }catch(e){failed++;console.warn('OneBook: Dokument-Aktion fehlgeschlagen',d?.name,e);}}
+ save('documents');docSelectedIds.clear();docRender();showToast(done+' Dokument(e) '+action+(failed?'; '+failed+' fehlgeschlagen.':''),failed?'':'green');
 }
-async function docBulkRestore(){const items=docItems().filter(d=>docSelectedIds.has(d.id)&&d.trashedAt);if(!items.length)return;const ok=await mConfirm('Auswahl wiederherstellen?',items.length+' Dokument(e) werden an ihren ursprünglichen Speicherort verschoben.');if(!ok)return;let done=0,failed=0;for(const d of items){try{await odEnsureFolder();let target=odFolderId;const savedPath=String(d.originalFolderPath||d.category||'Persönlich');const path=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');done++;}catch(e){failed++;}}save('documents');docSelectedIds.clear();docRender();showToast(done+' wiederhergestellt'+(failed?'; '+failed+' fehlgeschlagen.':''),'green');}
+async function docBulkRestore(){
+ const items=docItems().filter(d=>docSelectedIds.has(d.id)&&d.trashedAt);if(!items.length)return;
+ const ok=await mConfirm('Auswahl wiederherstellen?',items.length+' Dokument(e) werden an ihren ursprünglichen Speicherort verschoben.');if(!ok)return;
+ let done=0,failed=0;
+ for(const d of items){try{
+   const savedPath=String(d.originalFolderPath||d.category||'Persönlich');
+   const path=(savedPath==='Papierkorb'?'Persönlich':savedPath).split('/').filter(Boolean);
+   if(d.source==='local'){
+     // Lokale Dateien bleiben am Gerätepfad; nur die OneBook-Papierkorb-Markierung wird entfernt.
+     delete d.trashedAt;delete d.originalFolderPath;d.folderPath=savedPath;
+   }else{
+     if(!d.driveItemId)throw new Error('Keine OneDrive-ID');await odEnsureFolder();let target=odFolderId;
+     for(const part of path){const kids=await odListAllChildren(target,'id,name,folder');let f=kids.find(x=>x.folder&&x.name===part);if(!f)f=await odGraph('/me/drive/items/'+target+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:part,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});target=f.id;}
+     await odGraph('/me/drive/items/'+d.driveItemId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:target}})});
+     delete d.trashedAt;delete d.originalFolderPath;d.folderPath=path.join('/');
+   }
+   done++;
+ }catch(e){failed++;console.warn('OneBook: Dokument-Wiederherstellung fehlgeschlagen',d?.name,e);}}
+ save('documents');docSelectedIds.clear();docRender();showToast(done+' wiederhergestellt'+(failed?'; '+failed+' fehlgeschlagen.':''),failed?'':'green');
+}
 function docRenderBulkToolbar(){const box=document.getElementById('doc-bulk-toolbar');if(!box)return;const valid=docItems().filter(d=>docSelectedIds.has(d.id));const n=valid.length;box.style.display=n?'block':'none';if(!n){box.innerHTML='';return;}box.innerHTML=`<strong>${n} ausgewählt</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${docTrashMode?`<button class="btn btn-sm btn-primary" onclick="docBulkRestore()">↩ Alle wiederherstellen</button>`:`<button class="btn btn-sm btn-cancel" onclick="docBulkMoveCategory()">📂 Kategorie ändern</button>`}<button class="btn btn-sm btn-cancel" onclick="docBulkDelete()">${docTrashMode?'✖ Endgültig löschen':'🗑 In Papierkorb'}</button><button class="btn btn-sm btn-cancel" onclick="docSelectedIds.clear();docRender()">Auswahl aufheben</button></div>`;}
 const _docRenderV4195Base=docRender;
 docRender=function(){_docRenderV4195Base();const list=document.getElementById('doc-list');if(!list)return;list.querySelectorAll('.doc-file-card').forEach(card=>{const cb=card.querySelector('input[type="checkbox"][onchange*="docToggleSelect"]');const raw=cb?.getAttribute('onchange')||'';const m=raw.match(/docToggleSelect\('([^']+)'/);if(!m)return;const id=m[1],d=docItems().find(x=>String(x.id)===id);if(!d)return;const head=card.querySelector('.doc-file-head');let icon=head?.querySelector('.doc-trash-icon');if(!icon&&head){icon=document.createElement('button');icon.type='button';icon.className='doc-trash-icon';head.appendChild(icon);}if(icon){icon.textContent=docTrashMode?'✖':'🗑';icon.title=docTrashMode?'Endgültig löschen':'In Papierkorb verschieben';icon.setAttribute('aria-label',icon.title);icon.onclick=()=>docTrashMode?docPurgeOne(id):docTrashOne(id);}const actions=card.querySelector('.doc-file-actions');if(actions&&docTrashMode){actions.innerHTML=`<button class="btn btn-sm btn-primary" onclick="docRestoreOne('${id.replace(/'/g,'')}')">↩ Wiederherstellen</button>`;}});docRenderBulkToolbar();};
-// V42.07 document-management fixes: refreshed local handles, provider-aware bulk actions.
+// V42.16 Tageslogbuch-Neueintrag/Bearbeitet-Kennzeichnung und Fokusnavigation; V42.07 document-management fixes: refreshed local handles, provider-aware bulk actions.
 // V42.06 hardening patch: source isolation, local file actions, trash/restore, safe folder ops.
 (function(){
   const _docSetStorageProviderV4206 = docSetStorageProvider;
@@ -17414,5 +17668,235 @@ docRender=function(){_docRenderV4195Base();const list=document.getElementById('d
 
   docPurgeOne = async function(id){const d=docItems().find(x=>String(x.id)===String(id));if(!d||!d.trashedAt)return;const ok=await mConfirm('Endgültig löschen?',`„${d.name}“ wird endgültig aus ${d.source==='local'?'dem lokalen Geräteordner bzw. OneBook-Speicher':'OneDrive'} gelöscht. Das kann nicht rückgängig gemacht werden.`);if(!ok)return;try{if(d.source==='local')await docLocalDelete(d.localBlobKey||d.id);else if(d.driveItemId){try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});}catch(deleteError){if(Number(deleteError?.status)!==404)throw deleteError;}}else throw new Error('Datei-ID fehlt');state.documents=docItems().filter(x=>String(x.id)!==String(d.id));docSelectedIds.delete(d.id);save('documents');docRender();showToast('Endgültig gelöscht.','green');}catch(e){showToast('Endgültiges Löschen fehlgeschlagen: '+e.message,'red');}};
 })();
+
+
+// V42.25: Kompakte Jahresübersicht mit einklappbaren Monaten, Eintragsvorschau und Jahresnavigation.
+// ==================== ONEBOOK TAGESLOGBUCH ====================
+// Schlankes privates Logbuch mit dauerhaft gemerkter Tagesauswahl.
+let journalEditingId = null;
+let journalShowAll = false;
+let journalViewMode = 'day';
+let journalOverviewYear = new Date().getFullYear();
+let journalCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+const journalMonthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const JOURNAL_DATE_KEY = 'onebook-journal-selected-date-v1';
+const JOURNAL_ITEMS_KEY = 'onebook-journal-items-v1';
+let journalCurrentDate = null;
+let journalItemsHydrated = false;
+// V42.15 FIX: Einheitliche, fehlende Datumsfunktion fuer alle Logbuchansichten.
+// Neue Eintraege verwenden dateKey; Alt-Eintraege werden sicher aus Zeitstempeln gelesen.
+function journalEntryDateKey(item){
+  if(!item || typeof item!=='object') return journalTodayKey();
+  const direct=String(item.dateKey||item.entryDate||'');
+  if(journalParseKey(direct)) return direct;
+  const raw=item.createdAt||item.updatedAt||item.date||item.timestamp;
+  if(raw){
+    const d=raw instanceof Date?raw:new Date(raw);
+    if(!Number.isNaN(d.getTime())) return journalDateKeyParts(d.getFullYear(),d.getMonth()+1,d.getDate());
+  }
+  return journalTodayKey();
+}
+
+function journalItems(){
+  if(!Array.isArray(state.tagebuch)) state.tagebuch=[];
+  const deleted=new Set(Array.isArray(state._journalDeletedIds)?state._journalDeletedIds.map(String):[]);
+  // Merge the private fallback exactly once; otherwise deleted entries could reappear.
+  if(!journalItemsHydrated){
+    try { const raw=localStorage.getItem(JOURNAL_ITEMS_KEY); if(raw){ const saved=JSON.parse(raw); if(Array.isArray(saved)){ const byId=new Map(state.tagebuch.filter(x=>x&&x.id).map(x=>[String(x.id),x])); saved.forEach(x=>{if(x&&x.id&&!deleted.has(String(x.id))){const old=byId.get(String(x.id));const stamp=v=>Date.parse(v?.updatedAt||v?.createdAt||0)||Number(v?.updatedAt||v?.createdAt)||0;if(!old||stamp(x)>=stamp(old))byId.set(String(x.id),x);}}); state.tagebuch=Array.from(byId.values()).filter(x=>!deleted.has(String(x.id))); } } } catch(e){ console.warn('Tageslogbuch konnte nicht separat geladen werden:',e); }
+    journalItemsHydrated=true;
+  }
+  state.tagebuch=state.tagebuch.filter(x=>x&&x.id&&!deleted.has(String(x.id)));
+  return state.tagebuch;
+}
+function journalPersistItems(itemsOverride){
+  const items=Array.isArray(itemsOverride)?itemsOverride:journalItems();
+  const payload=JSON.stringify(items);
+  let privateSaved=false,mainSaved=false;
+  try{
+    localStorage.setItem(JOURNAL_ITEMS_KEY,payload);
+    const check=JSON.parse(localStorage.getItem(JOURNAL_ITEMS_KEY)||'null');
+    privateSaved=Array.isArray(check)&&JSON.stringify(check)===payload;
+  }catch(e){console.error('Tageslogbuch-Speicherung fehlgeschlagen:',e);}
+  try{
+    state.tagebuch=items;
+    mainSaved=_saveLocal()===true;
+    if(mainSaved){const check=JSON.parse(localStorage.getItem(SK)||'{}');mainSaved=Array.isArray(check.tagebuch)&&JSON.stringify(check.tagebuch)===payload;}
+  }catch(e){mainSaved=false;console.error('OneBook-Hauptspeicher konnte den Logbucheintrag nicht bestätigen:',e);}
+  journalItemsHydrated=true;
+  return privateSaved||mainSaved;
+}
+function journalTodayKey(){const d=new Date();return journalDateKeyParts(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function journalDateKeyParts(y,m,d){return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function journalParseKey(key){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d,12);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return dt;}
+function journalDayKey(value){if(value instanceof Date)return journalDateKeyParts(value.getFullYear(),value.getMonth()+1,value.getDate());const d=new Date(value);return isNaN(d)?journalTodayKey():journalDayKeyParts(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function journalSelectedDate(){if(journalParseKey(journalCurrentDate))return journalCurrentDate;const el=document.getElementById('journal-date');const v=el?.value;if(journalParseKey(v))return v;let saved='';try{saved=localStorage.getItem(JOURNAL_DATE_KEY)||'';}catch(e){}const key=journalParseKey(saved)?saved:journalTodayKey();journalCurrentDate=key;if(el)el.value=key;return key;}
+function journalSetSelectedDate(key, scrollToEntries=true){
+  if(!journalParseKey(key))return;
+  journalCurrentDate=key;
+  const el=document.getElementById('journal-date');if(el)el.value=key;
+  try{localStorage.setItem(JOURNAL_DATE_KEY,key);}catch(e){console.warn('Ausgewähltes Datum konnte nicht gespeichert werden:',e);}
+  const entryDate=document.getElementById('journal-entry-date');if(entryDate&&!journalEditingId)entryDate.value=key;
+  journalShowAll=false;
+  journalViewMode='day';
+  const d=journalParseKey(key);journalCalendarMonth=new Date(d.getFullYear(),d.getMonth(),1);
+  journalRender();
+  if(scrollToEntries) setTimeout(()=>journalScrollToEntries(),100);
+}
+function journalScrollToEntries(){
+  const target=document.getElementById('journal-list');
+  if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function journalScrollToEntry(id){
+  const cards=Array.from(document.querySelectorAll('#journal-list [data-journal-id]'));
+  const target=cards.find(el=>String(el.dataset.journalId)===String(id));
+  if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function journalFocus(){const el=document.getElementById('journal-text');if(el){const d=document.getElementById('journal-entry-date');if(d&&!d.value)d.value=journalSelectedDate();el.focus();el.scrollIntoView({behavior:'smooth',block:'center'});}}
+function journalQuickEntryFromDashboard(){switchModule('tagebuch');journalSetEntryDateToday();journalShowAll=false;setTimeout(()=>{const input=document.getElementById('journal-text');if(input){input.focus({preventScroll:true});input.scrollIntoView({behavior:'smooth',block:'center'});}},180);}
+function journalSetEntryDateToday(){const d=document.getElementById('journal-entry-date');if(d)d.value=journalTodayKey();}
+async function journalSave(){
+  const input=document.getElementById('journal-text');
+  if(!input)return;
+  const text=input.value.trim();
+  if(!text){showToast('Bitte zuerst einen Text eingeben.','red');return;}
+  const now=new Date();
+  const current=journalItems().map(x=>({...x}));
+  const dateInput=document.getElementById('journal-entry-date');
+  const selectedDate=dateInput?.value||journalSelectedDate();
+  const parsed=journalParseKey(selectedDate);
+  if(!parsed){showToast('Bitte ein gültiges Datum auswählen.','red');return;}
+  const entryDate=new Date(parsed.getFullYear(),parsed.getMonth(),parsed.getDate(),now.getHours(),now.getMinutes(),now.getSeconds());
+  let savedId=null;
+  if(journalEditingId){
+    const item=current.find(x=>String(x.id)===String(journalEditingId));
+    if(!item){showToast('Der zu bearbeitende Eintrag wurde nicht gefunden. Dein Text bleibt erhalten.','red');return;}
+    item.text=text;item.dateKey=selectedDate;
+    // Preserve the original creation timestamp; only edits receive updatedAt.
+    if(!item.createdAt) item.createdAt=entryDate.toISOString();
+    item.updatedAt=now.toISOString();savedId=item.id;
+  }else{
+    savedId='j_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    // A newly created entry is not marked as edited.
+    current.push({id:savedId,text,dateKey:selectedDate,createdAt:entryDate.toISOString()});
+  }
+  const previous=state.tagebuch;
+  state.tagebuch=current;
+  const persisted=journalPersistItems(current);
+  let verified=false;
+  try{const check=JSON.parse(localStorage.getItem(JOURNAL_ITEMS_KEY)||'[]');verified=Array.isArray(check)&&check.some(x=>String(x.id)===String(savedId)&&x.text===text&&journalEntryDateKey(x)===selectedDate);}catch(e){}
+  if(!persisted||!verified){
+    state.tagebuch=Array.isArray(previous)?previous:[];
+    input.focus();
+    showToast('Speichern fehlgeschlagen. Dein Text bleibt erhalten. Bitte OneBook-Speicher prüfen.','red');
+    return;
+  }
+  // Firebase stores the private logbook in size-limited yearly chunks under
+  // the existing per-user users/<username>_tagebuch manifest; never shared/.
+  let cloudState='local';
+  if(fbDB){
+    if(fbSyncReady.has('tagebuch')){
+      const ok=await fbSaveModule('tagebuch');
+      cloudState=ok?'cloud':'pending';
+      if(!ok) fbQueueSaveModule('tagebuch');
+    }else{
+      fbPendingWrites.add('tagebuch');
+      cloudState='pending';
+    }
+  }
+  journalEditingId=null;
+  const cancel=document.getElementById('journal-cancel');if(cancel)cancel.style.display='none';
+  const label=document.getElementById('journal-compose-label');if(label)label.textContent='Was möchtest du festhalten?';
+  const hint=document.getElementById('journal-entry-hint');if(hint)hint.textContent='Datum ist frei wählbar – standardmäßig der ausgewählte Tag.';
+  // Refresh the selected day without jumping to the list yet; after clearing
+  // the composer, move directly to the entry that was just created/updated.
+  journalSetSelectedDate(selectedDate,false);
+  input.value='';
+  input.blur();
+  if(dateInput)dateInput.value=journalSelectedDate();
+  requestAnimationFrame(()=>setTimeout(()=>journalScrollToEntry(savedId),80));
+  const status=document.getElementById('journal-save-status');
+  if(status)status.textContent=cloudState==='cloud'?'✓ Lokal und privat in Firebase gespeichert':cloudState==='pending'?'✓ Lokal gespeichert · Firebase-Synchronisierung ausstehend':'✓ Lokal gespeichert · Firebase nicht verbunden';
+  showToast(cloudState==='cloud'?'Eintrag privat in Firebase gespeichert.':cloudState==='pending'?'Lokal gespeichert – Firebase-Synchronisierung folgt.':'Lokal gespeichert. Firebase ist derzeit nicht verbunden.',cloudState==='pending'?'':'green');
+}
+function journalCancelEdit(){journalEditingId=null;const input=document.getElementById('journal-text');if(input)input.value='';const d=document.getElementById('journal-entry-date');if(d)d.value=journalSelectedDate();const cancel=document.getElementById('journal-cancel');if(cancel)cancel.style.display='none';const label=document.getElementById('journal-compose-label');if(label)label.textContent='Was möchtest du festhalten?';const hint=document.getElementById('journal-entry-hint');if(hint)hint.textContent='Datum ist frei wählbar – standardmäßig der ausgewählte Tag.';}
+function journalEdit(id){
+  const item=journalItems().find(x=>String(x.id)===String(id));if(!item)return;
+  journalEditingId=item.id;
+  const input=document.getElementById('journal-text'),dateInput=document.getElementById('journal-entry-date');
+  if(input)input.value=item.text||'';if(dateInput)dateInput.value=journalEntryDateKey(item);
+  const cancel=document.getElementById('journal-cancel');if(cancel)cancel.style.display='';
+  const label=document.getElementById('journal-compose-label');if(label)label.textContent='Eintrag bearbeiten';
+  const hint=document.getElementById('journal-entry-hint');if(hint)hint.textContent='Du kannst auch das Datum des Eintrags ändern.';
+  journalFocus();
+}
+async function journalDelete(id){const item=journalItems().find(x=>String(x.id)===String(id));if(!item)return;const ok=await mConfirm('Eintrag löschen?','Dieser Tagebucheintrag wird dauerhaft aus OneBook und deinem privaten Firebase-Logbuch entfernt.');if(!ok)return;state.tagebuch=journalItems().filter(x=>String(x.id)!==String(id));if(!Array.isArray(state._journalDeletedIds))state._journalDeletedIds=[];if(!state._journalDeletedIds.map(String).includes(String(id)))state._journalDeletedIds.push(String(id));const okLocal=journalPersistItems();if(!okLocal){showToast('Löschen konnte lokal nicht bestätigt werden.','red');return;}if(fbDB){if(fbSyncReady.has('tagebuch')){const cloudOk=await fbSaveModule('tagebuch');if(!cloudOk)fbQueueSaveModule('tagebuch');}else fbPendingWrites.add('tagebuch');}journalRender();showToast('Eintrag gelöscht.','green');}
+function journalStepDay(direction){const d=journalParseKey(journalSelectedDate());if(!d)return;d.setDate(d.getDate()+direction);journalSetSelectedDate(journalDayKey(d));}
+function journalGoToday(){journalSetSelectedDate(journalTodayKey());}
+function journalSetShowAll(show){journalShowAll=!!show;journalViewMode=show?'all':'day';journalRender();}
+function journalSetYearView(){journalViewMode='year';journalOverviewYear=new Date().getFullYear();journalRender();}
+function journalStepOverviewYear(direction){journalOverviewYear+=direction;journalRender();}
+function journalGoToYear(year){const y=Number(year);if(Number.isInteger(y)&&y>=1900&&y<=2200){journalOverviewYear=y;journalRender();}}
+function journalOpenOverviewEntry(key){journalSetSelectedDate(key,true);}
+function journalToggleCalendar(){const panel=document.getElementById('journal-calendar-panel');if(!panel)return;const open=panel.style.display==='none';panel.style.display=open?'block':'none';if(open)journalRenderCalendar();}
+function journalCalendarStep(direction){journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()+direction);journalRenderCalendar();}
+function journalRenderWeek(){const strip=document.getElementById('journal-week-strip');if(!strip)return;const selected=journalParseKey(journalSelectedDate());if(!selected)return;const monday=new Date(selected.getFullYear(),selected.getMonth(),selected.getDate(),12);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));const daysWithEntries=new Set(journalItems().map(journalEntryDateKey));strip.innerHTML='';for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const key=journalDayKey(d),b=document.createElement('button');b.type='button';b.className='btn btn-sm '+(key===journalSelectedDate()?'btn-primary':'btn-cancel');b.style.cssText='min-width:0;padding:7px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;';const wd=document.createElement('span');wd.textContent=['Mo','Di','Mi','Do','Fr','Sa','So'][i];wd.style.cssText='font-size:9px;opacity:.8;';const day=document.createElement('strong');day.textContent=String(d.getDate());day.style.fontSize='14px';b.append(wd,day);if(daysWithEntries.has(key)){const dot=document.createElement('span');dot.textContent='•';dot.style.cssText='line-height:5px;font-size:12px;color:'+(key===journalSelectedDate()?'currentColor':'var(--accent)')+';';b.append(dot);}b.setAttribute('aria-label',d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));b.onclick=()=>journalSetSelectedDate(key);strip.appendChild(b);}}
+function journalRenderCalendar(){const grid=document.getElementById('journal-calendar-grid'),monthSel=document.getElementById('journal-calendar-month'),yearSel=document.getElementById('journal-calendar-year');if(!grid)return;const y=journalCalendarMonth.getFullYear(),m=journalCalendarMonth.getMonth(),selected=journalSelectedDate();if(monthSel){monthSel.innerHTML='';journalMonthNames.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;monthSel.appendChild(o);});monthSel.value=String(m);monthSel.onchange=()=>{journalCalendarMonth.setMonth(+monthSel.value);journalRenderCalendar();};}if(yearSel){yearSel.innerHTML='';const current=new Date().getFullYear();for(let yr=Math.min(1900,y);yr<=Math.max(current+5,y);yr++){const o=document.createElement('option');o.value=String(yr);o.textContent=String(yr);yearSel.appendChild(o);}yearSel.value=String(y);yearSel.onchange=()=>{journalCalendarMonth.setFullYear(+yearSel.value);journalRenderCalendar();};}
+  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,total=new Date(y,m+1,0).getDate(),daysWithEntries=new Set(journalItems().map(journalEntryDateKey));grid.innerHTML='';['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(w=>{const el=document.createElement('div');el.textContent=w;el.style.cssText='text-align:center;font-size:10px;color:var(--text3);padding:4px 0;';grid.appendChild(el);});for(let i=0;i<offset;i++)grid.appendChild(document.createElement('div'));for(let day=1;day<=total;day++){const key=journalDateKeyParts(y,m+1,day),hasEntry=daysWithEntries.has(key),isSelected=key===selected,btn=document.createElement('button');btn.type='button';btn.textContent=String(day);btn.className='btn btn-sm '+(isSelected?'btn-primary':'btn-cancel');btn.style.cssText='position:relative;min-width:0;min-height:58px;padding:8px 2px 15px;font-size:12px;';if(hasEntry){btn.style.fontWeight='800';btn.title='Einträge vorhanden';const dot=document.createElement('span');dot.setAttribute('aria-hidden','true');dot.style.cssText='position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:'+(isSelected?'#fff':'var(--accent)')+';box-shadow:0 0 0 2px '+(isSelected?'rgba(255,255,255,.16)':'rgba(0,0,0,.12)')+';';btn.appendChild(dot);}btn.onclick=()=>{journalSetSelectedDate(key);const panel=document.getElementById('journal-calendar-panel');if(panel)panel.style.display='none';};grid.appendChild(btn);}}
+function journalClearFilters(){const s=document.getElementById('journal-search');if(s)s.value='';journalShowAll=true;journalViewMode='all';journalRender();}
+function journalRenderYearOverview(query){
+  const panel=document.getElementById('journal-year-panel'),host=document.getElementById('journal-year-list');
+  if(!panel||!host)return;
+  const all=journalItems().filter(x=>journalEntryDateKey(x).slice(0,4)===String(journalOverviewYear));
+  const filtered=query?all.filter(x=>(x.text||'').toLocaleLowerCase('de').includes(query)):all;
+  const yearLabel=document.getElementById('journal-year-label');if(yearLabel)yearLabel.textContent=String(journalOverviewYear);
+  const count=document.getElementById('journal-year-count');if(count)count.textContent=filtered.length+' '+(filtered.length===1?'Eintrag':'Einträge')+(query?' gefunden':'');
+  const yearSelect=document.getElementById('journal-year-select');
+  if(yearSelect){const years=new Set([new Date().getFullYear(),...journalItems().map(x=>Number(journalEntryDateKey(x).slice(0,4)))]);const sorted=[...years].filter(y=>y>=1900&&y<=2200).sort((a,b)=>b-a);yearSelect.innerHTML='';sorted.forEach(y=>{const o=document.createElement('option');o.value=String(y);o.textContent=String(y);yearSelect.appendChild(o);});if(!sorted.includes(journalOverviewYear)){const o=document.createElement('option');o.value=String(journalOverviewYear);o.textContent=String(journalOverviewYear);yearSelect.appendChild(o);}yearSelect.value=String(journalOverviewYear);}
+  host.innerHTML='';
+  if(!filtered.length){const empty=document.createElement('div');empty.style.cssText='padding:22px 12px;text-align:center;color:var(--text3);font-size:13px;';empty.textContent=query?'Keine passenden Einträge in diesem Jahr.':'In diesem Jahr gibt es noch keine Einträge.';host.appendChild(empty);return;}
+  const groups=Array.from({length:12},(_,i)=>({month:i,items:filtered.filter(x=>Number(journalEntryDateKey(x).slice(5,7))===i+1).sort((a,b)=>journalEntryDateKey(b).localeCompare(journalEntryDateKey(a))||new Date(b.createdAt||0)-new Date(a.createdAt||0))})).filter(g=>g.items.length);
+  const max=Math.max(1,...groups.map(g=>g.items.length));
+  groups.forEach(g=>{
+    const details=document.createElement('details');details.style.cssText='margin:0 0 7px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden;';
+    const summary=document.createElement('summary');summary.style.cssText='list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;min-height:42px;';
+    const month=document.createElement('span');month.textContent=journalMonthNames[g.month];month.style.cssText='font-size:13px;font-weight:750;color:var(--text);flex:1;';
+    const barWrap=document.createElement('span');barWrap.style.cssText='width:54px;height:5px;border-radius:8px;background:var(--surface2);overflow:hidden;flex-shrink:0;';
+    const bar=document.createElement('span');bar.style.cssText='display:block;height:100%;width:'+Math.max(8,Math.round(g.items.length/max*100))+'%;border-radius:8px;background:var(--accent);opacity:.8;';barWrap.appendChild(bar);
+    const badge=document.createElement('span');badge.textContent=String(g.items.length);badge.style.cssText='min-width:24px;text-align:center;padding:3px 7px;border-radius:20px;background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;';
+    const chevron=document.createElement('span');chevron.textContent='⌄';chevron.style.cssText='color:var(--text3);font-size:16px;';summary.append(month,barWrap,badge,chevron);details.appendChild(summary);
+    const entries=document.createElement('div');entries.style.cssText='padding:0 9px 9px;';
+    g.items.forEach(item=>{
+      const key=journalEntryDateKey(item),dt=journalParseKey(key),row=document.createElement('button');row.type='button';row.style.cssText='display:block;width:100%;text-align:left;padding:9px 8px;margin-top:5px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);font:inherit;cursor:pointer;border-radius:7px;';
+      const date=document.createElement('span');date.textContent=dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · ';date.style.cssText='font-size:11px;font-weight:750;color:var(--accent);white-space:nowrap;';
+      const preview=document.createElement('span');const clean=String(item.text||'').replace(/\s+/g,' ').trim();preview.textContent=clean.length>118?clean.slice(0,118).trimEnd()+'…':clean;preview.style.cssText='font-size:12px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere;';row.append(date,preview);row.title='Eintrag vom '+dt.toLocaleDateString('de-DE')+' öffnen';row.onclick=()=>journalOpenOverviewEntry(key);entries.appendChild(row);
+    });
+    details.appendChild(entries);host.appendChild(details);
+  });
+}
+function journalRender(){
+  const list=document.getElementById('journal-list');if(!list)return;
+  const selected=journalSelectedDate(),q=(document.getElementById('journal-search')?.value||'').trim().toLocaleLowerCase('de');
+  const dayLabel=document.getElementById('journal-current-day'),subtitle=document.getElementById('journal-date-subtitle');
+  const week=document.getElementById('journal-week-strip'),calendar=document.getElementById('journal-calendar-panel'),yearPanel=document.getElementById('journal-year-panel');
+  const bDay=document.getElementById('journal-show-day'),bAll=document.getElementById('journal-show-all'),bYear=document.getElementById('journal-show-year');
+  const isYear=journalViewMode==='year';
+  if(yearPanel)yearPanel.style.display=isYear?'block':'none';
+  if(week)week.style.display=isYear?'none':'grid';
+  if(calendar&&isYear)calendar.style.display='none';
+  if(dayLabel)dayLabel.textContent=isYear?'Jahresübersicht':journalParseKey(selected).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  if(subtitle)subtitle.textContent=isYear?'Dein persönliches Erinnerungsarchiv':(selected===journalTodayKey()?'Heute':'Ausgewählter Tag');
+  if(bDay)bDay.className='btn btn-sm '+(journalViewMode==='day'&&!q?'btn-primary':'btn-cancel');
+  if(bAll)bAll.className='btn btn-sm '+(journalViewMode==='all'?'btn-primary':'btn-cancel');
+  if(bYear)bYear.className='btn btn-sm '+(isYear?'btn-primary':'btn-cancel');
+  if(isYear){list.innerHTML='';const empty=document.getElementById('journal-empty');if(empty)empty.style.display='none';journalRenderYearOverview(q);return;}
+  const items=journalItems().filter(x=>{const day=journalEntryDateKey(x);return (journalViewMode==='all'||q||day===selected)&&(!q||(x.text||'').toLocaleLowerCase('de').includes(q));}).sort((a,b)=>journalEntryDateKey(b).localeCompare(journalEntryDateKey(a))||new Date(b.createdAt||0)-new Date(a.createdAt||0));
+  journalRenderWeek();list.innerHTML='';const empty=document.getElementById('journal-empty');if(empty){empty.style.display=items.length?'none':'block';empty.textContent=q?'Keine passenden Einträge gefunden.':(journalViewMode==='all'?'Noch keine Einträge. Halte deinen ersten Gedanken fest. ✨':'Für diesen Tag gibt es noch keine Einträge.');}let previousDay='';
+  items.forEach(item=>{const dt=new Date(item.createdAt||Date.now()),dayKey=journalEntryDateKey(item);if(dayKey!==previousDay){const heading=document.createElement('div');heading.style.cssText='font-size:12px;font-weight:700;color:var(--accent);margin:16px 2px 7px;';const headingDate=journalParseKey(dayKey)||dt;heading.textContent=headingDate.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});list.appendChild(heading);previousDay=dayKey;}const card=document.createElement('div');card.className='card';card.dataset.journalId=String(item.id);card.style.cssText='padding:12px 13px;margin-bottom:8px;';const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;';const time=document.createElement('span');time.style.cssText='font-size:10px;color:var(--text3);font-family:"DM Mono",monospace;';const wasEdited=!!(item.updatedAt&&item.createdAt&&Math.abs(new Date(item.updatedAt).getTime()-new Date(item.createdAt).getTime())>1000);time.textContent=dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+(wasEdited?' · bearbeitet':'');const actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;';const edit=document.createElement('button');edit.className='btn btn-cancel btn-sm';edit.textContent='Bearbeiten';edit.onclick=()=>journalEdit(item.id);const del=document.createElement('button');del.className='btn btn-cancel btn-sm';del.textContent='Löschen';del.onclick=()=>journalDelete(item.id);actions.append(edit,del);top.append(time,actions);const body=document.createElement('div');body.style.cssText='font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;';body.textContent=item.text||'';card.append(top,body);list.appendChild(card);});
+}
+(function journalInit(){journalItems();const saveButton=document.getElementById('journal-save-button');if(saveButton&&!saveButton.dataset.journalBound){saveButton.dataset.journalBound='1';saveButton.addEventListener('click',()=>journalSave());}const input=document.getElementById('journal-date');let saved='';try{saved=localStorage.getItem(JOURNAL_DATE_KEY)||'';}catch(e){}journalCurrentDate=journalParseKey(saved)?saved:journalTodayKey();if(input)input.value=journalCurrentDate;const entryDate=document.getElementById('journal-entry-date');if(entryDate)entryDate.value=journalCurrentDate;
+  // Explicit listeners avoid depending on inline-handler behavior in installed PWAs.
+  const nav=document.getElementById('journal-navigation');if(nav&&!nav.dataset.journalBound){nav.dataset.journalBound='1';nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const label=b.getAttribute('aria-label')||'';if(label==='Vorheriger Tag'){e.preventDefault();journalStepDay(-1);}else if(label==='Nächster Tag'){e.preventDefault();journalStepDay(1);}else if(label==='Kalender öffnen'){e.preventDefault();journalToggleCalendar();}else if(b.textContent.trim()==='Heute'&&b.parentElement===nav.firstElementChild){e.preventDefault();journalGoToday();}});}
+  const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}journalRender();})();
+
 
 </script>
