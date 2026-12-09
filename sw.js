@@ -1,6 +1,6 @@
 // OneBook Service Worker — Network First, safe handling for app-shell GET requests.
 // Firebase writes and all non-GET/cross-origin requests bypass the Cache API.
-const CACHE = 'onebook-v108';
+const CACHE = 'onebook-v152';
 
 self.addEventListener('install', event => {
   self.skipWaiting();

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF · V42.25</title>
+<title>OneBook by CF · V42.33</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -891,7 +891,7 @@ td.what-cell:empty::before{content:'—';color:var(--border);}
 .cat-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;background:var(--surface2);color:var(--text2);}
 
 /* MODAL DIALOG */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,21,16,.55);z-index:9000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,21,16,.55);z-index:100800;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
 .modal-overlay.open{display:flex;}
 .modal-box{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);max-width:420px;width:100%;overflow:hidden;animation:modalIn .22s cubic-bezier(.34,1.56,.64,1);}
 @keyframes modalIn{from{transform:scale(.88);opacity:0;}to{transform:scale(1);opacity:1;}}
@@ -1206,14 +1206,33 @@ html[data-onebook-theme="modern"] hr { border-color:var(--border); }
 .theme-choice.active { background:var(--accent);color:var(--header-text);border-color:var(--accent); }
 
 
+.home-welcome-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:nowrap;width:100%}
+#home-greeting{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+#home-weather{flex:0 0 auto;margin-left:auto}
+.home-weather{display:none;align-items:center;gap:5px;white-space:nowrap;color:var(--text2);font:500 12px 'DM Mono',monospace;opacity:.88;line-height:1.3}
+.home-weather .weather-icon{font-size:17px;line-height:1}
+.home-weather .weather-temp{font:700 15px 'Nunito',sans-serif;color:var(--text)}
+.home-weather .weather-place{font-size:10px;color:var(--text3);max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.home-weather .weather-range{font-size:10px;color:var(--text3)}
+#home-weather{cursor:pointer;border:0;background:transparent;padding:3px 0;font:inherit;border-radius:8px}#home-weather:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ob-weather-modal{position:fixed;inset:0;z-index:100700;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}.ob-weather-panel{width:min(560px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.45);padding:18px}.ob-weather-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.ob-weather-head h2{margin:0;color:var(--accent);font:700 1.25rem Fraunces,serif}.ob-weather-close{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;width:40px;height:40px;font-size:23px}.ob-weather-current{display:flex;align-items:center;gap:14px;padding:14px;border-radius:15px;background:var(--surface2);margin-bottom:16px}.ob-weather-current-icon{font-size:42px}.ob-weather-current-temp{font-size:32px;font-weight:800}.ob-weather-muted{color:var(--text3);font-size:12px}.ob-weather-section{font-weight:800;color:var(--accent);margin:16px 0 8px}.ob-weather-hours{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.ob-weather-hour{flex:0 0 72px;text-align:center;padding:10px 6px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}.ob-weather-hour strong{display:block;margin:5px 0}.ob-weather-days{display:flex;flex-direction:column;gap:7px}.ob-weather-day{display:grid;grid-template-columns: minmax(78px,1fr) 28px minmax(72px,1fr) minmax(62px,auto);align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-size:13px}.ob-weather-day .range{font-weight:700;text-align:right}.ob-weather-day .rain{font-size:11px;color:var(--text3);text-align:right}.ob-weather-day{cursor:pointer}.ob-weather-day:active{transform:scale(.99);border-color:var(--accent)}.ob-weather-day-wrap{display:flex;flex-direction:column;gap:0}.ob-weather-day-wrap .ob-weather-day{width:100%;text-align:left}.ob-weather-day-detail{padding:10px 12px 12px;border:1px solid var(--border);border-top:0;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--surface2) 70%,transparent);margin-top:-1px}.ob-weather-day-wrap:has(.ob-weather-day-detail) .ob-weather-day{border-radius:12px 12px 0 0;border-color:var(--accent)}.ob-weather-day-detail .ob-weather-current{margin:8px 0}.ob-weather-day-detail .ob-weather-hours{padding-bottom:2px}.ob-weather-places{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin-bottom:8px}.ob-weather-suggest{position:relative;z-index:5;margin:-5px 0 10px}.ob-weather-suggest-list{position:absolute;top:0;left:0;right:0;max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.ob-weather-suggest-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left}.ob-weather-suggest-item:last-child{border-bottom:0}.ob-weather-suggest-item small{font-size:10px;color:var(--text3);white-space:nowrap}
+.ob-weather-place-chip{flex:0 0 auto;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--text);padding:7px 11px;font-size:12px}.ob-weather-place-chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface2))}.ob-weather-place-chip-wrap{display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid var(--border);border-radius:999px;background:var(--surface2);overflow:hidden}.ob-weather-place-chip-wrap .ob-weather-place-chip{border:0;border-radius:0;background:transparent}.ob-weather-place-remove{border:0;border-left:1px solid var(--border);background:transparent;color:var(--text3);font-size:17px;padding:4px 8px;min-height:30px}.ob-weather-place-remove:active{color:#ef4444;background:color-mix(in srgb,#ef4444 12%,transparent)}.ob-weather-current-place{display:flex;align-items:center;gap:11px;padding:12px 14px;margin:10px 0 12px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border));border-left:4px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 13%,var(--surface2));box-shadow:0 3px 12px rgba(0,0,0,.12)}.ob-weather-current-place-pin{font-size:25px;line-height:1}.ob-weather-current-place-text{display:flex;flex-direction:column;gap:3px;min-width:0}.ob-weather-current-place-text strong{font-size:17px;font-weight:800;line-height:1.25;color:var(--text);overflow-wrap:anywhere}.ob-weather-current-place-text span{font-size:13px;color:var(--text2)}.ob-weather-warning{padding:10px 12px;border:1px solid #d97706;border-left:4px solid #f59e0b;background:color-mix(in srgb,#f59e0b 10%,var(--surface2));border-radius:12px;margin:10px 0;font-size:13px}.ob-weather-warning strong{display:block;margin-bottom:3px}@media(max-width:390px){.ob-weather-panel{padding:14px}.ob-weather-day{grid-template-columns:minmax(68px,1fr) 24px minmax(62px,1fr) 55px;gap:5px;font-size:12px}}
+@media(max-width:390px){.home-welcome-head{align-items:center;flex-wrap:nowrap;gap:6px}#home-greeting{font-size:1.12rem!important;line-height:1.22!important}.home-weather{font-size:11px;gap:4px}.home-weather .weather-place{max-width:68px}.home-weather .weather-range{font-size:9px}}
 .home-date-action-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px;width:100%}
-.home-date-action-row #home-date{overflow-wrap:anywhere}
-.home-date-action-row .home-journal-quick-btn{justify-self:end;flex-shrink:0}
+.home-date-action-row #home-date{overflow-wrap:anywhere;min-width:0}
+.home-date-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
+.home-date-actions button{flex:0 0 42px}
 .home-journal-quick-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid color-mix(in srgb,var(--accent) 58%,var(--border));border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--surface)),var(--surface2));color:var(--text);font-family:inherit;font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .home-journal-quick-btn span{display:block;font-size:21px;line-height:1}
 .home-journal-quick-btn:active{transform:scale(.94)}
 .home-journal-quick-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:360px){.home-date-action-row{gap:6px}.home-journal-quick-btn{width:40px;height:40px;min-width:40px;min-height:40px}}
+.ob-dashboard-reminder-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid color-mix(in srgb,var(--accent) 58%,var(--border));border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--surface)),var(--surface2));color:var(--text);font:inherit;font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer;transition:transform .15s ease}
+.ob-dashboard-reminder-btn.is-clear{border-color:color-mix(in srgb,#22a447 65%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,#22a447 12%,var(--surface)),var(--surface2))}.ob-dashboard-reminder-btn.is-clear #ob-dashboard-reminder-icon{color:#20a348}.ob-dashboard-reminder-btn:active{transform:scale(.94)}.ob-dashboard-reminder-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ob-dashboard-reminder-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:var(--red,#d94b4b);color:#fff;font:700 10px/19px system-ui;text-align:center;border:2px solid var(--surface)}
+.ob-dashboard-reminder-badge[hidden]{display:none}
+@media(max-width:360px){.ob-dashboard-reminder-btn{width:40px;height:40px;min-width:40px;min-height:40px}}
+
+@media(max-width:380px){.home-date-action-row{gap:7px}.home-date-actions{gap:6px}.home-date-actions button{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}}
 </style>
 
 <style id="onebook-modern-complete">
@@ -2000,6 +2019,42 @@ body { scroll-padding-bottom: 24px; }
 :where(input,textarea,select,[contenteditable="true"],.card,[id$="-form"],[id$="-editor"],[id$="-list"]) { scroll-margin-block: 16px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 </style>
+
+<style id="onebook-global-search-v1">
+#ob-search-open{background:color-mix(in srgb,var(--header-text) 10%,transparent);border:1px solid color-mix(in srgb,var(--header-text) 20%,transparent);color:var(--header-text);border-radius:7px;padding:4px 9px;font-size:15px;cursor:pointer;flex-shrink:0;min-width:36px;min-height:34px}
+#ob-search-overlay{position:fixed;inset:0;z-index:100500;background:rgba(8,14,25,.58);display:none;align-items:flex-start;justify-content:center;padding: max(5vh,18px) 12px 18px;overflow:auto;backdrop-filter:blur(5px)}
+#ob-search-panel{width:min(720px,100%);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 24px 80px #0005}
+#ob-search-panel .obsh-head{padding:18px 18px 12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),var(--surface));border-bottom:1px solid var(--border)}
+#ob-search-panel .obsh-title{font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ob-search-panel .obsh-sub{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.45}
+#ob-search-input{width:100%;box-sizing:border-box;margin-top:14px;padding:14px 15px;border:1.5px solid var(--border);border-radius:13px;background:var(--bg);color:var(--text);font-size:16px;outline:none}
+#ob-search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+#ob-search-panel .obsh-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--border)}
+#ob-search-panel .obsh-chip{border:1px solid var(--border);background:var(--surface2);color:var(--text2);padding:6px 10px;border-radius:20px;font-size:11px;cursor:pointer}
+#ob-search-panel .obsh-chip.active{background:var(--accent);border-color:var(--accent);color:white}
+#ob-search-panel .obsh-advanced{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:9px 16px 11px;border-bottom:1px solid var(--border);background:var(--surface)}
+#ob-search-panel .obsh-advanced label{display:grid;gap:4px;flex:1;min-width:105px;font-size:10px;color:var(--text2)}
+#ob-search-panel .obsh-advanced input{width:100%;min-width:0;box-sizing:border-box;padding:8px 9px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:12px inherit}
+#ob-search-panel .obsh-reset{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:9px;padding:8px 10px;font-size:11px;min-height:34px}
+
+#ob-search-panel .obsh-filter-wrap{border-bottom:1px solid var(--border);background:var(--surface)}
+#ob-search-panel .obsh-filter-wrap>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;cursor:pointer;color:var(--text2);font-size:12px;font-weight:700;user-select:none}
+#ob-search-panel .obsh-filter-wrap>summary::-webkit-details-marker{display:none}
+#ob-search-panel .obsh-filter-wrap>summary:after{content:'＋';font-size:16px;color:var(--accent);font-weight:800}
+#ob-search-panel .obsh-filter-wrap[open]>summary:after{content:'−'}
+#ob-search-panel .obsh-filter-hint{margin-left:auto;font-size:10px;font-weight:500;color:var(--text3)}
+#ob-search-panel .obsh-filter-wrap .obsh-tools{padding-top:2px;border-bottom:0}
+#ob-search-panel .obsh-filter-wrap .obsh-advanced{border-top:1px solid var(--border)}
+
+#ob-search-results{overflow:auto;padding:8px 12px 16px;min-height:140px}
+.obsh-group-title{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:12px 7px 6px}
+.obsh-result{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;padding:12px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text);cursor:pointer}
+.obsh-result:active{background:var(--surface2)}.obsh-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:var(--surface2);font-size:17px}
+.obsh-main{min-width:0;flex:1;display:block}.obsh-name{display:block;font-size:14px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}.obsh-meta{display:block;font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}.obsh-snippet{font-size:11px;color:var(--text2);margin-top:5px;line-height:1.4;overflow-wrap:anywhere}
+.obsh-empty{text-align:center;padding:34px 16px;color:var(--text2);font-size:13px;line-height:1.6}.obsh-status{font-size:11px;color:var(--text3);padding:8px 18px;border-top:1px solid var(--border)}
+@media(max-width:480px){#ob-search-overlay{padding:8px}#ob-search-panel{max-height:96vh;border-radius:16px}#ob-search-panel .obsh-head{padding:15px 14px 10px}#ob-search-results{padding:6px 8px 12px}}
+</style>
+
 </head>
 <body>
 
@@ -2064,6 +2119,7 @@ body { scroll-padding-bottom: 24px; }
              color:var(--header-text);border-radius:7px;padding:4px 8px;
              font-size:13px;cursor:pointer;transition:all .2s;flex-shrink:0;margin-right:4px;"
       title="App installieren">📲</button>
+    <button id="ob-search-open" type="button" onclick="obSearchOpen()" aria-label="Intelligente Suche öffnen" title="In ganz OneBook suchen">⌕</button>
     <button onclick="switchModule('settings')" id="header-settings-btn"
       style="background:color-mix(in srgb,var(--header-text) 10%,transparent);
              border:1px solid color-mix(in srgb,var(--header-text) 20%,transparent);
@@ -2098,16 +2154,21 @@ body { scroll-padding-bottom: 24px; }
   </div>
 </header>
 
+<div id="ob-weather-modal" class="ob-weather-modal" role="dialog" aria-modal="true" aria-labelledby="ob-weather-title" onclick="if(event.target===this)closeWeatherForecast()"><div class="ob-weather-panel"><div class="ob-weather-head"><h2 id="ob-weather-title">🌤️ Wettervorhersage</h2><button class="ob-weather-close" type="button" onclick="closeWeatherForecast()" aria-label="Schließen">×</button></div><div id="ob-weather-content"><div class="ob-weather-muted">Wetterdaten werden geladen …</div></div></div></div>
+
 <div class="app-body">
 
 <!-- ======== HOME / DASHBOARD ======== -->
 <div id="module-home">
   <!-- Begrüßung -->
   <div class="home-welcome-wrap" style="margin-bottom:14px;">
-    <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--accent);line-height:1.3;" id="home-greeting">Hallo 👋</div>
+    <div class="home-welcome-head"><div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--accent);line-height:1.3;min-width:0;" id="home-greeting">Hallo 👋</div><button type="button" id="home-weather" class="home-weather" aria-live="polite" aria-label="Wettervorhersage öffnen" title="Wettervorhersage öffnen" onclick="openWeatherForecast()"></button></div>
     <div class="home-date-action-row">
       <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;text-align:left;min-width:0;line-height:1.5;" id="home-date"></div>
-      <button type="button" class="home-journal-quick-btn" onclick="journalQuickEntryFromDashboard()" aria-label="Heutigen Tagebucheintrag erstellen" title="Heutigen Tagebucheintrag erstellen"><span aria-hidden="true">✍️</span></button>
+      <div class="home-date-actions">
+        <button type="button" class="ob-dashboard-reminder-btn" id="ob-dashboard-reminder-btn" onclick="obOpenDashboardReminders()" aria-label="Aktuelle Meldungen anzeigen" title="Aktuelle Meldungen anzeigen"><span id="ob-dashboard-reminder-icon" aria-hidden="true">❗</span><span class="ob-dashboard-reminder-badge" id="ob-dashboard-reminder-badge" hidden>0</span></button>
+        <button type="button" class="home-journal-quick-btn" onclick="journalQuickEntryFromDashboard()" aria-label="Heutigen Tagebucheintrag erstellen" title="Heutigen Tagebucheintrag erstellen"><span aria-hidden="true">✍️</span></button>
+      </div>
     </div>
   </div>
 
@@ -3653,7 +3714,7 @@ body { scroll-padding-bottom: 24px; }
     <button id="todo-filter-done"   class="btn btn-sm" onclick="todoSetFilter('done')">Erledigt</button>
     <button id="todo-filter-high"   class="btn btn-sm" onclick="todoSetFilter('high')">🔴 Hoch</button>
     <button id="todo-filter-due"    class="btn btn-sm" onclick="todoSetFilter('due')">📅 Fällig</button>
-    <button class="btn btn-sm btn-cancel" onclick="todoClearDone()" style="margin-left:auto;">🗑 Erledgte löschen</button>
+    <button class="btn btn-sm btn-cancel" onclick="todoClearDone()" style="margin-left:auto;">🗑 Erledigte löschen</button>
   </div>
 
   <!-- Liste -->
@@ -3742,7 +3803,44 @@ body { scroll-padding-bottom: 24px; }
         </div>
       </div>
 
-      <!-- 2. DESIGN -->
+      <!-- 2. MELDUNGEN & ERINNERUNGEN -->
+      <div class="acc-group">
+        <button class="acc-header" onclick="accToggle('acc-meldungen')">
+          <span>🔔 Meldungen &amp; Erinnerungen</span><span class="acc-chevron">›</span>
+        </button>
+        <div class="acc-body" id="acc-meldungen" style="display:none;">
+          <style>.ob-rem-toggle{width:22px;height:22px;min-width:22px;accent-color:var(--accent);cursor:pointer}.ob-rem-vehicle-setting{flex-wrap:nowrap!important;align-items:center}.ob-rem-vehicle-setting .settings-label{flex:1;min-width:0}.ob-rem-vehicle-setting .ob-rem-toggle{flex:0 0 22px;margin:0 2px 0 auto}.ob-rem-days{width:76px;min-height:38px;text-align:center;padding:6px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}</style>
+          <div class="settings-card" style="margin-bottom:12px;">
+            <div class="acc-sub-title">📌 Aktive Meldungsarten</div>
+            <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;">Lege fest, welche Hinweise in der zentralen Dashboard-Übersicht erscheinen.</div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">✅ Aufgaben &amp; To-dos</div><div class="settings-label-sub">Überfällige und bald fällige Aufgaben</div></div><input class="ob-rem-toggle" id="ob-rem-tasks" type="checkbox" onchange="obSaveReminderSettings()" aria-label="Meldung aktivieren"></div>
+            <div class="settings-row ob-rem-vehicle-setting"><div class="settings-label"><div class="settings-label-main">🚗 Fahrzeugtermine</div><div class="settings-label-sub">TÜV/HU, AU, Versicherung, Inspektion und Reifenwechsel</div></div><input class="ob-rem-toggle" id="ob-rem-vehicles" type="checkbox" onchange="obSaveReminderSettings()" aria-label="Meldung aktivieren"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">📄 Vertragsfristen</div><div class="settings-label-sub">Anstehende Kündigungsfristen</div></div><input class="ob-rem-toggle" id="ob-rem-contracts" type="checkbox" onchange="obSaveReminderSettings()" aria-label="Meldung aktivieren"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">📁 Dokumentabläufe</div><div class="settings-label-sub">Dokumente mit eingetragenem Ablaufdatum</div></div><input class="ob-rem-toggle" id="ob-rem-documents" type="checkbox" onchange="obSaveReminderSettings()" aria-label="Meldung aktivieren"></div>
+          </div>
+          <div class="settings-card" style="margin-bottom:12px;">
+            <div class="acc-sub-title">⏰ Vorwarnzeiten</div>
+            <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;">Wie früh sollen Hinweise in der Dashboard-Übersicht erscheinen? Überfällige Einträge bleiben sichtbar.</div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">🟡 Normale Aufgaben</div><div class="settings-label-sub">Vorwarnzeit vor dem Fälligkeitsdatum</div></div><input id="ob-rem-tasks-days" class="ob-rem-days" type="number" min="0" max="90" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">🔴 Hohe Priorität</div><div class="settings-label-sub">Vorwarnzeit für wichtige Aufgaben</div></div><input id="ob-rem-tasks-high-days" class="ob-rem-days" type="number" min="0" max="90" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Fahrzeugtermine</div><div class="settings-label-sub">Tage vor dem eingetragenen Fälligkeitsmonat</div></div><input id="ob-rem-vehicles-days" class="ob-rem-days" type="number" min="0" max="365" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Vertragsfristen</div><div class="settings-label-sub">Tage vor Ende der Kündigungsfrist</div></div><input id="ob-rem-contracts-days" class="ob-rem-days" type="number" min="0" max="90" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Dokumentabläufe</div><div class="settings-label-sub">Tage vor dem Ablaufdatum</div></div><input id="ob-rem-documents-days" class="ob-rem-days" type="number" min="0" max="365" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
+          </div>
+          <div class="settings-card" style="margin-bottom:12px;">
+            <div class="acc-sub-title">🙈 Ausgeblendete Hinweise</div>
+            <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;">Hier kannst du vorübergehend ausgeblendete Meldungen jederzeit wieder einblenden.</div>
+            <div id="ob-rem-snoozed-list"><div style="font-size:12px;color:var(--text3);padding:10px 18px;">Wird geladen …</div></div>
+          </div>
+          <div class="settings-card">
+            <div class="acc-sub-title">🔔 Startmeldungen</div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Hinweise beim App-Start anzeigen</div><div class="settings-label-sub">Das Ausblenden beim Start beeinflusst niemals die Dashboard-Übersicht.</div></div><input class="ob-rem-toggle" id="ob-rem-start-popups" type="checkbox" onchange="obSaveReminderSettings()" aria-label="Meldung aktivieren"></div>
+            <div style="padding:8px 18px 14px;font-size:12px;color:var(--text3);line-height:1.5;">„7 / 30 Tage ausblenden“ in einem Start-Pop-up blendet nur dieses Pop-up aus. Die Meldung bleibt im Dashboard sichtbar.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DESIGN -->
       <div class="acc-group">
         <button class="acc-header" onclick="accToggle('acc-design')">
           <span>🎨 Design &amp; Erscheinungsbild</span><span class="acc-chevron">›</span>
@@ -4056,6 +4154,11 @@ body { scroll-padding-bottom: 24px; }
               <div class="settings-label"><div class="settings-label-main">↩️ Tabs umbrechen</div><div class="settings-label-sub">Mehrere Zeilen statt horizontal scrollen</div></div>
               <label class="toggle-switch"><input type="checkbox" id="cfg-tab-wrap" onchange="saveViewSettings()"><span class="toggle-slider"></span></label>
             </div>
+          </div>
+
+          <div class="settings-card" style="margin-top:12px;">
+            <div class="acc-sub-title">🌤️ Wetter auf dem Dashboard</div>
+            <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Wetter-Ort</div><div class="settings-label-sub">Kleine Anzeige mit aktueller Temperatur sowie Tageshöchst- und Tiefstwert.</div></div><div style="display:flex;gap:6px;align-items:center;min-width:0"><input id="cfg-weather-location" class="settings-input" type="text" maxlength="80" placeholder="z. B. Ingelheim am Rhein" style="width:180px;max-width:48vw"><button type="button" class="btn btn-primary btn-sm" onclick="saveWeatherLocation()">Speichern</button></div></div>
           </div>
 
           <div class="settings-card" style="margin-top:12px;">
@@ -6273,7 +6376,7 @@ function openExport() {
   const backup = {
     _format: 'onebook-full-backup',
     _version: 3,
-    _appVersion: 'V42.26',
+    _appVersion: 'V42.33',
     _exported: new Date().toISOString(),
     _contents: {localStorageKeys:Object.keys(storage).length, modules:Object.keys(stateObj).length, mediaReferences:mediaCount},
     localStorage: storage
@@ -6469,7 +6572,7 @@ function getCfgSync() {
 
 function openSettings() {
   // Close all accordions on every open
-  ['acc-profil','acc-design','acc-module-tools','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
+  ['acc-profil','acc-meldungen','acc-design','acc-module-tools','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
     const b = document.getElementById(id);
     const h = b?.previousElementSibling;
     if(b) b.style.display = 'none';
@@ -6477,6 +6580,8 @@ function openSettings() {
   });
   // Fill username
   document.getElementById('cfg-username').value = cfg.username || '';
+  const weatherInput=document.getElementById('cfg-weather-location'); if(weatherInput) weatherInput.value=cfg.weatherLocation||'Ingelheim am Rhein';
+  if(typeof obRenderReminderSettings==='function') obRenderReminderSettings();
   // Fill firebase config
   document.getElementById('cfg-firebase').value = cfg.firebaseConfig ? JSON.stringify(cfg.firebaseConfig, null, 2) : '';
   // Fill sync toggles
@@ -6931,6 +7036,7 @@ function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
     return;
   }
   fbApplyRemoteModule(modKey,remoteData,remoteTs);
+  if(['todo','fahrzeuge','vertraege','vertraegeShared'].includes(modKey)) setTimeout(obTryStartRemindersAfterData,0);
   if(modKey==='tagebuch'&&remoteData._journalSharded!==true)setTimeout(()=>fbQueueSaveModule('tagebuch'),0);
 }
 
@@ -6948,6 +7054,7 @@ function startFirebaseListeners() {
       const firstSnapshot = !fbSyncReady.has(modKey);
       if(!snap.exists) {
         fbSyncReady.add(modKey);
+        if(['todo','fahrzeuge','vertraege','vertraegeShared'].includes(modKey)) setTimeout(obTryStartRemindersAfterData,0);
         const wasEditedBeforeLoad = fbPendingWrites.has(modKey);
         fbPendingWrites.delete(modKey);
         updateSyncStatusBanner();
@@ -6985,6 +7092,34 @@ function startFirebaseListeners() {
     });
     fbUnsubscribes.push(unsub);
   });
+  // Gespeicherte Wetterorte werden immer privat je OneBook-Benutzer synchronisiert.
+  weatherPlacesSyncReady=false;
+  const weatherPath=weatherPlacesCloudPath();
+  if(weatherPath){
+    const weatherUnsub=fbDB.doc(weatherPath).onSnapshot(snap=>{
+      if(snap.metadata && snap.metadata.hasPendingWrites) return;
+      if(!snap.exists){
+        weatherPlacesSyncReady=true;
+        const local=weatherSavedPlaces();
+        if(local.length) weatherPlacesCloudWrite(local);
+        return;
+      }
+      const remote=snap.data()||{};
+      if(Array.isArray(remote.places)){
+        const local=weatherSavedPlaces(),merged=[],seen=new Set();
+        [...remote.places,...local].forEach(item=>{const p=typeof item==='string'?{place:item,countryCode:'',country:''}:item;if(!p||!p.place)return;const key=String(p.place).trim().toLowerCase();if(!key||seen.has(key))return;seen.add(key);merged.push(p);});
+        const changed=JSON.stringify(merged.slice(0,12))!==JSON.stringify(remote.places.slice(0,12));
+        weatherPlacesSyncReady=true;
+        weatherPlacesApplyingRemote=true;
+        weatherSavePlacesLocal(merged);
+        weatherPlacesApplyingRemote=false;
+        if(changed) weatherPlacesCloudWrite(merged);
+        const modal=document.getElementById('ob-weather-modal');
+        if(modal && modal.style.display!=='none') weatherRenderPlaceChips();
+      }
+    },err=>{console.warn('Firebase Wetterorte:',err);});
+    fbUnsubscribes.push(weatherUnsub);
+  }
   const tombUnsub=fbDB.doc('shared/deletedIds').onSnapshot(snap=>{
     if(snap.exists) tombstoneSyncFromFirebase(snap.data());
   },err=>{ fbLastError=err?.message||String(err); console.warn('Tombstone listener error:',err); updateSyncStatusBanner(); });
@@ -9014,6 +9149,116 @@ function homeGreeting() {
   return pool[Math.floor(Math.random()*pool.length)] + name + ' 👋';
 }
 
+// Kompakte Dashboard-Wetteranzeige (Open-Meteo, ohne API-Schlüssel)
+const HOME_WEATHER_CACHE_KEY='onebook_weather_cache_v1';
+let homeWeatherBusy=false, homeWeatherLastRequest=0;
+function saveWeatherLocation(){
+  const input=document.getElementById('cfg-weather-location');
+  const place=String(input?.value||'').trim();
+  if(!place){showToast('Bitte einen Ort eingeben','red');return;}
+  cfg.weatherLocation=place;saveCfg();
+  try{localStorage.removeItem(HOME_WEATHER_CACHE_KEY);}catch(e){}
+  homeWeatherLastRequest=0;homeWeatherRender(true);showToast('Wetter-Ort gespeichert','green');
+}
+function homeWeatherCode(code){
+  if(code===0)return ['☀️','Klar'];
+  if([1,2].includes(code))return ['🌤️','Heiter'];
+  if(code===3)return ['☁️','Bewölkt'];
+  if([45,48].includes(code))return ['🌫️','Nebel'];
+  if([51,53,55,56,57].includes(code))return ['🌦️','Nieselregen'];
+  if([61,63,65,66,67,80,81,82].includes(code))return ['🌧️','Regen'];
+  if([71,73,75,77,85,86].includes(code))return ['❄️','Schnee'];
+  if([95,96,99].includes(code))return ['⛈️','Gewitter'];
+  return ['🌡️','Wetter'];
+}
+function homeWeatherShow(data){
+  const el=document.getElementById('home-weather');if(!el||!data)return;
+  const [icon,label]=homeWeatherCode(Number(data.code));
+  // Kurzer Ortsname in der kompakten Dashboard-Zeile (z. B. „Ingelheim“ statt „Ingelheim am Rhein“).
+  const displayPlace=String(data.place||'').replace(/\s+am\s+Rhein$/i,'').trim();
+  el.innerHTML=`<span class="weather-icon" aria-label="${label}">${icon}</span><span class="weather-temp">${Math.round(data.temp)}°</span><span class="weather-place">${displayPlace.replace(/[&<>"']/g,'')}</span><span class="weather-range">↑${Math.round(data.max)}° ↓${Math.round(data.min)}°</span>`;
+  el.style.display='inline-flex';
+}
+async function homeWeatherRender(force=false){
+  const el=document.getElementById('home-weather');if(!el)return;
+  const place=String(cfg.weatherLocation||'Ingelheim am Rhein').trim();
+  if(!cfg.weatherLocation){cfg.weatherLocation=place;saveCfg();const input=document.getElementById('cfg-weather-location');if(input)input.value=place;}
+  const now=Date.now();
+  try{const cached=JSON.parse(localStorage.getItem(HOME_WEATHER_CACHE_KEY)||'null');if(cached&&cached.place===place&&cached.time&&now-cached.time<10*60*1000){homeWeatherShow(cached);return;}}catch(e){}
+  if(homeWeatherBusy||(!force&&now-homeWeatherLastRequest<5*60*1000))return;
+  homeWeatherBusy=true;homeWeatherLastRequest=now;
+  try{
+    const geoUrl='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json';
+    const geo=await (await fetch(geoUrl,{signal:AbortSignal.timeout(9000)})).json();
+    const loc=geo?.results?.[0];if(!loc)throw new Error('Ort nicht gefunden');
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+    const wx=await (await fetch(url,{signal:AbortSignal.timeout(9000)})).json();
+    const result={place:loc.name||place,latitude:loc.latitude,longitude:loc.longitude,temp:wx.current.temperature_2m,code:wx.current.weather_code,max:wx.daily.temperature_2m_max[0],min:wx.daily.temperature_2m_min[0],time:Date.now()};
+    localStorage.setItem(HOME_WEATHER_CACHE_KEY,JSON.stringify(result));homeWeatherShow(result);
+  }catch(e){
+    try{const cached=JSON.parse(localStorage.getItem(HOME_WEATHER_CACHE_KEY)||'null');if(cached)homeWeatherShow(cached);else{el.style.display='none';}}catch(_){el.style.display='none';}
+  }finally{homeWeatherBusy=false;}
+}
+
+// Ausführliche Wetteransicht mit gespeicherten Orten, Wetterhinweisen und Tagesdetails.
+const HOME_WEATHER_DETAIL_CACHE_KEY='onebook_weather_detail_cache_v1';
+const HOME_WEATHER_PLACES_KEY='onebook_weather_saved_places_v1';
+let homeWeatherDetailBusy=false, homeWeatherActiveData=null;
+function closeWeatherForecast(){const m=document.getElementById('ob-weather-modal');if(m)m.style.display='none';}
+function weatherSavedPlaces(){try{const a=JSON.parse(localStorage.getItem(HOME_WEATHER_PLACES_KEY)||'[]');return Array.isArray(a)?a.map(x=>typeof x==='string'?{place:x,countryCode:'',country:''}:x).filter(x=>x&&x.place):[];}catch(e){return [];}}
+let weatherPlacesSyncReady=false,weatherPlacesApplyingRemote=false,weatherPlacesWriteTimer=null;
+function weatherPlacesCloudPath(){const u=String(cfg.username||'').trim().replace(/\//g,'_');return fbDB&&u?'users/'+u+'_weatherPlaces':null;}
+function weatherSavePlacesLocal(a){try{localStorage.setItem(HOME_WEATHER_PLACES_KEY,JSON.stringify((Array.isArray(a)?a:[]).slice(0,12)));}catch(e){}}
+function weatherPlacesCloudWrite(a){const path=weatherPlacesCloudPath();if(!path||!weatherPlacesSyncReady||weatherPlacesApplyingRemote)return;const places=(Array.isArray(a)?a:[]).slice(0,12);fbDB.doc(path).set({places,_lastModified:Date.now()}).catch(e=>console.warn('Wetterorte konnten nicht synchronisiert werden:',e));}
+function weatherSavePlaces(a){weatherSavePlacesLocal(a);if(!weatherPlacesApplyingRemote){clearTimeout(weatherPlacesWriteTimer);weatherPlacesWriteTimer=setTimeout(()=>weatherPlacesCloudWrite(a),250);}}
+function weatherEscape(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function weatherCountryCode(loc){return String(loc?.country_code||'').toUpperCase();}
+function weatherFlag(code){code=String(code||'').toUpperCase();return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'🌐';}
+let weatherSelectedPlaceMeta=null;
+let weatherSuggestTimer=null,weatherSuggestResults=[];
+function weatherSearchPlaces(value){clearTimeout(weatherSuggestTimer);const box=document.getElementById('ob-weather-place-suggestions');if(!box)return;const q=String(value||'').trim();if(q.length<2){box.innerHTML='';return;}box.innerHTML='<div class="ob-weather-muted">Orte werden gesucht …</div>';weatherSuggestTimer=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=8&language=de&format=json',{signal:AbortSignal.timeout(9000)});const j=await r.json();weatherSuggestResults=Array.isArray(j.results)?j.results:[];box.innerHTML=weatherSuggestResults.length?'<div class="ob-weather-suggest-list">'+weatherSuggestResults.map((x,i)=>`<button type="button" class="ob-weather-suggest-item" onclick="weatherChoosePlaceSuggestion(${i})"><span>${weatherEscape(x.name)}${x.admin1&&x.admin1!==x.name?', '+weatherEscape(x.admin1):''}</span><small>${weatherFlag(weatherCountryCode(x))} ${weatherEscape(weatherCountryCode(x)||x.country||'')}</small></button>`).join('')+'</div>':'<div class="ob-weather-muted">Keine passenden Orte gefunden.</div>';}catch(e){box.innerHTML='<div class="ob-weather-muted">Ortsvorschläge derzeit nicht verfügbar.</div>';}},300);}
+function weatherChoosePlaceSuggestion(i){const x=weatherSuggestResults[i];if(!x)return;const place=[x.name,x.admin1&&x.admin1!==x.name?x.admin1:'',x.country].filter(Boolean).join(', ');weatherSelectedPlaceMeta={place,countryCode:weatherCountryCode(x),country:x.country||''};const input=document.getElementById('ob-weather-location-detail');if(input)input.value=place;const box=document.getElementById('ob-weather-place-suggestions');if(box)box.innerHTML=`<div class=\"ob-weather-muted\">Ausgewählt: ${weatherFlag(weatherCountryCode(x))} ${weatherEscape(x.country||'')} (${weatherEscape(weatherCountryCode(x))})</div>`;}
+function weatherPlaceLabel(place){const parts=String(place||'').split(',').map(x=>x.trim());return weatherEscape(parts[0]||place);}
+function weatherRenderPlaceChips(){const el=document.getElementById('ob-weather-saved-places');if(!el)return;const places=weatherSavedPlaces(),current=String(cfg.weatherLocation||'Ingelheim am Rhein').trim();el.innerHTML=places.map((p,i)=>`<span class=\"ob-weather-place-chip-wrap\"><button class=\"ob-weather-place-chip ${p.place.toLowerCase()===current.toLowerCase()?'active':''}\" type=\"button\" onclick=\"weatherSelectSavedPlace(${i})\">${weatherFlag(p.countryCode)} ${weatherPlaceLabel(p.place)} <small>${weatherEscape(p.countryCode||'')}</small></button><button class=\"ob-weather-place-remove\" type=\"button\" aria-label=\"${weatherEscape(p.place)} entfernen\" title=\"Ort entfernen\" onclick=\"weatherRemoveSavedPlace(${i})\">×</button></span>`).join('');}
+async function weatherRemoveSavedPlace(i){const a=weatherSavedPlaces();if(i<0||i>=a.length)return;const removed=a[i];const name=removed.place||'dieser Ort';const ok=await showModal({icon:'📍',title:'Ort aus Wetterliste entfernen?',msg:'„'+name+'“ wird aus deinen gespeicherten Wetterorten entfernt.\n\nDein aktuell eingestellter Wetterort und die Wetterdaten bleiben unverändert.',confirmText:'Ort entfernen',cancelText:'Abbrechen',danger:true});if(!ok)return;a.splice(i,1);weatherSavePlaces(a);weatherRenderPlaceChips();showToast(name+' aus Wetterliste entfernt','green');}
+function weatherRememberCurrentPlace(){const input=document.getElementById('ob-weather-location-detail'),place=String(input?.value||cfg.weatherLocation||'').trim();if(!place){showToast('Bitte zuerst einen Ort eingeben','red');return;}const meta=weatherSelectedPlaceMeta&&weatherSelectedPlaceMeta.place.toLowerCase()===place.toLowerCase()?weatherSelectedPlaceMeta:{place,countryCode:'',country:''};const a=weatherSavedPlaces().filter(x=>x.place.toLowerCase()!==place.toLowerCase());a.unshift(meta);weatherSavePlaces(a);weatherRenderPlaceChips();showToast('Ort in deiner Wetterliste gespeichert','green');}
+function weatherSelectSavedPlace(i){const p=weatherSavedPlaces()[i];if(!p)return;cfg.weatherLocation=p.place;saveCfg();try{localStorage.removeItem(HOME_WEATHER_CACHE_KEY);localStorage.removeItem(HOME_WEATHER_DETAIL_CACHE_KEY);}catch(e){}homeWeatherLastRequest=0;homeWeatherRender(true);openWeatherForecast(true);}
+function saveWeatherLocationFromForecast(){
+  const input=document.getElementById('ob-weather-location-detail');const place=String(input?.value||'').trim();
+  if(!place){showToast('Bitte einen Ort eingeben','red');return;}
+  cfg.weatherLocation=place;saveCfg();try{localStorage.removeItem(HOME_WEATHER_CACHE_KEY);localStorage.removeItem(HOME_WEATHER_DETAIL_CACHE_KEY);}catch(e){}
+  homeWeatherLastRequest=0;homeWeatherRender(true);weatherRenderPlaceChips();openWeatherForecast(true);showToast('Wetter-Ort für ganz OneBook übernommen','green');
+}
+function weatherDayLabel(date,index){if(index===0)return 'Heute';if(index===1)return 'Morgen';return new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'});}
+async function openWeatherForecast(force=false){
+  const modal=document.getElementById('ob-weather-modal'),content=document.getElementById('ob-weather-content');if(!modal||!content)return;modal.style.display='flex';
+  if(homeWeatherDetailBusy)return;const place=String(cfg.weatherLocation||'Ingelheim am Rhein').trim();
+  if(!force){try{const cached=JSON.parse(localStorage.getItem(HOME_WEATHER_DETAIL_CACHE_KEY)||'null');if(cached&&cached.place===place&&cached.time&&Date.now()-cached.time<10*60*1000){homeWeatherActiveData=cached;renderWeatherForecast(cached);return;}}catch(e){}}
+  homeWeatherDetailBusy=true;content.innerHTML='<div class="ob-weather-muted">Wetterdaten werden geladen …</div>';
+  try{let loc=null;try{const c=JSON.parse(localStorage.getItem(HOME_WEATHER_CACHE_KEY)||'null');if(c&&c.place===place&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude))loc={name:c.place,latitude:c.latitude,longitude:c.longitude};}catch(e){}
+    if(!loc){const geo=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=1&language=de&format=json',{signal:AbortSignal.timeout(9000)})).json();loc=geo?.results?.[0];}
+    if(!loc)throw new Error('Ort nicht gefunden');
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`;
+    const wx=await (await fetch(url,{signal:AbortSignal.timeout(12000)})).json();const data={place:loc.name||place,timezone:wx.timezone,current:wx.current,hourly:wx.hourly,daily:wx.daily,time:Date.now()};
+    homeWeatherActiveData=data;localStorage.setItem(HOME_WEATHER_DETAIL_CACHE_KEY,JSON.stringify(data));renderWeatherForecast(data);
+  }catch(e){content.innerHTML='<div class="ob-weather-muted">Die Wettervorhersage konnte gerade nicht geladen werden. Bitte prüfe die Internetverbindung und versuche es erneut.</div><button class="btn btn-sm" style="margin-top:12px" onclick="openWeatherForecast(true)">Erneut versuchen</button>';}
+  finally{homeWeatherDetailBusy=false;}
+}
+function weatherWarningMessages(d){const codes=d.hourly?.weather_code||[],times=d.hourly?.time||[],rain=d.hourly?.precipitation_probability||[],msgs=[];for(let i=0;i<Math.min(codes.length,24);i++){const c=Number(codes[i]);if([95,96,99].includes(c)){msgs.push('Gewitter in der Vorhersage – bitte örtliche Warnmeldungen beachten.');break;}if([65,67,82,86].includes(c)){msgs.push('Stärkerer Niederschlag in der Vorhersage – mögliche Beeinträchtigungen einplanen.');break;}if([71,73,75,77,85].includes(c)){msgs.push('Schnee in der Vorhersage – örtlich kann es glatt werden.');break;}if(Number(rain[i]||0)>=80&&i<12){msgs.push('Hohe Regenwahrscheinlichkeit in den nächsten Stunden.');break;}}
+  return msgs;}
+function weatherDayDetailHtml(index){const d=homeWeatherActiveData;if(!d?.daily?.time?.[index])return '';const day=d.daily,date=day.time[index],h=d.hourly||{},[icon,label]=homeWeatherCode(Number(day.weather_code[index]));const ids=(h.time||[]).map((t,i)=>t.slice(0,10)===date?i:-1).filter(i=>i>=0);const hourly=ids.map(i=>`<div class="ob-weather-hour"><span class="ob-weather-muted">${new Date(h.time[i]).toLocaleTimeString('de-DE',{hour:'2-digit'})} Uhr</span><div style="font-size:20px;margin:4px 0">${homeWeatherCode(Number(h.weather_code[i]))[0]}</div><strong>${Math.round(h.temperature_2m[i])}°</strong><span class="ob-weather-muted">💧 ${h.precipitation_probability?.[i]??0}%</span><span class="ob-weather-muted">💨 ${Math.round(h.wind_speed_10m?.[i]??0)} km/h</span></div>`).join('');const sunrise=day.sunrise?.[index]?new Date(day.sunrise[index]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–',sunset=day.sunset?.[index]?new Date(day.sunset[index]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';return `<div class="ob-weather-day-detail"><div class="ob-weather-section">${weatherDayLabel(date,index)} · ${new Date(date+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'long'})}</div><div class="ob-weather-current"><span class="ob-weather-current-icon">${icon}</span><div><div style="font-weight:800;font-size:18px">${label}</div><div class="ob-weather-muted">Tiefstwert ${Math.round(day.temperature_2m_min[index])}°C · Höchstwert ${Math.round(day.temperature_2m_max[index])}°C</div><div class="ob-weather-muted">Regenwahrscheinlichkeit bis ${day.precipitation_probability_max?.[index]??0}%</div></div></div><div class="ob-weather-muted">☀️ Sonnenaufgang ${sunrise} · Sonnenuntergang ${sunset}</div><div class="ob-weather-section">Stundenverlauf</div><div class="ob-weather-hours">${hourly||'<span class="ob-weather-muted">Keine Stundenwerte verfügbar.</span>'}</div></div>`;}
+function showWeatherDayDetail(index){renderWeatherForecast(homeWeatherActiveData,index);}
+
+function renderWeatherForecast(d,expandedDay=null){
+  homeWeatherActiveData=d;const content=document.getElementById('ob-weather-content');if(!content)return;const c=d.current||{},day=d.daily||{},hour=d.hourly||{},[icon,label]=homeWeatherCode(Number(c.weather_code));const place=String(d.place||'').replace(/\s+am\s+Rhein$/i,'');
+  let start=0;const now=new Date();if(Array.isArray(hour.time)){const n=now.toISOString().slice(0,13);const found=hour.time.findIndex(t=>t.slice(0,13)>=n);if(found>=0)start=found;}
+  const hours=Array.from({length:12},(_,i)=>start+i).filter(i=>hour.time&&hour.time[i]).map(i=>`<div class="ob-weather-hour"><span class="ob-weather-muted">${new Date(hour.time[i]).toLocaleTimeString('de-DE',{hour:'2-digit'})} Uhr</span><div style="font-size:20px;margin:4px 0">${homeWeatherCode(Number(hour.weather_code[i]))[0]}</div><strong>${Math.round(hour.temperature_2m[i])}°</strong><span class="ob-weather-muted">💧 ${hour.precipitation_probability?.[i]??0}%</span></div>`).join('');
+  const days=(day.time||[]).map((date,i)=>`<div class="ob-weather-day-wrap"><button type="button" class="ob-weather-day" aria-expanded="${expandedDay===i?'true':'false'}" onclick="showWeatherDayDetail(${i===expandedDay?'null':i})"><span>${weatherDayLabel(date,i)}<br><small class="ob-weather-muted">${new Date(date+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</small></span><span style="font-size:20px">${homeWeatherCode(Number(day.weather_code[i]))[0]}</span><span class="range">${Math.round(day.temperature_2m_min[i])}° / ${Math.round(day.temperature_2m_max[i])}°</span><span class="rain">💧 ${day.precipitation_probability_max?.[i]??0}%　${expandedDay===i?'⌃':'⌄'}</span></button>${expandedDay===i?weatherDayDetailHtml(i):''}</div>`).join('');
+  const sunrise=day.sunrise?.[0]?new Date(day.sunrise[0]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–',sunset=day.sunset?.[0]?new Date(day.sunset[0]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';const warnings=weatherWarningMessages(d);const warningHtml=warnings.length?`<div class="ob-weather-warning"><strong>⚠️ Wetterhinweise</strong>${warnings.map(weatherEscape).join('<br>')}<small class="ob-weather-muted" style="display:block;margin-top:5px">Automatisch aus der Vorhersage abgeleitet, keine amtliche Unwetterwarnung.</small></div>`:'';
+  content.innerHTML=`<div style="display:flex;gap:7px;align-items:center;margin-bottom:9px;flex-wrap:wrap"><label for="ob-weather-location-detail" class="ob-weather-muted">Ort:</label><input id="ob-weather-location-detail" class="settings-input" type="text" maxlength="80" value="${weatherEscape(cfg.weatherLocation||'Ingelheim am Rhein')}" style="flex:1;min-width:120px;max-width:210px" oninput="weatherSearchPlaces(this.value)" autocomplete="off"/><button id="ob-weather-location-save" class="btn btn-primary btn-sm" type="button" onclick="saveWeatherLocationFromForecast()">Übernehmen</button><button class="btn btn-sm" type="button" onclick="weatherRememberCurrentPlace()">＋ Merken</button></div><div id="ob-weather-place-suggestions" class="ob-weather-suggest"></div><div class="ob-weather-muted" style="margin-bottom:5px">Gespeicherte Orte</div><div id="ob-weather-saved-places" class="ob-weather-places"></div><div class="ob-weather-current-place"><span class="ob-weather-current-place-pin">📍</span><div class="ob-weather-current-place-text"><strong>${weatherEscape(place)}</strong><span>${icon} ${label}</span></div></div>${warningHtml}<div class="ob-weather-current"><span class="ob-weather-current-icon">${icon}</span><div><div class="ob-weather-current-temp">${Math.round(c.temperature_2m)}°C</div><div class="ob-weather-muted">Gefühlt ${Math.round(c.apparent_temperature)}° · Luftfeuchtigkeit ${Math.round(c.relative_humidity_2m)}%</div><div class="ob-weather-muted">Wind ${Math.round(c.wind_speed_10m)} km/h</div></div></div><div class="ob-weather-muted">Heute: ↑ ${Math.round(day.temperature_2m_max?.[0]??0)}° · ↓ ${Math.round(day.temperature_2m_min?.[0]??0)}°　☀️ ${sunrise} – ${sunset}</div><div class="ob-weather-section">Nächste Stunden</div><div class="ob-weather-hours">${hours||'<span class="ob-weather-muted">Keine Stundenwerte verfügbar.</span>'}</div><div class="ob-weather-section">7-Tage-Vorhersage · Tag antippen für Details</div><div class="ob-weather-days">${days||'<span class="ob-weather-muted">Keine Tageswerte verfügbar.</span>'}</div><div class="ob-weather-muted" style="margin-top:9px;font-size:12px">Quelle: Open-Meteo</div>`;
+  weatherRenderPlaceChips();
+}
+
 function homeRender() {
   const now = new Date();
   const y = now.getFullYear();
@@ -9024,6 +9269,7 @@ function homeRender() {
   const dateEl  = document.getElementById('home-date');
   if(greetEl) greetEl.textContent = homeGreeting();
   if(dateEl)  dateEl.textContent  = now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(typeof homeWeatherRender === 'function') homeWeatherRender();
 
   // ── Sparplan Widget ──
   const sparWidgetEl = document.getElementById('home-sparplan-widget');
@@ -9374,6 +9620,7 @@ function homeRender() {
         <div style="margin-bottom:18px;"></div>`;
     }
   }
+  if(typeof obUpdateDashboardReminderBadge==='function') obUpdateDashboardReminderBadge();
 
 }
 
@@ -11239,6 +11486,7 @@ function vtRender() {
 }
 
 function vtCheckNotifications() {
+  if(!obGetReminderSettings().contracts) return;
   const items=getVertraege().filter(v=>!v.cancelled).map(v=>{
     const d=vtDaysUntil(vtCancelDeadline(v));
     if(d===null || d>7 || d<0) return null;
@@ -11252,27 +11500,45 @@ function vtCheckNotifications() {
 // ==================== KALENDER-EXPORT
 // ==================== EINZELNE HINWEIS-MELDUNGEN ====================
 // Ausblendungen gelten nur auf diesem Gerät und verursachen keine Firebase-Schreibvorgänge.
-const OB_REMINDER_SNOOZE_KEY = 'onebook_reminder_snooze_v1';
-function obGetReminderSnoozes() {
+const OB_REMINDER_SNOOZE_KEY = 'onebook_reminder_snooze_v1'; // bisherige Start-Pop-ups – aus Kompatibilitätsgründen beibehalten
+const OB_DASHBOARD_REMINDER_SNOOZE_KEY = 'onebook_dashboard_reminder_snooze_v1';
+function obGetSnoozeStore(storageKey) {
   try {
-    const data = JSON.parse(localStorage.getItem(OB_REMINDER_SNOOZE_KEY) || '{}');
-    const now = Date.now();
-    let changed = false;
+    const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const now = Date.now(); let changed = false;
     Object.keys(data).forEach(key => { if (!Number.isFinite(data[key]) || data[key] <= now) { delete data[key]; changed = true; } });
-    if (changed) localStorage.setItem(OB_REMINDER_SNOOZE_KEY, JSON.stringify(data));
+    if (changed) localStorage.setItem(storageKey, JSON.stringify(data));
     return data;
   } catch (_) { return {}; }
 }
-function obReminderIsSnoozed(key) {
-  const data = obGetReminderSnoozes();
-  return !!(data[key] && data[key] > Date.now());
+function obIsSnoozedIn(storageKey,key) { const data=obGetSnoozeStore(storageKey); return !!(data[key]&&data[key]>Date.now()); }
+function obSnoozeIn(storageKey,key,days) { const data=obGetSnoozeStore(storageKey); data[key]=Date.now()+days*86400000; try{localStorage.setItem(storageKey,JSON.stringify(data));}catch(e){console.warn('OneBook: Hinweis-Ausblendung konnte nicht gespeichert werden.',e);} }
+function obReminderIsSnoozed(key) { return obIsSnoozedIn(OB_REMINDER_SNOOZE_KEY,key); } // Start-Pop-up
+function obSnoozeReminder(key,days) { obSnoozeIn(OB_REMINDER_SNOOZE_KEY,key,days); }
+function obDashboardReminderIsSnoozed(key) { return obIsSnoozedIn(OB_DASHBOARD_REMINDER_SNOOZE_KEY,key); }
+function obDashboardSnoozeReminder(key,days) { obSnoozeIn(OB_DASHBOARD_REMINDER_SNOOZE_KEY,key,days); }
+
+// Individuelle Start-Glocke je Meldung. Neue Meldungen sind standardmäßig aktiviert.
+const OB_START_BELL_KEY='onebook_start_bell_v1';
+function obGetStartBellStore(){try{return JSON.parse(localStorage.getItem(OB_START_BELL_KEY)||'{}')||{};}catch(_){return {};}}
+function obStartBellEnabled(key){const s=obGetStartBellStore();return Object.prototype.hasOwnProperty.call(s,key)?!!s[key]:true;}
+function obSetStartBell(key,enabled){const s=obGetStartBellStore();s[key]=!!enabled;try{localStorage.setItem(OB_START_BELL_KEY,JSON.stringify(s));}catch(e){console.warn('OneBook: Glocken-Einstellung konnte nicht gespeichert werden.',e);}}
+
+const OB_REMINDER_SETTINGS_DEFAULTS={tasks:true,vehicles:true,contracts:true,documents:true,startPopups:true,tasksDays:7,tasksHighDays:30,vehiclesDays:60,contractsDays:7,documentsDays:30};
+const OB_REMINDER_SETTINGS_KEY='onebook_reminder_settings_v1';
+function obGetReminderSettings(){try{return {...OB_REMINDER_SETTINGS_DEFAULTS,...JSON.parse(localStorage.getItem(OB_REMINDER_SETTINGS_KEY)||'{}')};}catch(_){return {...OB_REMINDER_SETTINGS_DEFAULTS};}}
+function obSaveReminderSettings(){
+  const read=(id, fallback)=>{const el=document.getElementById(id);return el?el.value:fallback;};
+  const checked=(id,fallback)=>{const el=document.getElementById(id);return el?!!el.checked:fallback;};
+  const old=obGetReminderSettings(); const num=(id,key,max)=>{const n=parseInt(read(id,old[key]),10);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):old[key];};
+  const cfg={tasks:checked('ob-rem-tasks',old.tasks),vehicles:checked('ob-rem-vehicles',old.vehicles),contracts:checked('ob-rem-contracts',old.contracts),documents:checked('ob-rem-documents',old.documents),startPopups:checked('ob-rem-start-popups',old.startPopups),tasksDays:num('ob-rem-tasks-days','tasksDays',90),tasksHighDays:num('ob-rem-tasks-high-days','tasksHighDays',90),vehiclesDays:num('ob-rem-vehicles-days','vehiclesDays',365),contractsDays:num('ob-rem-contracts-days','contractsDays',90),documentsDays:num('ob-rem-documents-days','documentsDays',365)};
+  localStorage.setItem(OB_REMINDER_SETTINGS_KEY,JSON.stringify(cfg)); if(typeof obUpdateDashboardReminderBadge==='function')obUpdateDashboardReminderBadge(); if(typeof obRenderSnoozedReminderSettings==='function')obRenderSnoozedReminderSettings();
 }
-function obSnoozeReminder(key, days) {
-  const data = obGetReminderSnoozes();
-  data[key] = Date.now() + days * 86400000;
-  try { localStorage.setItem(OB_REMINDER_SNOOZE_KEY, JSON.stringify(data)); } catch (e) { console.warn('OneBook: Hinweis-Ausblendung konnte nicht gespeichert werden.', e); }
-}
+function obRenderReminderSettings(){const c=obGetReminderSettings();Object.entries({tasks:'ob-rem-tasks',vehicles:'ob-rem-vehicles',contracts:'ob-rem-contracts',documents:'ob-rem-documents',startPopups:'ob-rem-start-popups'}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.checked=!!c[k];});Object.entries({tasksDays:'ob-rem-tasks-days',tasksHighDays:'ob-rem-tasks-high-days',vehiclesDays:'ob-rem-vehicles-days',contractsDays:'ob-rem-contracts-days',documentsDays:'ob-rem-documents-days'}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.value=c[k];});obRenderSnoozedReminderSettings();}
+function obRenderSnoozedReminderSettings(){const host=document.getElementById('ob-rem-snoozed-list');if(!host)return;const now=Date.now(),start=obGetSnoozeStore(OB_REMINDER_SNOOZE_KEY),dash=obGetSnoozeStore(OB_DASHBOARD_REMINDER_SNOOZE_KEY),items=obDashboardReminderItems(true,true),rows=[];for(const [scope,store,label] of [['start',start,'Startmeldung'],['dashboard',dash,'Dashboard']])Object.entries(store).forEach(([key,until])=>{const item=items.find(x=>x.key===key);if(!item)return;rows.push({key,until,scope,label,text:item.text});});if(!rows.length){host.innerHTML='<div style="font-size:12px;color:var(--text3);padding:10px 18px;">Keine ausgeblendeten Hinweise.</div>';return;}host.innerHTML=rows.sort((a,b)=>a.until-b.until).map((r,i)=>`<div class="settings-row" style="gap:10px"><div class="settings-label"><div class="settings-label-main">${r.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="settings-label-sub">${r.label} · wieder sichtbar ab ${new Date(r.until).toLocaleDateString('de-DE')}</div></div><button class="btn btn-sm" type="button" data-restore-rem="${i}">Jetzt anzeigen</button></div>`).join('');host.querySelectorAll('[data-restore-rem]').forEach((btn)=>btn.addEventListener('click',()=>{const r=rows[Number(btn.dataset.restoreRem)];if(!r)return;const storage=r.scope==='start'?OB_REMINDER_SNOOZE_KEY:OB_DASHBOARD_REMINDER_SNOOZE_KEY;const data=obGetSnoozeStore(storage);delete data[r.key];localStorage.setItem(storage,JSON.stringify(data));obRenderSnoozedReminderSettings();obUpdateDashboardReminderBadge();showToast('Hinweis wird wieder angezeigt','green');}));}
+
 function showReminderChoices({icon='🔔', title='Hinweis', items=[], confirmText='Zum Bereich', onConfirm}) {
+  if(!obGetReminderSettings().startPopups) return Promise.resolve(false);
   const visible = items.filter(item => item && item.key && !obReminderIsSnoozed(item.key));
   if (!visible.length) return Promise.resolve(false);
   return new Promise(resolve => {
@@ -11344,6 +11610,174 @@ function showReminderChoices({icon='🔔', title='Hinweis', items=[], confirmTex
     document.addEventListener('keydown', escReminder);
     document.body.appendChild(overlay);
   });
+}
+
+// App-Start: Startmeldungen erst nach dem Laden der relevanten Cloud-Daten prüfen.
+// Die Start-Ausblendung und die Dashboard-Ausblendung bleiben strikt getrennt.
+let __obStartReminderShown=false;
+let __obStartReminderFallbackTimer=null;
+function obRunStartReminders(){
+  if(__obStartReminderShown || !obGetReminderSettings().startPopups) return false;
+  const items=obDashboardReminderItems(false).filter(item=>obStartBellEnabled(item.key)&&!obReminderIsSnoozed(item.key));
+  if(!items.length) return false;
+  __obStartReminderShown=true;
+  if(__obStartReminderFallbackTimer){clearTimeout(__obStartReminderFallbackTimer);__obStartReminderFallbackTimer=null;}
+  const first=items[0];
+  showReminderChoices({icon:'🔔',title:'Deine Erinnerungen',items,confirmText:'Zum Bereich',onConfirm:()=>switchModule(first.module||'dashboard')});
+  return true;
+}
+function obStartReminderRelevantDataReady(){
+  if(!fbDB) return true;
+  const sync=getCfgSync();
+  const required=[];
+  const settings=obGetReminderSettings();
+  if(settings.tasks && sync.todo) required.push('todo');
+  if(settings.vehicles && sync.fahrzeuge) required.push('fahrzeuge');
+  if(settings.contracts && (sync.vertraege||sync.vertraegeShared)) { if(sync.vertraege) required.push('vertraege'); if(sync.vertraegeShared) required.push('vertraegeShared'); }
+  return required.every(k=>fbSyncReady.has(k));
+}
+function obTryStartRemindersAfterData(){
+  if(__obStartReminderShown || !obGetReminderSettings().startPopups) return false;
+  if(!obStartReminderRelevantDataReady()) return false;
+  return obRunStartReminders();
+}
+(function obScheduleStartReminders(){
+  const run=()=>{
+    // Lokale Daten sofort nutzen; bei Firebase maximal 25 Sekunden auf die
+    // relevanten Snapshots warten. Jeder Snapshot versucht die Prüfung erneut.
+    if(!fbDB){obRunStartReminders();return;}
+    obTryStartRemindersAfterData();
+    __obStartReminderFallbackTimer=setTimeout(()=>{__obStartReminderFallbackTimer=null;obRunStartReminders();},25000);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,1200),{once:true});
+  else setTimeout(run,1200);
+})();
+
+// ==================== ZENTRALE DASHBOARD-MELDUNGEN ====================
+// Alle aktuellen Hinweise an einem Ort; Ausblendungen bleiben lokal auf diesem Gerät.
+function obDashboardReminderItems(includeSnoozed=false, includeDisabled=false){
+  const items=[];
+  const settings=obGetReminderSettings();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const todayKey=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  // Aufgaben: normale Aufgaben standardmäßig 7 Tage, hohe Priorität 30 Tage vorher. Überfällige bleiben sichtbar.
+  if(settings.tasks||includeDisabled) (typeof getTodos==='function'?getTodos():[]).filter(t=>t&&!t.done&&t.due).forEach(t=>{
+    const due=new Date(t.due+'T00:00:00'); if(isNaN(due)) return;
+    const days=Math.round((due-today)/86400000); const high=t.prio==='high'; const lead=high?settings.tasksHighDays:settings.tasksDays; if(days>lead) return;
+    const when=days<0?`seit ${Math.abs(days)} Tag${Math.abs(days)!==1?'en':''} überfällig`:days===0?'heute fällig':`in ${days} Tagen fällig`;
+    items.push({key:`todo:${t.id}`,type:'todo',module:'todo',id:t.id,urgent:days<0||days===0,overdue:days<0,text:`${high?'🔴':'✅'} ${t.what||'Aufgabe'} – ${when}${high?' · Hohe Priorität':''}`,date:t.due});
+  });
+  // Fahrzeugtermine: Monatsfelder gelten bis zum letzten Kalendertag des eingetragenen Monats.
+  // Die Warnfrist aus FZ_CHECKS (z. B. 60 Tage für TÜV/HU) steuert die Anzeige.
+  if((settings.vehicles||includeDisabled)&&typeof getFahrzeuge==='function'&&Array.isArray(FZ_CHECKS)) getFahrzeuge().forEach(v=>FZ_CHECKS.forEach(chk=>{
+    const raw=v[chk.key];
+    if(!raw || !/^\d{4}-\d{2}$/.test(raw)) return;
+    const [year,month]=raw.split('-').map(Number);
+    if(month<1||month>12) return;
+    const dueDate=new Date(year,month,0); // letzter Tag des eingetragenen Monats
+    dueDate.setHours(0,0,0,0);
+    const d=Math.round((dueDate-today)/86400000);
+    const warnDays=settings.vehiclesDays;
+    if(d>warnDays) return;
+    const when=d<0?`überfällig seit ${Math.abs(d)} Tag${Math.abs(d)!==1?'en':''}`:d===0?'heute fällig':`in ${d} Tagen fällig`;
+    const dueKey=`${dueDate.getFullYear()}-${String(dueDate.getMonth()+1).padStart(2,'0')}-${String(dueDate.getDate()).padStart(2,'0')}`;
+    items.push({key:`fahrzeug:${v.id||v.name}:${chk.key}`,type:'fahrzeug',module:'fahrzeuge',urgent:d<=0,overdue:d<0,date:dueKey,text:`🚗 ${v.name} – ${chk.label}: ${when}`});
+  }));
+  // Vertragskündigungsfristen: eine Woche vor Ablauf sowie überfällige Fristen.
+  if((settings.contracts||includeDisabled)&&typeof getVertraege==='function') getVertraege().filter(v=>!v.cancelled).forEach(v=>{
+    const deadline=vtCancelDeadline(v); if(!deadline) return;
+    const d=vtDaysUntil(deadline); if(d===null||d>settings.contractsDays) return;
+    const when=d<0?`Frist seit ${Math.abs(d)} Tagen abgelaufen`:d===0?'Frist endet heute':`Frist endet in ${d} Tagen`;
+    const deadlineKey=`${deadline.getFullYear()}-${String(deadline.getMonth()+1).padStart(2,'0')}-${String(deadline.getDate()).padStart(2,'0')}`;
+    items.push({key:`vertrag:${v.id||v.name}`,type:'vertrag',module:'vertraege',urgent:d<=0,overdue:d<0,date:deadlineKey,text:`📄 ${v.name} – ${when}`});
+  });
+  // Dokumente mit explizit gepflegtem Ablaufdatum.
+  if((settings.documents||includeDisabled)&&typeof docItems==='function') docItems().filter(d=>d&&!d.trashedAt&&d.expiryDate).forEach(d=>{
+    const expiry=new Date(d.expiryDate+'T00:00:00'); if(isNaN(expiry)) return;
+    const days=Math.round((expiry-today)/86400000); if(days>settings.documentsDays) return;
+    const when=days<0?`abgelaufen seit ${Math.abs(days)} Tag${Math.abs(days)!==1?'en':''}`:days===0?'heute fällig':`in ${days} Tagen fällig`;
+    items.push({key:`dokument:${d.id||d.name}`,type:'dokument',module:'dokumente',urgent:days<=0,overdue:days<0,date:d.expiryDate,text:`📁 ${d.name||'Dokument'} – Ablaufdatum: ${when}`});
+  });
+  // Einheitliche Fälligkeitsreihenfolge über alle Bereiche: ältester/akutester Termin zuerst, danach chronologisch.
+  return items.filter(x=>includeSnoozed||!obDashboardReminderIsSnoozed(x.key)).sort((a,b)=>(a.date||'9999-12-31').localeCompare(b.date||'9999-12-31')||String(a.text||'').localeCompare(String(b.text||''),'de'));
+}
+function obUpdateDashboardReminderBadge(){
+  const btn=document.getElementById('ob-dashboard-reminder-btn'),badge=document.getElementById('ob-dashboard-reminder-badge'),icon=document.getElementById('ob-dashboard-reminder-icon');
+  if(!btn||!badge||!icon) return;
+  const items=obDashboardReminderItems(),hasItems=items.length>0;
+  badge.textContent=items.length>99?'99+':String(items.length); badge.hidden=!hasItems;
+  btn.classList.toggle('has-alerts',hasItems); btn.classList.toggle('is-clear',!hasItems);
+  icon.textContent=hasItems?'❗':'➜';
+  btn.setAttribute('aria-label',hasItems?`${items.length} aktuelle Meldung${items.length===1?'':'en'} anzeigen`:'Alles erledigt – keine aktuellen Meldungen anzeigen');
+  btn.title=hasItems?`${items.length} aktuelle Meldung${items.length===1?'':'en'} anzeigen`:'Alles erledigt – keine aktuellen Meldungen';
+}
+function obOpenDashboardReminders(){
+  const items=obDashboardReminderItems();
+  const old=document.getElementById('ob-dashboard-reminder-overlay'); if(old) old.remove();
+  const overlay=document.createElement('div'); overlay.id='ob-dashboard-reminder-overlay';
+  overlay.innerHTML=`<style>
+    #ob-dashboard-reminder-overlay{position:fixed;inset:0;z-index:12500;background:rgba(8,8,14,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}
+    #ob-dashboard-reminder-overlay .ob-dr-card{width:min(100%,540px);max-height:86vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 18px 55px rgba(0,0,0,.4);padding:18px}
+    #ob-dashboard-reminder-overlay .ob-dr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    #ob-dashboard-reminder-overlay .ob-dr-title{font:700 20px Fraunces,serif;color:var(--accent)}
+    #ob-dashboard-reminder-overlay .ob-dr-sub{font-size:12px;color:var(--text3);margin-bottom:10px}
+    #ob-dashboard-reminder-overlay .ob-dr-row{padding:14px 0;border-top:1px solid var(--border)}
+    #ob-dashboard-reminder-overlay .ob-dr-row.is-overdue{border-left:3px solid #ef535b;padding-left:10px;background:linear-gradient(90deg,rgba(239,83,91,.075),transparent 72%);border-radius:0 10px 10px 0}
+    #ob-dashboard-reminder-overlay .ob-dr-row.is-overdue .ob-dr-text{color:#ff737b}
+    #ob-dashboard-reminder-overlay .ob-dr-overdue-tag{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:6px;background:rgba(239,83,91,.13);color:#ff737b;font-size:10px;font-weight:700;letter-spacing:.03em;vertical-align:middle}
+    #ob-dashboard-reminder-overlay .ob-dr-text{font-size:14px;line-height:1.5;margin-bottom:8px;overflow-wrap:anywhere;font-weight:500}
+    #ob-dashboard-reminder-overlay .ob-dr-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+    #ob-dashboard-reminder-overlay button{min-height:36px;border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
+    #ob-dashboard-reminder-overlay .ob-dr-primary{background:transparent;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);padding:6px 10px;min-height:32px;font-size:11px;font-weight:600;letter-spacing:.01em;box-shadow:none}#ob-dashboard-reminder-overlay .ob-dr-primary:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+    #ob-dashboard-reminder-overlay .ob-dr-bell{min-width:34px;width:34px;min-height:30px;padding:3px 5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:15px;opacity:.82}#ob-dashboard-reminder-overlay .ob-dr-bell[aria-pressed="true"]{border-color:color-mix(in srgb,#49b98b 45%,var(--border));background:color-mix(in srgb,#49b98b 9%,transparent)}
+    #ob-dashboard-reminder-overlay .ob-dr-snooze{position:relative}
+    #ob-dashboard-reminder-overlay .ob-dr-snooze summary{list-style:none;cursor:pointer;font-size:10px;color:var(--text3);padding:5px 7px;border:0;border-radius:7px;opacity:.7;background:transparent;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+    #ob-dashboard-reminder-overlay .ob-dr-snooze summary::-webkit-details-marker{display:none}
+    #ob-dashboard-reminder-overlay .ob-dr-snooze-options{display:flex;gap:5px;margin-top:4px}
+    #ob-dashboard-reminder-overlay .ob-dr-snooze-options button{min-height:27px;padding:3px 8px;font-size:10px;opacity:.78}
+    #ob-dashboard-reminder-overlay .ob-dr-settings{display:grid;place-items:center}
+    #ob-dashboard-reminder-overlay .ob-dr-empty{text-align:center;padding:26px 8px;color:var(--text2);line-height:1.6}
+    #ob-dashboard-reminder-overlay .ob-dr-close{font-size:18px;width:38px;padding:0}#ob-dashboard-reminder-overlay .ob-dr-settings{width:34px;min-height:34px;padding:0;border:0;background:transparent;color:var(--text3);font-size:16px;opacity:.72}#ob-dashboard-reminder-overlay .ob-dr-settings:active{opacity:1;transform:scale(.94)}
+  </style><section class="ob-dr-card" role="dialog" aria-modal="true" aria-labelledby="ob-dr-title"><div class="ob-dr-head"><div class="ob-dr-title" id="ob-dr-title">❗ Aktuelle Meldungen</div><div style="display:flex;align-items:center;gap:6px"><button class="ob-dr-settings" type="button" aria-label="Meldungseinstellungen öffnen" title="Meldungseinstellungen">⚙️</button><button class="ob-dr-close" type="button" aria-label="Schließen">✕</button></div></div><div class="ob-dr-sub">Fällige Aufgaben, Fahrzeugtermine und Vertragsfristen auf einen Blick.</div><div class="ob-dr-list"></div></section>`;
+  const list=overlay.querySelector('.ob-dr-list');
+  if(!items.length){list.innerHTML='<div class="ob-dr-empty">🎉 Alles erledigt!<br>Aktuell gibt es keine offenen Meldungen.</div>';}
+  items.forEach(item=>{
+    const row=document.createElement('div'); row.className='ob-dr-row'+(item.overdue?' is-overdue':'');
+    const label=document.createElement('div'); label.className='ob-dr-text'; label.textContent=item.text;
+    if(item.overdue){const tag=document.createElement('span');tag.className='ob-dr-overdue-tag';tag.textContent='ÜBERFÄLLIG';label.appendChild(tag);}
+    const actions=document.createElement('div'); actions.className='ob-dr-actions';
+    const go=document.createElement('button'); go.className='ob-dr-primary'; go.type='button'; go.textContent=item.type==='todo'?'Aufgabe öffnen':'Bereich öffnen';
+    go.addEventListener('click',()=>{overlay.remove();switchModule(item.module);}); actions.appendChild(go);
+    if(item.type==='todo'){
+      const done=document.createElement('button'); done.type='button'; done.textContent='✓ Erledigt';
+      done.addEventListener('click',()=>{todoToggle(item.id);row.remove();obUpdateDashboardReminderBadge();if(!list.children.length)list.innerHTML='<div class="ob-dr-empty">🎉 Alles erledigt!<br>Aktuell gibt es keine offenen Meldungen.</div>';}); actions.appendChild(done);
+    }
+    const bell=document.createElement('button');bell.type='button';bell.className='ob-dr-bell';bell.setAttribute('aria-pressed',String(obStartBellEnabled(item.key)));bell.title=obStartBellEnabled(item.key)?'Startmeldung eingeschaltet – beim App-Start anzeigen':'Startmeldung ausgeschaltet';bell.textContent=obStartBellEnabled(item.key)?'🔔':'🔕';bell.addEventListener('click',()=>{const enabled=!obStartBellEnabled(item.key);obSetStartBell(item.key,enabled);bell.textContent=enabled?'🔔':'🔕';bell.setAttribute('aria-pressed',String(enabled));bell.title=enabled?'Startmeldung eingeschaltet – beim App-Start anzeigen':'Startmeldung ausgeschaltet';showToast(enabled?'Startmeldung eingeschaltet':'Startmeldung ausgeschaltet','green');});actions.appendChild(bell);
+    const later=document.createElement('details');later.className='ob-dr-snooze';const summary=document.createElement('summary');summary.textContent='Später erinnern ▾';later.appendChild(summary);const choices=document.createElement('div');choices.className='ob-dr-snooze-options';[7,30].forEach(days=>{const b=document.createElement('button');b.type='button';b.textContent=`${days} Tage`;b.addEventListener('click',()=>{obDashboardSnoozeReminder(item.key,days);row.remove();obUpdateDashboardReminderBadge();if(!list.children.length)list.innerHTML='<div class="ob-dr-empty">🎉 Keine weiteren Meldungen.</div>';});choices.appendChild(b);});later.appendChild(choices);actions.appendChild(later);
+    row.append(label,actions); list.appendChild(row);
+  });
+  // Die Zurück-Geste wird ausschließlich vom zentralen OneBook-popstate-
+  // Handler behandelt. Ein zusätzlicher Overlay-Handler konkurriert mit der
+  // globalen Navigation und kann beim ersten Dashboard-Aufruf die App verlassen.
+  // Der zentrale Handler erkennt #ob-dashboard-reminder-overlay, schließt es
+  // und setzt anschließend selbst den History-Guard.
+  const close=()=>{
+    overlay.remove();
+    document.removeEventListener('keydown',keyHandler);
+    obUpdateDashboardReminderBadge();
+    // Beim Tippen auf X den Overlay-Verlaufseintrag neutralisieren.
+    if(history.state?.obDashboardReminders){
+      try{history.replaceState({mod:getCurrentTabId()||'home'},'',location.href);}catch(_){}
+    }
+  };
+  overlay.__obCloseFromBack=()=>{overlay.remove();document.removeEventListener('keydown',keyHandler);obUpdateDashboardReminderBadge();};
+  overlay.querySelector('.ob-dr-close').addEventListener('click',()=>close(false));
+  overlay.querySelector('.ob-dr-settings').addEventListener('click',()=>{close();switchModule('settings');const openReminderSettings=()=>{const body=document.getElementById('acc-meldungen');if(!body)return false;if(body.style.display==='none'||getComputedStyle(body).display==='none')accToggle('acc-meldungen');if(typeof obRenderReminderSettings==='function')obRenderReminderSettings();body.scrollIntoView({behavior:'smooth',block:'start'});return true;};let tries=0;const timer=setInterval(()=>{tries++;if(openReminderSettings()||tries>=12)clearInterval(timer);},80);});
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  const keyHandler=e=>{if(e.key==='Escape')close(false);};
+  document.addEventListener('keydown',keyHandler); document.body.appendChild(overlay);
+  try{history.pushState({mod:getCurrentTabId()||'home',obDashboardReminders:true},'',location.href);}catch(_){}
+  obUpdateDashboardReminderBadge();
 }
 
 // ==================== KALENDER-EXPORT ====================
@@ -11551,11 +11985,13 @@ function fzDel(id) {
 }
 
 function fzToggleCard(id) {
-  if(fzOpenCards.has(id)) fzOpenCards.delete(id); else fzOpenCards.add(id);
+  const opening=!fzOpenCards.has(id);
+  if(opening) fzOpenCards.add(id); else fzOpenCards.delete(id);
   const body=document.getElementById('fzbody-'+id);
   const arr=document.getElementById('fzarr-'+id);
-  if(body) body.style.display=fzOpenCards.has(id)?'block':'none';
-  if(arr)  arr.style.transform=fzOpenCards.has(id)?'rotate(90deg)':'';
+  if(body) body.style.display=opening?'block':'none';
+  if(arr) arr.style.transform=opening?'rotate(90deg)':'';
+  if(opening) requestAnimationFrame(()=>setTimeout(()=>obScrollExpandedCard(body?.closest('.fz-card')||body),80));
 }
 
 // ── Wartungseintrag ────────────────────────────────────────────────
@@ -11715,6 +12151,7 @@ function fzRender() {
 }
 
 function fzCheckNotifications() {
+  if(!obGetReminderSettings().vehicles) return;
   const items=[];
   getFahrzeuge().forEach(v=>{
     FZ_CHECKS.forEach(chk=>{
@@ -12853,9 +13290,8 @@ function applyFabVisibility() {
 }
 // Show quick-add button on start
 applyFabVisibility();
-setTimeout(vtCheckNotifications, 1500);
-// Check for vehicle deadlines
-setTimeout(fzCheckNotifications, 2500);
+// Vertrags- und Fahrzeughinweise erscheinen gesammelt über das Meldungssymbol im Dashboard.
+// Keine ungefragten Start-Popups mehr.
 // Init currency converter
 currInit();
 
@@ -12899,6 +13335,12 @@ window.addEventListener('popstate', e => {
     try { history.pushState(state, '', location.href); } catch(_) {}
   };
   const visible = el => !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+  const reminderOverlay=document.getElementById('ob-dashboard-reminder-overlay');
+  if(reminderOverlay && visible(reminderOverlay)) {
+    if(typeof reminderOverlay.__obCloseFromBack==='function') reminderOverlay.__obCloseFromBack();
+    else reminderOverlay.remove();
+    backGuard(); return;
+  }
   const preview = document.getElementById('doc-preview-overlay');
   if(preview && visible(preview)) { docClosePreview(); backGuard(); return; }
   const quickAdd = document.getElementById('quick-add-overlay');
@@ -12980,6 +13422,58 @@ window.addEventListener('popstate', e => {
 // Note body charcount
 const noteBodyEl = document.getElementById('note-body');
 if(noteBodyEl) noteBodyEl.addEventListener('input', noteUpdateCount);
+
+
+// V42.35 – einheitliche Smart-Scroll-Ergänzung für aufklappbare Bereiche
+// Arbeitet nur bei bewusstem Öffnen; Schließen, Tippen und normales Scrollen bleiben unberührt.
+(function oneBookAccordionSmartScrollV4235(){
+  if(window.__obAccordionScrollV4235) return;
+  window.__obAccordionScrollV4235=true;
+  const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const headerOffset=()=>{
+    const h=document.querySelector('.app-header');
+    return Math.max(76,Math.min(160,(h?.getBoundingClientRect().height||66)+12));
+  };
+  function reveal(target, mode='card'){
+    if(typeof target==='string') target=document.getElementById(target);
+    if(!target || !target.isConnected) return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const r=target.getBoundingClientRect();
+      if(r.width<2 || r.height<2) return;
+      const top=headerOffset(), bottom=window.innerHeight-16;
+      // Already comfortably visible: do not move the page.
+      if(r.top>=top && r.bottom<=bottom) return;
+      let y;
+      if(mode==='top' || r.top<top) y=window.scrollY+r.top-top;
+      else y=window.scrollY+r.top-Math.max(top,Math.round((window.innerHeight-Math.min(r.height,window.innerHeight-top-16))/2));
+      window.scrollTo({top:Math.max(0,y),behavior:reduce()?'auto':'smooth'});
+    }));
+  }
+  function wrap(name, resolve, isOpening){
+    const original=window[name];
+    if(typeof original!=='function' || original.__obV4235) return;
+    const wrapped=function(...args){
+      const target=resolve.apply(this,args);
+      const before=isOpening ? isOpening(target,args) : null;
+      const result=original.apply(this,args);
+      if(before===false) return result;
+      setTimeout(()=>reveal(target,'card'),90);
+      return result;
+    };
+    wrapped.__obV4235=true; window[name]=wrapped;
+  }
+  wrap('toggleSection', id=>document.getElementById(id+'-body'), el=>!!el && el.style.display==='none');
+  wrap('fixGroupToggle', id=>document.getElementById(id+'-body'), el=>!!el && el.style.display==='none');
+  wrap('debtToggleGroup', (_person,id)=>document.getElementById(id), el=>!!el && !el.classList.contains('open'));
+  wrap('noteToggleExpand', id=>document.getElementById('note-body-'+id), el=>!!el && el.style.display==='none');
+  wrap('vtToggleCard', id=>document.getElementById('vtdet-'+id), el=>!!el && !el.classList.contains('open'));
+  // fzToggleCard already has its own carefully positioned scroll routine.
+  wrap('accToggle', id=>document.getElementById(id), el=>!!el && el.style.display==='none');
+  wrap('toggleWrap', id=>document.getElementById(id), el=>!!el && el.style.display==='none');
+  wrap('imToggleNotes', id=>document.getElementById('im-notes-panel-'+decodeURIComponent(id)), el=>!!el && el.style.display==='none');
+
+})();
+
 </script>
 <script>
 /* OneBook global back-navigation refinement V41.89. */
@@ -13838,6 +14332,192 @@ document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementByI
   <div id="doc-preview-body" style="flex:1;min-height:0;overflow:auto;background:#555;display:flex;align-items:flex-start;justify-content:center;"></div>
  </div>
 </div>
+
+<div id="ob-search-overlay" role="dialog" aria-modal="true" aria-label="Intelligente OneBook-Suche" onclick="if(event.target===this)obSearchClose()">
+ <section id="ob-search-panel">
+  <div class="obsh-head">
+   <div class="obsh-title"><span>⌕ OneBook-Suche</span><button type="button" class="btn btn-cancel btn-sm" onclick="obSearchClose()" aria-label="Suche schließen">✕</button></div>
+   <div class="obsh-sub">Finde Einträge, Verträge, Buchungen und Dokumente – auch ohne zu wissen, in welchem Bereich sie liegen.</div>
+   <input id="ob-search-input" type="search" autocomplete="off" placeholder="Suchbegriff eingeben … z. B. Auto, Strom, Waschmaschine" oninput="obSearchRun()">
+  </div>
+  <details class="obsh-filter-wrap" id="ob-search-filter-wrap">
+   <summary><span>⚙️ Filter &amp; Suche eingrenzen</span><span class="obsh-filter-hint">Optional</span></summary>
+   <div class="obsh-tools" id="ob-search-filters">
+    <button class="obsh-chip active" data-filter="all" onclick="obSearchFilter('all',this)">Alles</button>
+    <button class="obsh-chip" data-filter="documents" onclick="obSearchFilter('documents',this)">📄 Dokumente</button>
+    <button class="obsh-chip" data-filter="finances" onclick="obSearchFilter('finances',this)">💶 Finanzen</button>
+    <button class="obsh-chip" data-filter="contracts" onclick="obSearchFilter('contracts',this)">📝 Verträge</button>
+    <button class="obsh-chip" data-filter="home" onclick="obSearchFilter('home',this)">🏠 Haushalt &amp; Besitz</button>
+    <button class="obsh-chip" data-filter="other" onclick="obSearchFilter('other',this)">Weitere</button>
+   </div>
+   <div class="obsh-advanced" aria-label="Weitere Suchfilter">
+    <label>Von <input id="ob-search-date-from" type="date" aria-label="Datum von" oninput="obSearchRun()"></label>
+    <label>Bis <input id="ob-search-date-to" type="date" aria-label="Datum bis" oninput="obSearchRun()"></label>
+    <label>Betrag ab (€) <input id="ob-search-amount-min" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Beliebig" oninput="obSearchRun()"></label>
+    <label>Betrag bis (€) <input id="ob-search-amount-max" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Beliebig" oninput="obSearchRun()"></label>
+    <button type="button" class="obsh-reset" onclick="obSearchResetFilters()">Filter zurücksetzen</button>
+   </div>
+  </details>
+  <div id="ob-search-results"><div class="obsh-empty">💡 <strong>Einfach lossuchen.</strong><br>OneBook durchsucht Module, einzelne Ausgaben, Dokumente und gespeicherte Dokument-Metadaten.</div></div>
+  <div class="obsh-status" id="ob-search-status">Die Suche bleibt innerhalb deiner OneBook-Daten.</div>
+ </section>
+</div>
+<script id="onebook-global-search-engine-v1">
+(()=>{
+ const MODULES={
+  haushalt:['Haushalt','💶','haushalt','finances'],eigen:['Eigene Ausgaben','💳','eigen','finances'],kindergeld:['Kindergeld','👨‍👩‍👧','kindergeld','finances'],schulden:['Schulden','📉','schulden','finances'],urlaub:['Urlaub','🏖️','urlaub','other'],einkauf:['Einkauf','🛒','einkauf','other'],sharedNotes:['Geteilte Notizen','🗒️','notizen','other'],todo:['Aufgaben','☑️','todo','other'],notizen:['Notizen','📝','notizen','other'],documents:['Dokumentenverwaltung','📄','dokumente','documents'],vertraege:['Verträge','📝','vertraege','contracts'],vertraegeShared:['Geteilte Verträge','📝','vertraege','contracts'],fahrzeuge:['Fahrzeuge','🚗','fahrzeuge','home'],immobilien:['Immobilien','🏠','immobilien','home'],inventar:['Inventar','📦','inventar','home'],fixkosten:['Fixkosten','🔁','eigen','finances'],einnahmenList:['Einnahmen','💰','eigen','finances'],portfolio:['Portfolio','📈','portfolio','finances'],spkPrivat:['Sparkonto privat','🏦','spk','finances'],spkShared:['Sparkonto geteilt','🏦','spk','finances'],kalender:['Kalender','📅','kalender','other'],tagebuch:['Tagebuch','📔','tagebuch','other'],sparziel:['Sparziele','🎯','spk','finances']
+ };
+ const SYN={auto:['fahrzeug','kfz','pkw','wagen','versicherung auto'],versicherung:['police','versicherungsvertrag','beitrag'],strom:['energie','stromvertrag','stromrechnung'],waschmaschine:['waschtrockner','waschautomat'],wohnung:['immobilie','miete','hausgeld'],rechnung:['beleg','quittung','invoice']};
+ let filter='all',items=[],lastQuery='';
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de').replace(/ß/g,'ss');
+ const clean=v=>{if(v==null)return '';if(typeof v==='string'||typeof v==='number'||typeof v==='boolean')return String(v);return ''};
+ function values(obj,depth=0,out=[],seen=new Set()){
+  if(obj==null||depth>5||out.length>160)return out;
+  if(typeof obj==='string'||typeof obj==='number'||typeof obj==='boolean'){let v=clean(obj);if(v.length<1200&&!/^(data:|https?:\/\/.*(blob|token)=)/i.test(v))out.push(v);return out}
+  if(typeof obj!=='object'||seen.has(obj))return out;seen.add(obj);
+  if(Array.isArray(obj)){obj.slice(0,250).forEach(x=>values(x,depth+1,out,seen));return out}
+  Object.entries(obj).forEach(([k,v])=>{if(/^(id|blob|filedata|base64|dataurl|thumbnail|preview|weburl|url|access_token|token|password|secret|firebaseconfig)$/i.test(k))return;if(typeof v==='object')values(v,depth+1,out,seen);else if(v!=null)out.push(k+': '+clean(v))});return out;
+ }
+ function records(){const out=[];const keys=typeof MOD_STATE_KEYS!=='undefined'?MOD_STATE_KEYS:{};
+  Object.entries(keys).forEach(([key,stateKey])=>{const data=typeof state!=='undefined'?state[stateKey]:null;if(data==null)return;const cfg=MODULES[key]||[key,'📌',key,'other'];
+   // Monatsbasierte Finanzmodule speichern einzelne Buchungen in month.expenses.
+   // Arrays werden von der allgemeinen Objekt-Suche absichtlich nicht rekursiv betreten;
+   // deshalb indexieren wir Ausgaben hier explizit und mit ihren fachlichen Feldern.
+   if(['haushalt','eigen','kindergeld'].includes(key)&&data&&typeof data==='object'){
+    Object.entries(data).forEach(([monthKey,monthData])=>{
+     if(!monthData||typeof monthData!=='object')return;
+     (Array.isArray(monthData.expenses)?monthData.expenses:[]).forEach((e,idx)=>{
+      if(!e||typeof e!=='object'||e.deletedAt||e.trashedAt)return;
+      let cat='';try{cat=e.category&&typeof getCategoryById==='function'?(getCategoryById(e.category)?.label||e.category):(e.category||'')}catch(_){cat=e.category||''}
+      const title=String(e.what||e.description||e.name||'Ausgabe').slice(0,150);
+      const date=String(e.date||monthKey||'').slice(0,30);
+      const detail=[e.what,e.note,e.category,cat,e.amount,e.date,e.isFixed?'Fixkosten':'Einzelausgabe',e.createdBy,e.shop,e.vendor].filter(x=>x!=null&&x!=='').join(' ');
+      out.push({id:e.id||('expense-'+key+'-'+monthKey+'-'+idx),key,stateKey,expenseModule:key,title,module:cfg[0]+' – Ausgaben',icon:cfg[1],target:cfg[2],group:cfg[3],date,path:monthKey,hay:norm(cfg[0]+' Ausgaben '+monthKey+' '+detail+' '+title),raw:e,expense:true});
+     });
+    });
+   }
+   function walk(v,path='',depth=0){if(v==null||depth>4)return;if(Array.isArray(v)){v.slice(0,1500).forEach((x,i)=>walk(x,path+' '+(i+1),depth+1));return}if(typeof v!=='object')return;
+    const fields=values(v,0,[],new Set());const meaningful=fields.join(' ').trim();if(meaningful.length>2){
+     const isJournal=key==='tagebuch'&&typeof v.text==='string';
+     let title=isJournal?(v.text.trim().replace(/\s+/g,' ').slice(0,72)||'Tagebucheintrag'):(v.name||v.title||v.label||v.person||v.description||v.text||v.subject||v.vendor||v.shop||v.category||v.type||cfg[0]);
+     let date=isJournal?(typeof journalEntryDateKey==='function'?journalEntryDateKey(v):(v.dateKey||v.entryDate||v.createdAt||'')):(v.date||v.dateKey||v.entryDate||v.documentDate||v.createdAt||v.modifiedAt||v.expiryDate||'');
+     out.push({id:v.id||'',key,stateKey,title:String(title).slice(0,150),module:cfg[0],icon:cfg[1],target:cfg[2],group:cfg[3],date:String(date).slice(0,30),path,isJournal,hay:norm(cfg[0]+' '+path+' '+meaningful+' '+title),raw:v});}
+    // Auch verschachtelte Listen (z. B. Positionen, Teilnehmer oder Einträge) durchsuchen.
+    Object.entries(v).forEach(([k,x])=>{if(x&&typeof x==='object')walk(x,path?path+' › '+k:k,depth+1);});
+   }
+   // Die drei Monatsmodule wurden oben gezielt ausgewertet; den generischen Walker
+   // weiterhin für Metadaten/weitere Inhalte nutzen, aber Monats-Arrays nicht doppelt indexieren.
+   if(['haushalt','eigen','kindergeld'].includes(key)){
+    const meta={...data};Object.keys(meta).forEach(k=>{if(meta[k]&&typeof meta[k]==='object')meta[k]={...meta[k],expenses:undefined};});walk(meta);
+   }else walk(data);
+  });
+  return out;
+ }
+ function addDocs(){try{const docs=typeof docItems==='function'?docItems():[];docs.forEach(d=>{if(d.trashedAt)return;const folder=d.folderPath||d.category||'Dokumente';let ocr='';try{ocr=typeof docGetOcr==='function'?docGetOcr(d):d.ocrText||''}catch(e){}const hay=norm([d.name,d.note,d.category,d.documentDate,d.expiryDate,folder,(d.tags||[]).join(' '),ocr].join(' '));items.push({id:d.id,key:'documents',stateKey:'documents',title:d.name||'Dokument',module:'Dokumentenverwaltung',icon:'📄',target:'dokumente',group:'documents',date:d.modifiedAt||d.documentDate||'',path:folder,hay,raw:d,doc:true});});}catch(e){console.warn('OneBook Suche: Dokumente konnten nicht indiziert werden',e)}}
+ function build(){try{if(typeof journalItems==='function')journalItems()}catch(e){console.warn('Tagebuch konnte vor der Suche nicht geladen werden',e)}items=records();addDocs();}
+ function editDistanceAtMostOne(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,edits=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++edits>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}if(i<a.length||j<b.length)edits++;return edits<=1;}
+ function score(item,tokens){let total=0;item._searchWords=item._searchWords||Array.from(new Set(norm(item.hay).split(/[^a-z0-9äöüß€]+/).filter(Boolean)));for(const t of tokens){if(!t)continue;const alternatives=[t,...(SYN[t]||[]).map(norm)];let hit=alternatives.find(a=>item.hay.includes(a));let fuzzy=false;if(!hit&&t.length>=4){hit=item._searchWords.find(w=>w.length>=4&&editDistanceAtMostOne(t,w));fuzzy=!!hit;}if(!hit)return 0;total+=item.title&&norm(item.title).includes(hit)?8:(fuzzy?1:(hit===t?3:2));}return total;}
+ function itemAmount(item){const r=item.raw||{};for(const k of ['amount','price','value','total','balance','remaining','debt','purchasePrice','currentValue']){const n=Number(String(r[k]??'').replace(',','.'));if(r[k]!=null&&r[k]!==''&&Number.isFinite(n))return n;}return null;}
+ function itemDate(item){const v=String(item.date||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';}
+ function searchDateLabel(value){if(!value)return '';const v=String(value);if(/^\d{4}-\d{2}-\d{2}$/.test(v))return typeof fmtD==='function'?fmtD(v):obSearchDetailText(v,'date');const d=new Date(v);return Number.isNaN(d.getTime())?v:new Intl.DateTimeFormat('de-DE').format(d);}
+ function searchPathLabel(value){const v=String(value||'');const m=v.match(/^(\d{4})-(\d{2})$/);return m?new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'}).format(new Date(Number(m[1]),Number(m[2])-1,1)):v;}
+ window.obSearchResetFilters=function(){['ob-search-date-from','ob-search-date-to','ob-search-amount-min','ob-search-amount-max'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});obSearchRun();};
+ function expandedTerms(q){return norm(q).split(/\s+/).filter(Boolean);}
+ function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ window.obSearchOpen=async function(){const ov=document.getElementById('ob-search-overlay');if(!ov)return;ov.style.display='flex';document.body.style.overflow='hidden';const inp=document.getElementById('ob-search-input');setTimeout(()=>inp?.focus(),60);build();const st=document.getElementById('ob-search-status');
+  // Refresh only the already-connected OneDrive document index; never initiate sign-in or upload.
+  if(typeof docStorageProvider==='function'&&docStorageProvider()==='onedrive'&&typeof odRefresh==='function'&&typeof odAccount!=='undefined'&&odAccount){st.textContent='OneDrive-Dateiliste wird aktualisiert …';try{await odRefresh(true);build();st.textContent='OneBook und die zuletzt synchronisierten OneDrive-Dateien werden durchsucht.'}catch(e){st.textContent='OneDrive gerade nicht erreichbar. Lokale OneBook-Daten bleiben durchsuchbar.'}}
+  else st.textContent='OneBook-Daten und gespeicherte Dokumentinformationen werden durchsucht. OneDrive: '+(typeof docStorageProvider==='function'&&docStorageProvider()==='onedrive'?'Dateiliste aus der letzten Synchronisierung.':'nicht als Speicherort ausgewählt.');
+  obSearchRun();};
+ window.obSearchClose=function(){const ov=document.getElementById('ob-search-overlay');if(ov)ov.style.display='none';document.body.style.overflow='';};
+ window.obSearchFilter=function(f,btn){filter=f;document.querySelectorAll('#ob-search-filters .obsh-chip').forEach(x=>x.classList.toggle('active',x===btn));obSearchRun();};
+ document.getElementById('ob-search-results')?.addEventListener('click',function(e){const btn=e.target.closest('[data-ob-search-result="1"]');if(!btn)return;e.preventDefault();e.stopPropagation();window.obSearchOpenResult(btn.dataset.obId||'',btn.dataset.obTarget||'',btn.dataset.obKey||'');});
+ window.obSearchRun=function(){const input=document.getElementById('ob-search-input'),box=document.getElementById('ob-search-results');if(!input||!box)return;const q=input.value.trim();lastQuery=q;if(q.length<2){box.innerHTML='<div class="obsh-empty">💡 Gib mindestens zwei Zeichen ein.<br><span style="font-size:11px">Zum Beispiel: „Versicherung“, „Waschmaschine“ oder „Strom“.</span></div>';return;}const terms=expandedTerms(q);let found=items.map(x=>({...x,score:score(x,terms)})).filter(x=>x.score>0);if(filter!=='all')found=found.filter(x=>x.group===filter);const from=document.getElementById('ob-search-date-from')?.value||'',to=document.getElementById('ob-search-date-to')?.value||'',minRaw=document.getElementById('ob-search-amount-min')?.value||'',maxRaw=document.getElementById('ob-search-amount-max')?.value||'',min=minRaw===''?null:Number(minRaw),max=maxRaw===''?null:Number(maxRaw);if(from||to)found=found.filter(x=>{const d=itemDate(x);return !!d&&(!from||d>=from)&&(!to||d<=to)});if(min!==null||max!==null)found=found.filter(x=>{const a=itemAmount(x);return a!==null&&(min===null||a>=min)&&(max===null||a<=max)});found.sort((a,b)=>b.score-a.score||String(b.date).localeCompare(String(a.date)));found=found.slice(0,100);if(!found.length){box.innerHTML='<div class="obsh-empty">🔎 Keine passenden Einträge gefunden.<br>Prüfe Suchbegriff und Filter oder setze die Filter zurück.</div>';return;}
+  const groups=new Map();found.forEach(x=>{if(!groups.has(x.module))groups.set(x.module,[]);groups.get(x.module).push(x)});let html='';groups.forEach((arr,name)=>{html+='<div class="obsh-group-title">'+esc(arr[0].icon)+' '+esc(name)+' · '+arr.length+'</div>';arr.forEach(x=>{let snippet=(x.path?searchPathLabel(x.path)+' · ':'')+(x.date?searchDateLabel(x.date):'');html+='<button type="button" class="obsh-result" data-ob-search-result="1" data-ob-id="'+esc(String(x.id||''))+'" data-ob-target="'+esc(x.target)+'" data-ob-key="'+esc(x.key)+'"><span class="obsh-icon">'+esc(x.icon)+'</span><span class="obsh-main"><span class="obsh-name">'+esc(x.title)+'</span><span class="obsh-meta">'+esc(x.module)+(snippet?' · '+esc(snippet):'')+'</span></span><span aria-hidden="true" style="color:var(--text3)">›</span></button>'})});box.innerHTML=html;};
+ const obSearchNavigateResult=function(id,target,key){
+  const hit=items.find(x=>String(x.id||'')===String(id)&&x.key===key);
+  if(!hit)return;
+  obSearchClose();
+  try{
+   // Bewusst nur zum zuständigen Modul navigieren. Keine fragile
+   // Einzelzeilen-Suche oder automatische Dokumentvorschau auslösen.
+   if(typeof switchModule==='function')switchModule(target);
+   else if(typeof showToast==='function')showToast('Der Bereich konnte nicht geöffnet werden.','red');
+  }catch(e){
+   console.warn('Suchbereich konnte nicht geöffnet werden',e);
+   if(typeof showToast==='function')showToast('Der Bereich konnte nicht geöffnet werden.','red');
+  }
+ }
+
+ function obSearchDetailText(v,key=''){
+  if(v==null||v==='')return '';
+  if(typeof v==='boolean')return v?'Ja':'Nein';
+  if(Array.isArray(v))return v.map(x=>obSearchDetailText(x,key)).filter(Boolean).join(', ');
+  if(typeof v==='object')return '';
+  let value=String(v).trim();
+  const enumValues={
+   'item-lent':'Verliehen','item-borrowed':'Ausgeliehen','item-owe':'Geschuldet','item-owned':'Im Besitz','item-sold':'Verkauft','item-given':'Verschenkt',
+   'true':'Ja','false':'Nein','yes':'Ja','no':'Nein',
+   'open':'Offen','closed':'Abgeschlossen','done':'Erledigt','pending':'Ausstehend',
+   'active':'Aktiv','inactive':'Inaktiv','paid':'Bezahlt','unpaid':'Nicht bezahlt',
+   'fixed':'Fest','variable':'Variabel','income':'Einnahme','expense':'Ausgabe',
+   'private':'Privat','shared':'Geteilt','personal':'Persönlich'
+  };
+  const mapped=enumValues[value.toLowerCase()];if(mapped)value=mapped;
+  if(/^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/.test(value)){
+   const d=new Date(value.length===10?value+'T12:00:00':value);
+   if(!Number.isNaN(d.getTime()))value=new Intl.DateTimeFormat('de-DE').format(d);
+  }
+  return value;
+ }
+ function obSearchLabel(k){
+  const labels={
+   what:'Bezeichnung',description:'Beschreibung',desc:'Beschreibung',name:'Name',title:'Titel',label:'Bezeichnung',
+   amount:'Betrag',value:'Wert',total:'Gesamtbetrag',balance:'Kontostand',date:'Datum',category:'Kategorie',note:'Notiz',shop:'Händler',vendor:'Anbieter',
+   documentDate:'Dokumentdatum',dateKey:'Eintragsdatum',entryDate:'Eintragsdatum',expiryDate:'Ablaufdatum',modifiedAt:'Zuletzt geändert',createdAt:'Erstellt am',text:'Eintrag',
+   folderPath:'Ordner',tags:'Schlagwörter',serial:'Seriennummer',price:'Preis',warrantyDate:'Garantie bis',
+   location:'Ort',person:'Person',type:'Art',status:'Status',done:'Erledigt',isDone:'Erledigt',done:'Erledigt',isDone:'Erledigt',
+   itemLabel:'Gegenstand',item:'Gegenstand',quantity:'Anzahl',count:'Anzahl',dueDate:'Fällig am',
+   startDate:'Beginn',endDate:'Ende',phone:'Telefon',email:'E-Mail',address:'Adresse',website:'Webseite',
+   company:'Unternehmen',provider:'Anbieter',contractNumber:'Vertragsnummer',customerNumber:'Kundennummer',
+   account:'Konto',iban:'IBAN',purpose:'Verwendungszweck',descriptionText:'Beschreibung',
+   isFixed:'Ausgabenart',isRecurring:'Wiederkehrend',frequency:'Häufigkeit',interval:'Intervall',
+   reminder:'Erinnerung',notes:'Notizen',manufacturer:'Hersteller',model:'Modell',purchaseDate:'Kaufdatum',
+   purchasePrice:'Kaufpreis',currentValue:'Aktueller Wert',room:'Raum',condition:'Zustand',
+   debt:'Schuldenbetrag',amountPaid:'Bereits bezahlt',remaining:'Restbetrag',lender:'Verleiher',borrower:'Entleiher'
+  };
+  if(labels[k])return labels[k];
+  const readable=String(k).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+  return readable;
+ }
+ window.obSearchOpenResult=function(id,target,key){
+  const hit=items.find(x=>String(x.id||'')===String(id)&&x.key===key);if(!hit)return;
+  const raw=hit.raw||{},skip=/^(id|blob|filedata|base64|dataurl|thumbnail|preview|weburl|url|access_token|token|password|secret|firebaseconfig|createdby|updatedat|deletedat|trashedat|typeid|sortorder|order|uid|userid)$/i;
+  let rows=[];
+  if(hit.isJournal){
+   rows=[['Eintrag',raw.text||''],['Eintragsdatum',hit.date?searchDateLabel(hit.date):'']].filter(x=>x[1]!=null&&x[1]!=='');
+  }else if(hit.expense){
+   rows=[['Bezeichnung',raw.what||raw.description||raw.name],['Betrag',raw.amount!=null?(typeof fmt==='function'?fmt(raw.amount):raw.amount+' €'):''],['Datum',(raw.date||hit.date)?searchDateLabel(raw.date||hit.date):''],['Kategorie',raw.category&&typeof getCategoryById==='function'?(getCategoryById(raw.category)?.label||raw.category):raw.category],['Händler',raw.shop||raw.vendor],['Notiz',raw.note],['Art',raw.isFixed?'Fixkosten':'Einzelausgabe']].filter(x=>x[1]!=null&&x[1]!=='');
+  }else{
+   Object.entries(raw).forEach(([k,v])=>{
+    if(skip.test(k)||v==null||v==='')return;
+    const val=obSearchDetailText(v,k);if(!val)return;
+    rows.push([obSearchLabel(k),val]);
+   });
+  }
+  // Doppelte Felder (z. B. Beschreibung und Gegenstandsname) übersichtlich zusammenfassen.
+  const seen=new Set();rows=rows.filter(([k,v])=>{const sig=k.toLowerCase()+'|'+String(v).toLowerCase();if(seen.has(sig))return false;seen.add(sig);return true;});
+  const prev=document.getElementById('ob-search-detail');if(prev)prev.remove();
+  const moduleName=hit.expense?({haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld'}[hit.expenseModule]||hit.module):hit.module;
+  const dateText=hit.date?searchDateLabel(hit.date):'';
+  const modal=document.createElement('div');modal.id='ob-search-detail';modal.style.cssText='position:fixed;inset:0;z-index:100600;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+  modal.innerHTML='<section style="width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--panel,var(--bg));color:var(--text);border:1px solid var(--border);border-radius:18px;padding:17px;box-shadow:0 18px 60px #0008"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:25px">'+esc(hit.icon)+'</span><strong style="font-size:18px;flex:1">'+esc(hit.title)+'</strong><button type="button" class="btn btn-cancel btn-sm" id="ob-sd-close" aria-label="Schließen">✕</button></div><div style="color:var(--text2);font-size:13px;margin:6px 0 14px">'+esc(moduleName)+(dateText?' · '+esc(dateText):'')+'</div><div style="display:grid;gap:8px">'+(rows.length?rows.map(([k,v])=>'<div style="padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px"><div style="font-size:11px;color:var(--text2);margin-bottom:3px">'+esc(k)+'</div><div style="overflow-wrap:anywhere">'+esc(v)+'</div></div>').join(''):'<div style="color:var(--text2)">Für diesen Treffer sind keine weiteren Details gespeichert.</div>')+'</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button type="button" class="btn btn-cancel" id="ob-sd-back">Zurück zur Suche</button><button type="button" class="btn btn-primary" id="ob-sd-open">Zu '+esc(moduleName)+' wechseln</button></div></section>';
+  document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector('#ob-sd-close').onclick=close;modal.querySelector('#ob-sd-back').onclick=close;modal.querySelector('#ob-sd-open').onclick=()=>{close();obSearchNavigateResult(id,target,key)};modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ };
+ document.addEventListener('keydown' ,e=>{if(e.key==='Escape'&&document.getElementById('ob-search-overlay')?.style.display==='flex'){e.preventDefault();obSearchClose()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();obSearchOpen()}});
+})();
+</script>
+
 </body>
 <footer style="text-align:center;padding:6px 0 8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.5px;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);z-index:90;">
   © 2026 C.&#8202;Flac · OneBook
@@ -17298,7 +17978,7 @@ const IM_PREF_KEY='onebook_immobilien_prefs_v1';
 const IM_CARD_STATE_KEY='onebook_immobilien_card_state_v1';
 function imCardStates(){try{return JSON.parse(localStorage.getItem(IM_CARD_STATE_KEY)||'{}')||{}}catch(e){return {}}}
 function imCardIsOpen(id){const states=imCardStates();return Object.prototype.hasOwnProperty.call(states,String(id))?!!states[String(id)]:true;}
-function imToggleCard(id){const key=decodeURIComponent(id),states=imCardStates();states[key]=!imCardIsOpen(key);localStorage.setItem(IM_CARD_STATE_KEY,JSON.stringify(states));const body=document.getElementById('im-card-body-'+key),btn=document.getElementById('im-card-toggle-'+key);if(body)body.style.display=states[key]?'':'none';if(btn){btn.setAttribute('aria-expanded',String(states[key]));btn.innerHTML=states[key]?'⌃':'⌄';btn.setAttribute('aria-label',states[key]?'Immobilie zuklappen':'Immobilie aufklappen');}}
+function imToggleCard(id){const key=decodeURIComponent(id),states=imCardStates();states[key]=!imCardIsOpen(key);localStorage.setItem(IM_CARD_STATE_KEY,JSON.stringify(states));const body=document.getElementById('im-card-body-'+key),btn=document.getElementById('im-card-toggle-'+key);if(body)body.style.display=states[key]?'':'none';if(btn){btn.setAttribute('aria-expanded',String(states[key]));btn.innerHTML=states[key]?'⌃':'⌄';btn.setAttribute('aria-label',states[key]?'Immobilie zuklappen':'Immobilie aufklappen');btn.title=states[key]?'Zuklappen':'Aufklappen';}if(states[key])requestAnimationFrame(()=>setTimeout(()=>obScrollExpandedCard(body?.closest('.im-card')||body),80));}
 function imPrefs(){try{return {...{showDebt:false,hoaBreakdown:false},...JSON.parse(localStorage.getItem(IM_PREF_KEY)||'{}')}}catch(e){return {showDebt:false,hoaBreakdown:false}}}
 function imSetOption(k,v){const p=imPrefs();p[k]=!!v;localStorage.setItem(IM_PREF_KEY,JSON.stringify(p));imApplyOptions();imRender();}
 function imToggleOptions(){const el=document.getElementById('im-options');if(el)el.style.display=el.style.display==='none'?'flex':'none';}
@@ -17854,7 +18534,7 @@ function journalSetYearView(){journalViewMode='year';journalOverviewYear=new Dat
 function journalStepOverviewYear(direction){journalOverviewYear+=direction;journalRender();}
 function journalGoToYear(year){const y=Number(year);if(Number.isInteger(y)&&y>=1900&&y<=2200){journalOverviewYear=y;journalRender();}}
 function journalOpenOverviewEntry(key){journalSetSelectedDate(key,true);}
-function journalToggleCalendar(){const panel=document.getElementById('journal-calendar-panel');if(!panel)return;const open=panel.style.display==='none';panel.style.display=open?'block':'none';if(open)journalRenderCalendar();}
+function journalToggleCalendar(){const panel=document.getElementById('journal-calendar-panel');if(!panel)return;const open=panel.style.display==='none';panel.style.display=open?'block':'none';if(open){journalRenderCalendar();requestAnimationFrame(()=>setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'}),40));}}
 function journalCalendarStep(direction){journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()+direction);journalRenderCalendar();}
 function journalRenderWeek(){const strip=document.getElementById('journal-week-strip');if(!strip)return;const selected=journalParseKey(journalSelectedDate());if(!selected)return;const monday=new Date(selected.getFullYear(),selected.getMonth(),selected.getDate(),12);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));const daysWithEntries=new Set(journalItems().map(journalEntryDateKey));strip.innerHTML='';for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const key=journalDayKey(d),b=document.createElement('button');b.type='button';b.className='btn btn-sm '+(key===journalSelectedDate()?'btn-primary':'btn-cancel');b.style.cssText='min-width:0;padding:7px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;';const wd=document.createElement('span');wd.textContent=['Mo','Di','Mi','Do','Fr','Sa','So'][i];wd.style.cssText='font-size:9px;opacity:.8;';const day=document.createElement('strong');day.textContent=String(d.getDate());day.style.fontSize='14px';b.append(wd,day);if(daysWithEntries.has(key)){const dot=document.createElement('span');dot.textContent='•';dot.style.cssText='line-height:5px;font-size:12px;color:'+(key===journalSelectedDate()?'currentColor':'var(--accent)')+';';b.append(dot);}b.setAttribute('aria-label',d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));b.onclick=()=>journalSetSelectedDate(key);strip.appendChild(b);}}
 function journalRenderCalendar(){const grid=document.getElementById('journal-calendar-grid'),monthSel=document.getElementById('journal-calendar-month'),yearSel=document.getElementById('journal-calendar-year');if(!grid)return;const y=journalCalendarMonth.getFullYear(),m=journalCalendarMonth.getMonth(),selected=journalSelectedDate();if(monthSel){monthSel.innerHTML='';journalMonthNames.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;monthSel.appendChild(o);});monthSel.value=String(m);monthSel.onchange=()=>{journalCalendarMonth.setMonth(+monthSel.value);journalRenderCalendar();};}if(yearSel){yearSel.innerHTML='';const current=new Date().getFullYear();for(let yr=Math.min(1900,y);yr<=Math.max(current+5,y);yr++){const o=document.createElement('option');o.value=String(yr);o.textContent=String(yr);yearSel.appendChild(o);}yearSel.value=String(y);yearSel.onchange=()=>{journalCalendarMonth.setFullYear(+yearSel.value);journalRenderCalendar();};}
@@ -17913,7 +18593,7 @@ function journalRender(){
 (function journalInit(){journalItems();const saveButton=document.getElementById('journal-save-button');if(saveButton&&!saveButton.dataset.journalBound){saveButton.dataset.journalBound='1';saveButton.addEventListener('click',()=>journalSave());}const input=document.getElementById('journal-date');let saved='';try{saved=localStorage.getItem(JOURNAL_DATE_KEY)||'';}catch(e){}journalCurrentDate=journalParseKey(saved)?saved:journalTodayKey();if(input)input.value=journalCurrentDate;const entryDate=document.getElementById('journal-entry-date');if(entryDate)entryDate.value=journalCurrentDate;
   // Explicit listeners avoid depending on inline-handler behavior in installed PWAs.
   const nav=document.getElementById('journal-navigation');if(nav&&!nav.dataset.journalBound){nav.dataset.journalBound='1';nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const label=b.getAttribute('aria-label')||'';if(label==='Vorheriger Tag'){e.preventDefault();journalStepDay(-1);}else if(label==='Nächster Tag'){e.preventDefault();journalStepDay(1);}else if(label==='Kalender öffnen'){e.preventDefault();journalToggleCalendar();}else if(b.textContent.trim()==='Heute'&&b.parentElement===nav.firstElementChild){e.preventDefault();journalGoToday();}});}
-  const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}journalRender();})();
+  const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}const calendarGrid=document.getElementById('journal-calendar-grid');let calendarTouch=null,suppressCalendarClick=false;if(calendarGrid){calendarGrid.style.touchAction='pan-y';calendarGrid.addEventListener('touchstart',e=>{const t=e.touches?.[0];calendarTouch=t?{x:t.clientX,y:t.clientY}:null;},{passive:true});calendarGrid.addEventListener('touchend',e=>{if(!calendarTouch)return;const t=e.changedTouches?.[0],dx=t?t.clientX-calendarTouch.x:0,dy=t?t.clientY-calendarTouch.y:0;calendarTouch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){suppressCalendarClick=true;journalCalendarStep(dx<0?1:-1);setTimeout(()=>{suppressCalendarClick=false;},350);e.preventDefault();}},{passive:false});calendarGrid.addEventListener('click',e=>{if(suppressCalendarClick){e.preventDefault();e.stopPropagation();}},{capture:true});}journalRender();})();
 
 // V42.31 – Dokumentenverwaltung: klare Reihenfolge und kompakte Verwaltung.
 (function oneBookDocumentLayoutV4231(){
@@ -17982,6 +18662,126 @@ function docScrollToContext(context='folder') {
   wrap('docSetView','list');
   wrap('docSetTrashView','list');
   wrap('docChangePage','pagination');
+})();
+
+
+
+// V42.34 – gezielte Scrollposition für aufgeklappte Immobilien- und Fahrzeugkarten
+function obScrollExpandedCard(card){
+  if(!card || !card.isConnected) return;
+  const header=document.querySelector('.app-header');
+  const headerHeight=header ? header.getBoundingClientRect().height : 72;
+  const offset=Math.max(84,Math.min(170,headerHeight+12));
+  const rect=card.getBoundingClientRect();
+  // Karte mit ihrem Titel unter der fixierten Navigation positionieren,
+  // damit die geöffneten Details unmittelbar darunter lesbar sind.
+  const target=Math.max(0,window.scrollY+rect.top-offset);
+  if(Math.abs(target-window.scrollY)>18){
+    window.scrollTo({top:target,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+}
+
+// V42.33 – App-weite Smart-Scroll-Steuerung
+// Positioniert neu geöffnete Inhalte nur dann, wenn sie sonst nicht sinnvoll sichtbar wären.
+(function oneBookGlobalSmartScrollV4233(){
+  if(window.__oneBookSmartScrollV4233) return;
+  window.__oneBookSmartScrollV4233 = true;
+  let lastUserAction = 0;
+  let pending = new Set();
+  let timer = null;
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const headerOffset = () => {
+    const h = document.querySelector('.app-header');
+    return Math.max(72, Math.min(150, (h?.getBoundingClientRect().height || 72) + 10));
+  };
+  const visible = el => {
+    if(!(el instanceof HTMLElement) || !el.isConnected) return false;
+    const cs = getComputedStyle(el);
+    if(cs.display==='none' || cs.visibility==='hidden' || Number(cs.opacity)===0) return false;
+    if(el.closest('.modal-overlay,.export-overlay,.lightbox,[role="dialog"]')) return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0;
+  };
+  const meaningful = el => {
+    if(!visible(el)) return false;
+    if(el.matches('html,body,main,.app-header,[id^="module-"]')) return false;
+    if(el.closest('.toast,.module-tabs,.app-header')) return false;
+    const r=el.getBoundingClientRect();
+    return r.height>=34 && r.width>=Math.min(180,window.innerWidth*.45);
+  };
+  function scrollToUsefulPosition(el){
+    if(!meaningful(el)) return;
+    const r=el.getBoundingClientRect(), topPad=headerOffset(), bottomPad=18;
+    const vh=window.innerHeight || document.documentElement.clientHeight;
+    // Do not move the page if the opened content is already comfortably visible.
+    if(r.top>=topPad && r.bottom<=vh-bottomPad) return;
+    const absoluteTop=window.scrollY+r.top;
+    let target;
+    if(r.height>vh-topPad-bottomPad) target=absoluteTop-topPad;
+    else if(r.top<topPad) target=absoluteTop-topPad;
+    else target=absoluteTop-Math.max(topPad, Math.round((vh-r.height)/2));
+    window.scrollTo({top:Math.max(0,target),behavior:reduceMotion()?'auto':'smooth'});
+  }
+  function flush(){
+    clearTimeout(timer); timer=null;
+    if(Date.now()-lastUserAction>1800){pending.clear();return;}
+    const candidates=[...pending].filter(meaningful); pending.clear();
+    if(!candidates.length) return;
+    // Prefer the smallest newly revealed useful panel, not its entire parent module.
+    candidates.sort((a,b)=>{
+      const ar=a.getBoundingClientRect(), br=b.getBoundingClientRect();
+      return (ar.width*ar.height)-(br.width*br.height);
+    });
+    const chosen=candidates[0];
+    requestAnimationFrame(()=>scrollToUsefulPosition(chosen));
+  }
+  const observer=new MutationObserver(records=>{
+    if(!lastUserAction || Date.now()-lastUserAction>1800) return;
+    for(const rec of records){
+      const el=rec.target instanceof HTMLElement?rec.target:null;
+      if(!el || !meaningful(el)) continue;
+      // Only treat explicitly expanded/revealed panels as navigation targets.
+      const style=el.getAttribute('style')||'';
+      const expanded=el.hasAttribute('open') || el.getAttribute('aria-expanded')==='true' ||
+        /display\s*:\s*(block|flex|grid|inline-block)/i.test(style) ||
+        (rec.attributeName==='class' && /open|expanded|active|show/i.test(el.className||''));
+      if(expanded) pending.add(el);
+    }
+    if(pending.size){clearTimeout(timer);timer=setTimeout(flush,130);}
+  });
+  observer.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['style','class','hidden','open','aria-expanded']});
+  // Mark intentional interactions. Normal typing, scrolling and selection never trigger this layer.
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented) return;
+    const control=e.target.closest('button,[role="button"],summary,[aria-expanded],.acc-header');
+    if(!control) return;
+    lastUserAction=Date.now(); pending.clear();
+    clearTimeout(timer);
+    // Native <details> emits toggle after click; observe its next frame.
+    if(control.tagName==='SUMMARY') setTimeout(()=>{
+      const d=control.closest('details'); if(d?.open) {pending.add(d);flush();}
+    },80);
+  },true);
+  document.addEventListener('toggle',e=>{
+    const el=e.target;
+    if(el instanceof HTMLDetailsElement && el.open && Date.now()-lastUserAction<1800){pending.add(el);clearTimeout(timer);timer=setTimeout(flush,100);}
+  },true);
+  // Ensure module navigation starts at the top of the selected module, accounting for sticky header.
+  const original=window.switchModule;
+  if(typeof original==='function' && !original.__obSmartScrollWrapped){
+    const wrapped=function(...args){
+      const result=original.apply(this,args);
+      setTimeout(()=>{
+        const active=document.querySelector('[id^="module-"]:not([style*="display: none"])');
+        if(active){
+          const r=active.getBoundingClientRect();
+          if(r.top < headerOffset()-4) window.scrollTo({top:Math.max(0,window.scrollY+r.top-headerOffset()),behavior:reduceMotion()?'auto':'smooth'});
+        }
+      },80);
+      return result;
+    };
+    wrapped.__obSmartScrollWrapped=true; window.switchModule=wrapped;
+  }
 })();
 
 </script>
