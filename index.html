@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.62 OneDrive-Status aus echter Dokumentenverwaltungssitzung">
+<meta name="onebook-release" content="V43.64 OneDrive-Status aus echter Dokumentenverwaltungssitzung">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15045,7 +15045,7 @@ document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementByI
  // ausschließlich durch die zentrale OneDrive-Sicherung als HTML + JSON gepflegt.
  window.noteBackupAllToOneDrive=async function(){
    if(typeof window.oneBookBackupNotesToOneDrive==='function') return window.oneBookBackupNotesToOneDrive();
-   if(typeof window.oneBookBackupAllToOneDrive==='function') return window.oneBookBackupAllToOneDrive();
+   throw new Error('Die zentrale OneDrive-Notizsicherung ist noch nicht bereit.');
  };
 })();
 </script>
@@ -15609,7 +15609,7 @@ function quickAddSave() {
  }
  async function saveMonthlyBuckets(moduleFolder,k,payload,when,fileStamp){let written=0;for(const entry of monthlyParts(k,payload)){const info=monthLabel(entry.period);const year=info?info.year:'Ohne_Datum';const month=info?info.month+' '+info.name:'Einträge ohne Datum';const yearId=await folder(moduleFolder,year);const monthId=await folder(yearId,month);const safePeriod=entry.period.replace(/[^0-9A-Za-z_-]/g,'_');const env={format:'OneBook-Month-v2',module:k,period:entry.period,label:LABELS[k]||k,createdAt:new Date().toISOString(),payload:entry.payload};const json=pretty(env);await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.json',json,'application/json;charset=utf-8');await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.html',makeReadableHtml((LABELS[k]||k)+' – '+(info?info.name+' '+info.year:'ohne Datum'),'Monats-/Eintragsübersicht · '+entry.period,entry.payload,when),'text/html;charset=utf-8');written++;}return written;}
  function modulePayload(k){if(typeof fbLocalPayload==='function')return fbLocalPayload(k);const sk=MOD_STATE_KEYS[k];return sk?state[sk]:null;}
- function slugName(value){return String(value||'Ohne_Titel').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,55)||'Ohne_Titel';}
+ function slugName(value){return String(value||'Ohne_Titel').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^[_ .]+|[_ .]+$/g,'').replace(/_+/g,'_').slice(0,55)||'Ohne_Titel';}
  function noteRecordHtml(note,scope,when){
    const title=String(note.title||'Ohne Titel'),body=String(note.body||'');
    const items=Array.isArray(note.items)?note.items:[];
@@ -15623,14 +15623,15 @@ function quickAddSave() {
    const all=[...(Array.isArray(state.notes)?state.notes:[]).map(n=>({note:n,scope:'private'})),...(Array.isArray(state.sharedNotes)?state.sharedNotes:[]).map(n=>({note:n,scope:'shared'}))];
    let done=0;
    for(const {note,scope} of all){
-     const id=String(note.id||('missing_'+slugName(note.title))).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,90);
+     const rawId=note.id!=null&&String(note.id).trim()?String(note.id):('legacy_'+scope+'_'+slugName(note.title)+'_'+String(note.createdAt||note.updatedAt||done));
+     const id=rawId.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,90);
      const name=(scope==='shared'?'Geteilt_':'Privat_')+slugName(note.title)+'__'+id;
      const envelope={format:'OneBook-Note-v2',scope,createdAt:new Date().toISOString(),note};
      await putFile(individualFolder,name+'.json',pretty(envelope),'application/json;charset=utf-8');
      await putFile(individualFolder,name+'.html',noteRecordHtml(note,scope,when),'text/html;charset=utf-8');
      done++;
    }
-   const index={format:'OneBook-Notes-Index-v1',createdAt:new Date().toISOString(),count:done,items:all.map(({note,scope})=>({id:note.id||null,title:note.title||'Ohne Titel',scope,updatedAt:note.updatedAt||note.createdAt||null}))};
+   const index={format:'OneBook-Notes-Index-v2',filenameScheme:'Scope_Titel__StabileID',createdAt:new Date().toISOString(),count:done,items:all.map(({note,scope})=>({id:note.id||null,title:note.title||'Ohne Titel',scope,updatedAt:note.updatedAt||note.createdAt||null}))};
    await putFile(notesFolder,'Notizen_Index_Aktuell.json',pretty(index),'application/json;charset=utf-8');
    const rows=index.items.map(x=>'<li><strong>'+esc(x.title)+'</strong> · '+(x.scope==='shared'?'Geteilt':'Privat')+' · '+esc(x.updatedAt||'Kein Änderungsdatum')+'</li>').join('');
    await putFile(notesFolder,'Notizen_Uebersicht_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px/1.6 system-ui;max-width:850px;margin:28px auto;padding:0 18px"><h1>OneBook – Notizen</h1><p>'+done+' Notizen · '+esc(when)+'</p><ul>'+rows+'</ul><p>Jede Notiz liegt im Unterordner Einzelnotizen als HTML und JSON. Der Dateiname enthält Titel und stabile ID.</p></body></html>','text/html;charset=utf-8');
@@ -15666,10 +15667,10 @@ function quickAddSave() {
    return {count:indexItems.length,withoutStableId:stats.withoutStableId};
  }
  async function doBackup(keys,full,notesOnly=false){if(busy)return;busy=true;folderCache.clear();const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.62',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.64',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};const json=pretty(envelope);await putFile(fid,'OneBook_'+k+'_Aktuell.json',json,'application/json;charset=utf-8');await putFile(fid,'OneBook_'+k+'_Aktuell.html',makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when),'text/html;charset=utf-8');const monthly=(k==='notizen'||k==='sharedNotes')?0:await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='notizen'||k==='sharedNotes')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when);manifest.modules.push({key:k,label,status:'gesichert',jsonBytes:new Blob([json]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId});completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.62',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.64',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
     manifest.completedModules=completed;manifest.result='success';await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.json':'Modulprotokoll_Aktuell.json',pretty(manifest),'application/json;charset=utf-8');await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>OneBook – Sicherungsprotokoll</h1><p>'+esc(when)+'</p><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>','text/html;charset=utf-8');
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');}
@@ -15678,7 +15679,8 @@ function quickAddSave() {
 
  function allKeys(){return Object.keys(MOD_STATE_KEYS).filter(k=>k!=='urlaub');}
  window.oneBookBackupAllToOneDrive=()=>doBackup(allKeys(),true);
- function scheduleModule(k){if(!LABELS[k])return;if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
+ function scheduleModule(k){if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}if(!LABELS[k])return;if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
+ window.oneBookScheduleOneDriveBackup=scheduleModule;
  function flushPendingModules(){if(!pendingModules.size)return;if(busy){timer=setTimeout(flushPendingModules,3000);return;}const keys=[...pendingModules];pendingModules.clear();doBackup(keys,false).finally(()=>{if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}});}
  function showPanel(){const p=el('ob-fullbackup-panel'),b=el('ob-fullbackup-launcher');if(p)p.style.display='block';if(b)b.style.display='none';}
  function hidePanel(){const p=el('ob-fullbackup-panel'),b=el('ob-fullbackup-launcher');if(p)p.style.display='none';if(b)b.style.display='flex';try{localStorage.setItem('ob_fullbackup_panel_dismissed_v1','1')}catch(_){}}
@@ -19375,7 +19377,9 @@ function journalPersistItems(itemsOverride){
     if(mainSaved){const check=JSON.parse(localStorage.getItem(SK)||'{}');mainSaved=Array.isArray(check.tagebuch)&&JSON.stringify(check.tagebuch)===payload;}
   }catch(e){mainSaved=false;console.error('OneBook-Hauptspeicher konnte den Logbucheintrag nicht bestätigen:',e);}
   journalItemsHydrated=true;
-  return privateSaved||mainSaved;
+  const saved=privateSaved||mainSaved;
+  if(saved&&typeof window.oneBookScheduleOneDriveBackup==='function') window.oneBookScheduleOneDriveBackup('tagebuch');
+  return saved;
 }
 function journalTodayKey(){const d=new Date();return journalDateKeyParts(d.getFullYear(),d.getMonth()+1,d.getDate());}
 function journalDateKeyParts(y,m,d){return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
