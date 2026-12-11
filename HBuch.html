@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="onebook-release" content="V43.46 OneDrive-Notfallsicherung für alle Datenmodule">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -653,15 +654,11 @@ body.dark-mode .note-card.purple{background:#0d001a;border-color:#2a0a4a;}
 body.dark-mode .note-card.orange{background:#1a0e00;border-color:#4a2a00;}
 body.dark-mode .note-card.teal{background:#001a18;border-color:#0a3a36;}
 body.dark-mode .note-card.pink{background:#1a0018;border-color:#4a0048;}
-body.dark-mode .note-card.stripes{background:repeating-linear-gradient(135deg,#1a1500,#1a1500 10px,#151000 10px,#151000 20px);border-color:#4a3a00;}
-body.dark-mode .note-card.dots{background-color:#001a08;background-image:radial-gradient(#0a3a18 1px,transparent 1px);background-size:16px 16px;}
-body.dark-mode .note-card.grid{background-color:#000d1a;background-image:linear-gradient(#0a2a4a33 1px,transparent 1px),linear-gradient(90deg,#0a2a4a33 1px,transparent 1px);background-size:20px 20px;}
-body.dark-mode .note-card.waves{background-color:#0d001a;background-image:repeating-linear-gradient(45deg,#2a0a4a22 0,#2a0a4a22 1px,transparent 0,transparent 50%);background-size:12px 12px;}
-body.dark-mode .note-card.paper{background:#1a1810;background-image:repeating-linear-gradient(transparent,transparent 27px,#333 27px,#333 28px);}
 body.dark-mode .vt-card.warn-soon{background:#1a1400;border-color:#6a5000;}
 body.dark-mode .vt-card.warn-urgent{background:#1a0500;border-color:#6a1000;}
 body.dark-mode .fz-card.warn-soon{background:#1a1400;border-color:#6a5000;}
 body.dark-mode .fz-card.warn-urgent{background:#1a0500;border-color:#6a1000;}
+
 
 :root {
   --bg:#f5f0e8; --surface:#fffef9; --surface2:#f0ebe0; --border:#d8cfc0;
@@ -937,14 +934,16 @@ td.what-cell:empty::before{content:'—';color:var(--border);}
 .sync-banner-err{background:var(--red-light);color:var(--red);}
 .sync-banner span{font-size:1.3rem;}
 /* Sync Module Rows */
-.sync-module-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);}
+.sync-module-row{display:flex;align-items:center;gap:14px;padding:14px 24px 14px 18px;border-bottom:1px solid var(--border);min-width:0;box-sizing:border-box;}
 .sync-module-row:last-of-type{border-bottom:none;}
-.sync-module-icon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0;}
-.sync-module-info{flex:1;}
-.sync-module-name{font-size:13px;font-weight:500;color:var(--text);}
-.sync-module-sub{font-size:11px;color:var(--text3);margin-top:1px;}
-.sync-toggle-wrap{flex-shrink:0;}
-.sync-toggle{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text3);font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all .2s;}
+.sync-toggle[style*="pointer-events:none"]{white-space:nowrap;}
+.sync-module-icon{font-size:1.2rem;width:28px;text-align:center;flex:0 0 28px;}
+.sync-module-info{flex:1 1 auto;min-width:0;padding:1px 0;}
+.sync-module-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.4;}
+.sync-module-sub{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.45;}
+.sync-toggle-wrap{flex:0 0 auto;margin-right:3px;max-width:48%;}
+.sync-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text3);font-family:'DM Mono',monospace;font-size:11px;line-height:1.25;white-space:nowrap;box-sizing:border-box;cursor:pointer;transition:all .2s;}
+@media(max-width:520px){.sync-module-row{gap:10px;padding:13px 22px 13px 14px;}.sync-module-icon{width:26px;flex-basis:26px;}.sync-toggle-wrap{max-width:46%;margin-right:2px;}.sync-toggle{font-size:10px;padding:7px 9px;min-height:34px;}}
 .sync-toggle.active{background:var(--green-light);color:var(--green);border-color:#80d8a0;}
 /* TOGGLE SWITCH */
 .toggle-switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;}
@@ -1053,12 +1052,6 @@ td.what-cell:empty::before{content:'—';color:var(--border);}
 .note-card.dark{background:#1e1e2e;border-color:#444466;color:#e0e0ff;}
 .note-card.dark .note-card-title{color:#a0a0ff;}
 .note-card.dark .note-card-body{color:#c0c0dd;}
-/* Muster */
-.note-card.stripes{background:repeating-linear-gradient(135deg,#fffbeb,#fffbeb 10px,#fff8d6 10px,#fff8d6 20px);border-color:#f0d060;}
-.note-card.dots{background-color:#f0fdf4;background-image:radial-gradient(#86efac 1px,transparent 1px);background-size:16px 16px;border-color:#86efac;}
-.note-card.grid{background-color:#eff6ff;background-image:linear-gradient(#93c5fd33 1px,transparent 1px),linear-gradient(90deg,#93c5fd33 1px,transparent 1px);background-size:20px 20px;border-color:#93c5fd;}
-.note-card.waves{background-color:#faf5ff;background-image:repeating-linear-gradient(45deg,#d8b4fe22 0,#d8b4fe22 1px,transparent 0,transparent 50%);background-size:12px 12px;border-color:#d8b4fe;}
-.note-card.paper{background:#faf8f0;background-image:repeating-linear-gradient(transparent,transparent 27px,#ddd 27px,#ddd 28px);border-color:#d4c89a;}
 .note-card-title{font-family:'Fraunces',serif;font-size:.95rem;font-weight:700;color:var(--accent);line-height:1.3;}
 .note-card.dragging{opacity:.4;border:2px dashed var(--accent);}
 .note-card.drag-over{border:2px solid var(--accent);transform:scale(1.02);}
@@ -1233,6 +1226,10 @@ html[data-onebook-theme="modern"] hr { border-color:var(--border); }
 @media(max-width:360px){.ob-dashboard-reminder-btn{width:40px;height:40px;min-width:40px;min-height:40px}}
 
 @media(max-width:380px){.home-date-action-row{gap:7px}.home-date-actions{gap:6px}.home-date-actions button{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}}
+
+/* V43.01: Dashboard-Watchlist immer kompakt – unabhängig vom Renderzeitpunkt */
+#home-watchlist-inner .wl-chip-row{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;}
+#home-watchlist-inner .wl-chip{display:block!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;box-sizing:border-box!important;}
 </style>
 
 <style id="onebook-modern-complete">
@@ -2825,6 +2822,7 @@ body { scroll-padding-bottom: 24px; }
     <span>€</span>
     <label>Von:</label><input type="date" id="v-from" oninput="vacSaveSetup()">
     <label>Bis:</label><input type="date" id="v-to" oninput="vacSaveSetup()">
+    <label>Synchronisierung:</label><select id="v-privacy" onchange="vacSetPrivacy(this.value)" style="min-width:120px;padding:7px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);"><option value="false">🔒 Privat</option><option value="true">🌐 Geteilt</option></select>
     <button class="btn btn-sm btn-del" onclick="vacDeleteCurrent()" style="margin-left:auto;" title="Diesen Urlaub löschen">🗑 Löschen</button>
   </div>
 
@@ -3251,7 +3249,7 @@ body { scroll-padding-bottom: 24px; }
 <div id="module-notizen" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
     <h2 style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--accent);">📝 Notizen</h2>
-    <button class="btn btn-primary btn-sm" onclick="noteNew()">+ Neue Notiz</button>
+    <button id="note-new-btn" class="btn btn-primary btn-sm" onclick="noteNew()">+ Neue Notiz</button>
   </div>
   <!-- Privat / Geteilt Toggle -->
   <div style="display:flex;gap:0;margin-bottom:16px;background:var(--surface2);border-radius:var(--radius);padding:4px;">
@@ -3266,6 +3264,17 @@ body { scroll-padding-bottom: 24px; }
   </div>
   <div id="note-shared-info" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--blue-light);border-radius:var(--radius-sm);font-size:12px;color:var(--blue);">
     🌐 Geteilte Notizen sind für alle sichtbar die mit demselben Firebase-Projekt verbunden sind.
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
+    <label for="note-color-scope" style="font-size:12px;color:var(--text2);font-weight:600;">🎨 Farbwirkung</label>
+    <select id="note-color-scope" onchange="noteSetColorScope(this.value)" aria-label="Farbwirkung der Notizen" style="flex:1;min-width:190px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 10px;color:var(--text);font:inherit;font-size:12px;">
+      <option value="all">Gesamtes Notizblatt einfärben</option>
+      <option value="overview">Nur Notizübersicht einfärben</option>
+    </select>
+  </div>
+  <div id="note-onedrive-backup" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
+    <div style="flex:1;min-width:170px;"><div style="font-size:13px;font-weight:700;color:var(--text);">☁️ OneDrive-Notizsicherung</div><div id="note-onedrive-status" style="font-size:11px;color:var(--text2);margin-top:3px;">Notizen zusätzlich in OneDrive sichern.</div></div>
+    <button id="note-onedrive-backup-btn" type="button" class="btn btn-cancel btn-sm" onclick="noteBackupAllToOneDrive()">☁️ Alle Notizen sichern</button>
   </div>
 
   <!-- Neue / bearbeitete Notiz -->
@@ -3284,14 +3293,13 @@ body { scroll-padding-bottom: 24px; }
         <option value="blue">🔵 Blau</option>
         <option value="teal">🩵 Türkis</option>
         <option value="green">🟢 Grün</option>
+        <option value="mint">🌿 Mint</option>
+        <option value="lime">🍋 Limette</option>
+        <option value="cyan">🩵 Hellblau</option>
+        <option value="indigo">💠 Indigo</option>
+        <option value="brown">🟤 Braun</option>
+        <option value="gray">🩶 Grau</option>
         <option value="dark">🌑 Dunkel</option>
-        </optgroup>
-        <optgroup label="Muster">
-        <option value="stripes">〰️ Streifen</option>
-        <option value="dots">⚬ Punkte</option>
-        <option value="grid">⊞ Karo</option>
-        <option value="waves">≋ Wellen</option>
-        <option value="paper">📄 Liniert</option>
         </optgroup>
       </select>
     </div>
@@ -4239,26 +4247,26 @@ body { scroll-padding-bottom: 24px; }
           <!-- Sync Einstellungen -->
           <div class="settings-card" id="sync-module-settings" style="margin-bottom:12px;">
             <div class="acc-sub-title">🔄 Was wird synchronisiert?</div>
-            <div style="font-size:12px;color:var(--text3);padding:6px 18px 10px;">Geteilt = alle verbundenen Nutzer sehen es · Privat = nur deine eigenen Geräte</div>
-            <div class="sync-module-row" id="srow-haushalt"><div class="sync-module-icon">🏠</div><div class="sync-module-info"><div class="sync-module-name">Haushalt</div><div class="sync-module-sub">Gemeinsame Haushaltsausgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" id="stog-haushalt" onclick="toggleSyncModule('haushalt')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-eigen"><div class="sync-module-icon">👤</div><div class="sync-module-info"><div class="sync-module-name">Eigene Ausgaben</div><div class="sync-module-sub">Persönliche Ausgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-eigen" onclick="toggleSyncModule('eigen')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-kindergeld"><div class="sync-module-icon">👶</div><div class="sync-module-info"><div class="sync-module-name">Kindergeld</div><div class="sync-module-sub">Kindergeld-Ausgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" id="stog-kindergeld" onclick="toggleSyncModule('kindergeld')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-schulden"><div class="sync-module-icon">🤝</div><div class="sync-module-info"><div class="sync-module-name">Verleihbuch</div><div class="sync-module-sub">Verliehenes Geld & Sachen</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-schulden" onclick="toggleSyncModule('schulden')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-urlaub"><div class="sync-module-icon">✈️</div><div class="sync-module-info"><div class="sync-module-name">Urlaub</div><div class="sync-module-sub">Urlaubsbudget & Ausgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" id="stog-urlaub" onclick="toggleSyncModule('urlaub')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-einkauf"><div class="sync-module-icon">🛒</div><div class="sync-module-info"><div class="sync-module-name">Einkaufsliste</div><div class="sync-module-sub">Gemeinsame Einkaufsliste</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" id="stog-einkauf" onclick="toggleSyncModule('einkauf')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-kalender"><div class="sync-module-icon">📅</div><div class="sync-module-info"><div class="sync-module-name">Kalender</div><div class="sync-module-sub">Private oder gemeinsame Termine</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-kalender" onclick="toggleSyncModule('kalender')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-notizen"><div class="sync-module-icon">📝</div><div class="sync-module-info"><div class="sync-module-name">Notizen (Privat)</div><div class="sync-module-sub">Deine persönlichen Notizen</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-notizen" onclick="toggleSyncModule('notizen')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row"><div class="sync-module-icon">🌐</div><div class="sync-module-info"><div class="sync-module-name">Notizen (Geteilt)</div><div class="sync-module-sub">Immer geteilt</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" style="opacity:.6;cursor:default;"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-vertraege"><div class="sync-module-icon">📋</div><div class="sync-module-info"><div class="sync-module-name">Verträge</div><div class="sync-module-sub">Abos & Kündigungsfristen</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-vertraege" onclick="toggleSyncModule('vertraege')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-vertraegeShared"><div class="sync-module-icon">📋</div><div class="sync-module-info"><div class="sync-module-name">Verträge (Gemeinsam)</div><div class="sync-module-sub">Gemeinsame Abos & Verträge</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-vertraegeShared" onclick="toggleSyncModule('vertraegeShared')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-fahrzeuge"><div class="sync-module-icon">🚗</div><div class="sync-module-info"><div class="sync-module-name">Fahrzeuge</div><div class="sync-module-sub">TÜV, Wartung & Fälligkeiten</div></div><div class="sync-toggle-wrap"><button class="sync-toggle active" id="stog-fahrzeuge" onclick="toggleSyncModule('fahrzeuge')"><span>🌐 Geteilt</span></button></div></div>
-            <div class="sync-module-row" id="srow-immobilien"><div class="sync-module-icon">🏘️</div><div class="sync-module-info"><div class="sync-module-name">Immobilien</div><div class="sync-module-sub">Mieteinnahmen, Finanzierung und laufende Kosten</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-immobilien" onclick="toggleSyncModule('immobilien')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-inventar"><div class="sync-module-icon">📦</div><div class="sync-module-info"><div class="sync-module-name">Inventar</div><div class="sync-module-sub">Anschaffungen, Kaufdaten und Garantien</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-inventar" onclick="toggleSyncModule('inventar')"><span>🔒 Privat</span></button></div></div>
-            <div class="sync-module-row" id="srow-todo"><div class="sync-module-icon">✅</div><div class="sync-module-info"><div class="sync-module-name">To-Do Liste</div><div class="sync-module-sub">Gemeinsame Aufgaben</div></div><div class="sync-toggle-wrap"><button class="sync-toggle" id="stog-todo" onclick="toggleSyncModule('todo')"><span>🔒 Privat</span></button></div></div>
+            <div style="font-size:12px;color:var(--text3);padding:6px 18px 10px;">Die Zuordnung ist fest: Private Bereiche bleiben privat, gemeinsame Bereiche bleiben geteilt. Nur beim Urlaub entscheidest du je Reise.</div>
+            <div class="sync-module-row" id="srow-haushalt"><div class="sync-module-icon">🏠</div><div class="sync-module-info"><div class="sync-module-name">Haushalt</div><div class="sync-module-sub">Gemeinsame Haushaltsausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.8;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-eigen"><div class="sync-module-icon">👤</div><div class="sync-module-info"><div class="sync-module-name">Eigene Ausgaben</div><div class="sync-module-sub">Persönliche Ausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-kindergeld"><div class="sync-module-icon">👶</div><div class="sync-module-info"><div class="sync-module-name">Kindergeld</div><div class="sync-module-sub">Kindergeld-Ausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.75;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-schulden"><div class="sync-module-icon">🤝</div><div class="sync-module-info"><div class="sync-module-name">Verleihbuch</div><div class="sync-module-sub">Verliehenes Geld & Sachen</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-urlaub"><div class="sync-module-icon">✈️</div><div class="sync-module-info"><div class="sync-module-name">Urlaub</div><div class="sync-module-sub">Privat oder geteilt – Einstellung direkt je Reise</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.75;cursor:default;pointer-events:none;"><span>⚙️ Je Reise</span></span></div></div>
+            <div class="sync-module-row" id="srow-einkauf"><div class="sync-module-icon">🛒</div><div class="sync-module-info"><div class="sync-module-name">Einkaufsliste</div><div class="sync-module-sub">Gemeinsame Einkaufsliste</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.8;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-kalender"><div class="sync-module-icon">📅</div><div class="sync-module-info"><div class="sync-module-name">Kalender</div><div class="sync-module-sub">Private oder gemeinsame Termine</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-notizen"><div class="sync-module-icon">📝</div><div class="sync-module-info"><div class="sync-module-name">Notizen (Privat)</div><div class="sync-module-sub">Deine persönlichen Notizen</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row"><div class="sync-module-icon">🌐</div><div class="sync-module-info"><div class="sync-module-name">Notizen (Geteilt)</div><div class="sync-module-sub">Immer geteilt</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.8;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-vertraege"><div class="sync-module-icon">📋</div><div class="sync-module-info"><div class="sync-module-name">Verträge</div><div class="sync-module-sub">Abos & Kündigungsfristen</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-vertraegeShared"><div class="sync-module-icon">📋</div><div class="sync-module-info"><div class="sync-module-name">Verträge (Gemeinsam)</div><div class="sync-module-sub">Gemeinsame Abos & Verträge</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.8;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-fahrzeuge"><div class="sync-module-icon">🚗</div><div class="sync-module-info"><div class="sync-module-name">Fahrzeuge</div><div class="sync-module-sub">TÜV, Wartung & Fälligkeiten</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.75;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
+            <div class="sync-module-row" id="srow-immobilien"><div class="sync-module-icon">🏘️</div><div class="sync-module-info"><div class="sync-module-name">Immobilien</div><div class="sync-module-sub">Mieteinnahmen, Finanzierung und laufende Kosten</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-inventar"><div class="sync-module-icon">📦</div><div class="sync-module-info"><div class="sync-module-name">Inventar</div><div class="sync-module-sub">Anschaffungen, Kaufdaten und Garantien</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
+            <div class="sync-module-row" id="srow-todo"><div class="sync-module-icon">✅</div><div class="sync-module-info"><div class="sync-module-name">To-Do Liste</div><div class="sync-module-sub">Deine persönlichen Aufgaben und Erinnerungen</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
             <div class="sync-module-row" id="srow-tagebuch"><div class="sync-module-icon">📓</div><div class="sync-module-info"><div class="sync-module-name">Tageslogbuch</div><div class="sync-module-sub">Immer privat · bei aktiver Firebase-Verbindung automatisch synchronisiert</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.75;cursor:default;pointer-events:none;"><span>🔒 Privat</span></span></div></div>
             <div class="sync-module-row" id="srow-documents"><div class="sync-module-icon">📁</div><div class="sync-module-info"><div class="sync-module-name">Dokumentenverwaltung</div><div class="sync-module-sub">Metadaten privat in Firebase · Dateien über OneDrive oder lokal auf dem Gerät</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.75;cursor:default;pointer-events:none;"><span>☁️ Extern</span></span></div></div>
             <div style="margin-top:14px;text-align:right;padding:0 18px 14px;">
-              <button class="btn btn-primary btn-sm" onclick="saveSyncSettings()">Einstellungen speichern</button>
+              <span style="font-size:11px;color:var(--text3);display:block;margin-bottom:8px;">Die Datenschutz-Zuordnung ist fest hinterlegt.</span>
               <button class="btn btn-sm" style="background:var(--green-light);color:var(--green);border:1.5px solid var(--green);margin-top:8px;width:100%;" onclick="fbForceSync()">☁️ Ausstehende Änderungen synchronisieren</button>
               
             </div>
@@ -4455,11 +4463,11 @@ body { scroll-padding-bottom: 24px; }
 </div>
 
 <!-- ==================== NOTE FULLSCREEN MODAL ==================== -->
-<div id="note-modal" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);" onclick="noteModalClose()">
-  <div id="note-modal-inner" style="position:absolute;inset:0;top:48px;border-radius:20px 20px 0 0;overflow-y:auto;padding:24px 20px 40px;" onclick="event.stopPropagation()">
+<div id="note-modal" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);height:100vh;height:100dvh;overflow:hidden;" onclick="noteModalClose()">
+  <div id="note-modal-inner" style="position:absolute;inset:0;top:0;bottom:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(24px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px));" onclick="event.stopPropagation()">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;">
       <input id="note-modal-title" type="text" placeholder="Titel …"
-        style="flex:1;font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;line-height:1.3;border:none;outline:none;background:transparent;color:var(--accent);width:100%;"
+        style="flex:1;box-sizing:border-box;padding:0 12px;font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;line-height:1.3;border:none;outline:none;background:transparent;color:var(--accent);width:100%;"
         oninput="noteModalChanged()">
       <div style="display:flex;gap:8px;flex-shrink:0;">
         <button class="btn btn-sm btn-primary" id="note-modal-save-btn" onclick="noteModalSave()" style="display:none;">💾 Speichern</button>
@@ -4467,7 +4475,7 @@ body { scroll-padding-bottom: 24px; }
       </div>
     </div>
     <textarea id="note-modal-body"
-      style="width:100%;min-height:60vh;background:transparent;border:none;outline:none;font-size:14px;line-height:1.8;resize:none;font-family:'DM Mono',monospace;color:var(--text);padding:0;"
+      style="width:100%;box-sizing:border-box;min-height:60vh;background:transparent;border:none;outline:none;font-size:14px;line-height:1.8;resize:none;font-family:'DM Mono',monospace;color:var(--text);padding:12px 14px;"
       placeholder="Hier tippen …"
       oninput="noteModalChanged()"></textarea>
     <div id="note-modal-date" style="font-size:11px;color:var(--text3);margin-top:20px;"></div>
@@ -4679,6 +4687,7 @@ function save(modKey) {
   if(modKey) auditRecord(modKey);
   _saveLocal();
   if(!fbDB) return;
+  if(modKey==='urlaub'){fbQueueSaveModule('urlaubShared');fbQueueSaveModule('urlaubPrivat');return;}
   if(!modKey) {
     // Sicherheitsbremse: ein ungezielter save()-Aufruf darf niemals alle
     // Cloud-Module schreiben. Lokales Speichern bleibt davon unberührt.
@@ -4779,8 +4788,14 @@ function switchModule(mod) {
   if(!targetModule) { console.warn('OneBook: Modul fehlt:',mod); showToast('Dieser Bereich ist in dieser Version nicht verfügbar.','red'); return; }
   targetModule.style.display='block';
   document.querySelectorAll('.module-tab').forEach(t=>{ if(t.getAttribute('onclick')?.includes("'"+mod+"'")) t.classList.add('active'); });
-  // Scroll to top when switching modules
-  window.scrollTo({top:0, behavior:'smooth'});
+  // Notizen vom Dashboard-Schnellzugriff immer am oberen Anfang öffnen.
+  // Instant + erneute Korrektur nach dem Rendern verhindert Browser-/Touch-Fokus-Scrollen.
+  if(mod==='notizen') {
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    document.documentElement.scrollTop=0; document.body.scrollTop=0;
+  } else {
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
   // Navigationseinträge nur bei echter Nutzer-Navigation anlegen.
   // Beim Zurückspringen selbst darf kein neuer History-Eintrag entstehen.
   if(!window._oneBookHandlingPop && history.state?.mod !== mod) {
@@ -4796,10 +4811,20 @@ function switchModule(mod) {
   if(mod==='urlaub') { vacRender(); currInit(); }
   if(mod==='settings') openSettings();
   if(mod==='eigen') { fixInjectAllCurrentMonths(); fixRender(); incInjectMonth(modYear['e'], modMonth['e']); incRender(); eApplyMode(); if(typeof sparRender==='function') sparRender(); modRender('e'); }
-  if(mod==='notizen') noteRender();
+  if(mod==='notizen') {
+    noteInitColorScope();
+    noteRender();
+    const keepNotesAtTop=()=>{
+      if(getCurrentTabId && getCurrentTabId()!=='notizen') return;
+      window.scrollTo({top:0,left:0,behavior:'instant'});
+      document.documentElement.scrollTop=0; document.body.scrollTop=0;
+    };
+    requestAnimationFrame(()=>{keepNotesAtTop();requestAnimationFrame(keepNotesAtTop);});
+    setTimeout(keepNotesAtTop,120);
+  }
   if(mod==='tagebuch') journalRender();
   if(mod==='dokumente') { docRender(); if(docStorageProvider()==='local')docSyncLocalFolder(true);else odRefreshOnTabOpen(); }
-  if(mod==='portfolio') { if(typeof pfRender==='function'){pfRender();pfFetch();} if(typeof wlRenderChips==='function') wlRenderChips(); }
+  if(mod==='portfolio') { if(typeof pfRender==='function'){pfRender();pfFetch();} if(typeof wlRenderChips==='function') wlRenderChips(); if(typeof pfFavoritesRender==='function') pfFavoritesRender(); }
   if(mod==='spk') { spkAutoBook(); spkRender(); }
   if(mod==='vertraege') vtRender();
   if(mod==='fahrzeuge') fzRender();
@@ -5873,6 +5898,7 @@ function getTrips() {
     }
     save('schulden');
   }
+  state.trips.forEach(t=>{if(t && typeof t.shared!=='boolean') t.shared=true;});
   return state.trips;
 }
 let curTripId = null;
@@ -5904,6 +5930,7 @@ function vacRender() {
   document.getElementById('v-totalbudget').value=trip.totalBudget||'';
   document.getElementById('v-from').value=trip.from||'';
   document.getElementById('v-to').value=trip.to||'';
+  const privacyEl=document.getElementById('v-privacy'); if(privacyEl) privacyEl.value=trip.shared===false?'false':'true';
 
   // Stats
   const spent=(trip.expenses||[]).reduce((s,e)=>s+e.amount,0);
@@ -5963,6 +5990,8 @@ function vacSelectTrip(id) {
   vacRender();
 }
 
+function vacSetPrivacy(value){const trip=getCurTrip();if(!trip)return;trip.shared=String(value)==='true';save('urlaub');vacRender();showToast(trip.shared?'🌐 Urlaub wird geteilt':'🔒 Urlaub bleibt privat','green');}
+
 function vacSaveSetup() {
   const trip=getCurTrip();
   if(!trip) return;
@@ -5976,7 +6005,7 @@ function vacSaveSetup() {
 function vacNewTrip() {
   mPrompt('Neuer Urlaub', 'Wie soll der Urlaub heißen?', 'Urlaub '+(getTrips().length+1), 'z.B. Mallorca 2026').then(name=>{
     if(!name) return;
-    const newTrip={id:uid(),name,totalBudget:0,from:'',to:'',expenses:[]};
+    const newTrip={id:uid(),name,totalBudget:0,from:'',to:'',expenses:[],shared:false};
     getTrips().push(newTrip);
     curTripId=newTrip.id;
     save('urlaub'); vacRender();
@@ -6566,6 +6595,9 @@ function getCfgSync() {
   }
   if(typeof cfg.kalShared==='boolean' && !Object.prototype.hasOwnProperty.call(cfg.syncModules,'kalender')) cfg.syncModules.kalender=cfg.kalShared;
   Object.keys(DEFAULT_SYNC).forEach(k => { if(typeof cfg.syncModules[k] !== 'boolean') cfg.syncModules[k] = DEFAULT_SYNC[k]; });
+  // Feste Datenschutz-Zuordnung: kein globales Umschalten mehr.
+  const fixed = {haushalt:true,eigen:false,kindergeld:true,schulden:false,einkauf:true,todo:false,notizen:false,vertraege:false,vertraegeShared:true,fahrzeuge:true,immobilien:false,inventar:false,fixkosten:false,einnahmenList:false,spkPrivat:false,spkShared:true,kalender:false,sparziel:false};
+  Object.assign(cfg.syncModules, fixed);
   return cfg.syncModules;
 }
 
@@ -6628,14 +6660,8 @@ function saveUsername() {
 
 
 function toggleSyncModule(mod) {
-  const sync = getCfgSync();
-  if(!(mod in DEFAULT_SYNC)) return;
-  sync[mod] = !sync[mod];
-  if(mod==='kalender') cfg.kalShared=sync[mod];
-  const btn = document.getElementById('stog-'+mod);
-  if(btn) { btn.className = 'sync-toggle' + (sync[mod] ? ' active' : ''); btn.innerHTML = `<span>${sync[mod] ? '🌐 Geteilt' : '🔒 Privat'}</span>`; }
-  saveCfg();
-  if(fbDB) startFirebaseListeners();
+  showToast('Die Freigabe ist fest eingestellt. Nur Urlaubsreisen können einzeln geteilt werden.','');
+  openSettings();
 }
 
 function saveSyncSettings() {
@@ -6701,9 +6727,12 @@ function updateSyncStatusBanner() {
     banner.className = 'sync-banner sync-banner-on';
     const readyCount = (typeof fbSyncReady!=='undefined') ? fbSyncReady.size : 0;
     const totalCount = (typeof MOD_STATE_KEYS!=='undefined') ? Object.keys(MOD_STATE_KEYS).length : 0;
-    icon.textContent = fbLastError ? '⚠️' : (totalCount && readyCount < totalCount ? '🔄' : '✅');
-    title.textContent = fbLastError ? 'Sync-Fehler' : (totalCount && readyCount < totalCount ? 'Cloud-Daten werden geladen…' : 'Sync aktiv');
-    sub.textContent = fbLastError || (`Verbunden als „${cfg.username}" · ${cfg.firebaseConfig?.projectId||''}` + (totalCount && readyCount < totalCount ? ` · ${readyCount}/${totalCount} Bereiche geladen` : ''));
+    const dirtyCount = (typeof fbDirtyModules!=='undefined') ? fbDirtyModules.size : 0;
+    const loading = totalCount && readyCount < totalCount;
+    icon.textContent = fbLastError ? '⚠️' : (loading ? '🔄' : (dirtyCount ? '🟠' : '✅'));
+    title.textContent = fbLastError ? 'Sync-Fehler' : (loading ? 'Cloud-Daten werden geladen…' : (dirtyCount ? 'Änderungen noch nicht bestätigt' : 'Sync aktiv'));
+    const baseStatus = `Verbunden als „${cfg.username}" · ${cfg.firebaseConfig?.projectId||''}`;
+    sub.textContent = fbLastError || (baseStatus + (loading ? ` · ${readyCount}/${totalCount} Bereiche geladen` : '') + (dirtyCount ? ` · ${dirtyCount} Bereich(e) warten auf Prüfung/Synchronisierung` : ' · Cloud-Verbindung bereit'));
   } else if(fbDB && !cfg.username) {
     banner.className = 'sync-banner sync-banner-err';
     icon.textContent = '⚠️';
@@ -6735,10 +6764,16 @@ function getFirebasePath(modKey) {
   const username = String(cfg.username || '').trim().replace(/\//g,'_');
   if(!username) throw new Error('Benutzername fehlt – private Firebase-Pfade können nicht bestimmt werden.');
   if(modKey === 'sharedNotes') return 'shared/sharedNotes';
-  // Tageslogbuch ist IMMER privat und wird nie in einen shared/-Pfad geschrieben.
-  if(modKey === 'tagebuch') return `users/${username}_tagebuch`;
-  if(modKey === 'kalender') return sync.kalender ? 'shared/kalender' : `users/${username}_kalender`;
-  return sync[modKey] ? `shared/${modKey}` : `users/${username}_${modKey}`;
+  if(modKey === 'urlaub') return 'shared/urlaub'; // Legacy-Bestand ausschließlich lesen
+  if(modKey === 'urlaubShared') return 'shared/urlaubShared';
+  if(modKey === 'urlaubPrivat') return `users/${username}_urlaubPrivat`;
+  // Explizite, unveränderliche Datenschutz-Zuordnung.
+  const alwaysShared = new Set(['haushalt','kindergeld','einkauf','vertraegeShared','fahrzeuge','spkShared']);
+  const alwaysPrivate = new Set(['eigen','schulden','notizen','vertraege','immobilien','inventar','todo','fixkosten','einnahmenList','spkPrivat','kalender','sparziel','tagebuch']);
+  if(alwaysShared.has(modKey)) return `shared/${modKey}`;
+  if(alwaysPrivate.has(modKey)) return `users/${username}_${modKey}`;
+  // Unbekannte Module standardmäßig privat (fail-safe).
+  return `users/${username}_${modKey}`;
 }
 
 // Storage key map for each module
@@ -6747,7 +6782,9 @@ const MOD_STATE_KEYS = {
   eigen: 'eb_months',
   kindergeld: 'kb_months',
   schulden: 'debts',
-  urlaub: 'trips',
+  urlaub: 'trips', // Legacy-Leseweg; wird nicht mehr beschrieben
+  urlaubShared: 'trips',
+  urlaubPrivat: 'trips',
   einkauf: 'einkauf',
   sharedNotes: 'sharedNotes',
   todo: 'todos2',
@@ -6864,6 +6901,8 @@ function fbLocalPayload(modKey) {
   const copy = value => value == null ? value : JSON.parse(JSON.stringify(value));
   if(modKey==='schulden') return {debts:copy(state.debts||[])};
   if(modKey==='urlaub') return {trips:copy(state.trips||[])};
+  if(modKey==='urlaubShared') return {trips:copy((state.trips||[]).filter(t=>t && t.shared!==false))};
+  if(modKey==='urlaubPrivat') return {trips:copy((state.trips||[]).filter(t=>t && t.shared===false))};
   if(modKey==='sharedNotes') return {notes:copy(state.sharedNotes||[])};
   if(modKey==='todo') return {todos2:copy(state.todos||[]), _modified:state._todosModified||''};
   if(modKey==='einkauf') return {items:copy(state.einkauf||[])};
@@ -6896,7 +6935,7 @@ function fbHasLocalData(modKey) {
 
 function fbExtractRemote(modKey, remoteData) {
   if(modKey==='schulden') return tombstoneFilter(remoteData.debts||[]);
-  if(modKey==='urlaub') return remoteData.trips||[];
+  if(modKey==='urlaub' || modKey==='urlaubShared' || modKey==='urlaubPrivat') return remoteData.trips||[];
   if(modKey==='sharedNotes') return tombstoneFilter(remoteData.notes||remoteData.sharedNotes||[]);
   if(modKey==='todo') return tombstoneFilter(remoteData.todos2||remoteData.todos||[]);
   if(modKey==='einkauf') return remoteData.items||[];
@@ -6939,6 +6978,27 @@ function fbInventoryArraysEqual(a,b) {
 
 function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   const value=fbExtractRemote(modKey,remoteData);
+  if(['urlaub','urlaubShared','urlaubPrivat'].includes(modKey)) {
+    const incoming=(Array.isArray(value)?value:[]).map(t=>({...t, shared: modKey==='urlaubPrivat' ? false : true}));
+    const currentTrips=Array.isArray(state.trips)?state.trips:[];
+    const incomingIds=new Set(incoming.map(t=>String(t.id||'')));
+    // Legacy-Daten nur ergänzen, niemals einen bereits geladenen neueren Datensatz ersetzen.
+    if(modKey==='urlaub') {
+      const known=new Set(currentTrips.map(t=>String(t.id||'')));
+      state.trips=[...currentTrips,...incoming.filter(t=>!known.has(String(t.id||'')))];
+    } else {
+      const keep=currentTrips.filter(t=>!incomingIds.has(String(t.id||'')) && (modKey==='urlaubShared' ? t.shared===false : t.shared!==false));
+      state.trips=[...keep,...incoming];
+    }
+    if(modKey==='urlaub') {
+      state._syncMeta=state._syncMeta||{}; state._syncMeta.urlaub=remoteTs||Date.now();
+      _saveLocal();
+      setTimeout(()=>{if(fbDB){fbQueueSaveModule('urlaubShared');fbQueueSaveModule('urlaubPrivat');}},0);
+      if(typeof vacRender==='function') vacRender();
+      return;
+    }
+    if(typeof vacRender==='function') vacRender();
+  }
   if(modKey==='tagebuch') {
     // Lokale und Cloud-Einträge anhand ihrer IDs zusammenführen. Löschmarkierungen
     // werden mitgeführt, damit Offline-Geräte entfernte Einträge nicht wiederbeleben.
@@ -6961,7 +7021,7 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
   } else {
     const stateKey=MOD_STATE_KEYS[modKey];
     if(modKey==='todo') state.todos=value;
-    else if(stateKey && modKey!=='tagebuch') state[stateKey]=value;
+    else if(stateKey && modKey!=='tagebuch' && !['urlaub','urlaubShared','urlaubPrivat'].includes(modKey)) state[stateKey]=value;
     if(modKey==='haushalt') {
       const remoteCycle=Object.values(state.hb_months||{}).map(d=>Number(d?.cycleStartDay)).find(n=>Number.isInteger(n)&&n>=1&&n<=28);
       if(remoteCycle) state.hb_cycle_start_day=remoteCycle;
@@ -7307,13 +7367,22 @@ function fbQueueSaveModule(modKey) {
       fbWriteInFlight[modKey]._queuedAgain = true;
       return;
     }
-    const p = fbSaveModule(modKey);
+    const p = Promise.resolve().then(() => fbSaveModule(modKey));
     fbWriteInFlight[modKey] = p;
-    Promise.resolve(p).finally(() => {
+    p.then(ok => {
+      // Nur der konkrete erfolgreiche Schreibvorgang darf den Bereich als sauber markieren.
+      // Ein Erfolg eines anderen Moduls darf einen fehlgeschlagenen Write nicht verdecken.
+      if(ok === true) fbDirtyModules.delete(modKey);
+      else fbDirtyModules.add(modKey);
+    }).catch(err => {
+      fbDirtyModules.add(modKey);
+      fbLastError = err?.message || String(err);
+      console.error('OneBook queued Firebase write failed ('+modKey+'):', err);
+    }).finally(() => {
       const again = !!fbWriteInFlight[modKey]?._queuedAgain;
       delete fbWriteInFlight[modKey];
       if(again) fbQueueSaveModule(modKey);
-      else if(!fbLastError) fbDirtyModules.delete(modKey);
+      updateSyncStatusBanner();
     });
   }, 450);
 }
@@ -7380,6 +7449,7 @@ async function fbSaveJournalModule(){
 }
 
 function fbSaveModule(modKey) {
+  if(modKey==='urlaub') return Promise.resolve(false); // Legacy-Dokument ausschließlich lesen, niemals überschreiben
   if(!fbDB || !cfg.username || !(modKey in MOD_STATE_KEYS)) return Promise.resolve(false);
   if(modKey==='tagebuch')return fbSaveJournalModule().catch(e=>{fbLastError=e?.message||String(e);console.error('Firebase write error (tagebuch):',e);updateSyncStatusBanner();showToast('Logbuch-Synchronisierung fehlgeschlagen: '+fbLastError,'red');return false;});
   if(!fbSyncReady.has(modKey)) { fbPendingWrites.add(modKey); return Promise.resolve(false); }
@@ -7406,14 +7476,16 @@ function fbSaveModule(modKey) {
   if(byteSize>850000){fbLastError='Cloud-Datensatz zu groß ('+Math.round(byteSize/1024)+' KB). Bitte Datenbestand prüfen; lokale Daten bleiben erhalten.';updateSyncStatusBanner();showToast('Cloud-Speichern gestoppt: Datensatz überschreitet die sichere Größenreserve.','red');return Promise.resolve(false);}
   const ts=Date.now();
   data._lastModified=ts;
-  if(!state._syncMeta) state._syncMeta={};
-  state._syncMeta[modKey]=ts;
-  if(modKey==='kalender') state._kalenderTs=ts;
-  if(modKey==='sparziel') state._sparzielTs=ts;
-  if(modKey==='spkPrivat') state._spkPrivatTs=ts;
-  if(modKey==='spkShared') state._spkSharedTs=ts;
-  _saveLocal();
+  // Den lokalen Sync-Zeitstempel erst nach bestätigtem Firestore-Write setzen.
+  // So wird ein fehlgeschlagener Upload nicht fälschlich als synchronisiert markiert.
   return fbDB.doc(path).set(data).then(()=>{
+    if(!state._syncMeta) state._syncMeta={};
+    state._syncMeta[modKey]=ts;
+    if(modKey==='kalender') state._kalenderTs=ts;
+    if(modKey==='sparziel') state._sparzielTs=ts;
+    if(modKey==='spkPrivat') state._spkPrivatTs=ts;
+    if(modKey==='spkShared') state._spkSharedTs=ts;
+    _saveLocal();
     fbLastError=''; updateSyncStatusBanner(); return true;
   }).catch(e=>{
     fbLastError=e?.message||String(e); console.error('Firebase write error ('+modKey+'):',e); updateSyncStatusBanner();
@@ -8587,10 +8659,12 @@ function noteSetMode(mode) {
 }
 
 const NOTE_COLORS = {
-  default:'⬜', yellow:'🟡', green:'🟢', blue:'🔵', red:'🔴', purple:'🟣'
+  default:'⬜', yellow:'🟡', orange:'🟠', red:'🔴', pink:'🩷', purple:'🟣', blue:'🔵', teal:'🩵', green:'🟢', mint:'🌿', lime:'🍋', cyan:'🩵', indigo:'💠', brown:'🟤', gray:'🩶', dark:'🌑'
 };
 
 function noteNew() {
+  // Neue Notiz öffnen, ohne die aktuelle Seitenposition zu verändern.
+  const _noteScrollX=window.scrollX, _noteScrollY=window.scrollY;
   noteEditingId = null;
   document.getElementById('note-title').value = '';
   document.getElementById('note-body').value = '';
@@ -8598,7 +8672,10 @@ function noteNew() {
   document.getElementById('note-color').value = 'default';
   document.getElementById('note-charcount').textContent = '';
   document.getElementById('note-editor').style.display = 'block';
-  setTimeout(()=>document.getElementById('note-editor').scrollIntoView({behavior:'smooth',block:'start'}),50);
+  const _restoreNoteScroll=()=>window.scrollTo({left:_noteScrollX,top:_noteScrollY,behavior:'auto'});
+  _restoreNoteScroll();
+  requestAnimationFrame(()=>{_restoreNoteScroll();requestAnimationFrame(_restoreNoteScroll);});
+  setTimeout(_restoreNoteScroll,100);
 }
 
 function noteEdit(id) {
@@ -8608,7 +8685,7 @@ function noteEdit(id) {
   document.getElementById('note-title').value = n.title||'';
   document.getElementById('note-body').value = n.body||'';
   setTimeout(()=>noteCheckScroll(document.getElementById('note-body')),50);
-  document.getElementById('note-color').value = n.color||'default';
+  document.getElementById('note-color').value = noteNormalizeColor(n.color||'default');
   noteUpdateCount();
   document.getElementById('note-editor').style.display = 'block';
   document.getElementById('note-title').focus();
@@ -8630,6 +8707,20 @@ function noteToggleExpand(id) {
 
 let _noteModalId = null;
 
+function noteGetColorScope() {
+  return localStorage.getItem('ob_note_color_scope') === 'overview' ? 'overview' : 'all';
+}
+function noteSetColorScope(value) {
+  const scope = value === 'overview' ? 'overview' : 'all';
+  localStorage.setItem('ob_note_color_scope', scope);
+  const modal = document.getElementById('note-modal');
+  if(modal && modal.style.display !== 'none' && _noteModalId) noteModalOpen(_noteModalId);
+}
+function noteInitColorScope() {
+  const select = document.getElementById('note-color-scope');
+  if(select) select.value = noteGetColorScope();
+}
+
 function noteModalOpen(id) {
   const notes = typeof noteGetActive === 'function' ? noteGetActive() : [];
   const n = notes.find(x=>x.id===id);
@@ -8638,25 +8729,35 @@ function noteModalOpen(id) {
   _noteModalDirty = false;
   const modal = document.getElementById('note-modal');
   const inner = document.getElementById('note-modal-inner');
-  const colorClass = n.color||'default';
-  const colorMap = {
-    default:'var(--surface)', yellow:'#fffbeb', green:'#f0fdf4', blue:'#eff6ff',
-    red:'#fff1f2', purple:'#faf5ff', orange:'#fff7ed', teal:'#f0fdfa',
-    pink:'#fdf2f8', dark:'#1e1e2e', stripes:'#fffbeb', dots:'#f0fdf4',
-    grid:'#eff6ff', waves:'#faf5ff', paper:'#faf8f0'
-  };
-  inner.style.background = colorMap[colorClass] || 'var(--surface)';
+  // Das Modal liegt als fixed Vollbild-Ebene über der Seite. Den Dokument-Scroll
+  // bewusst NICHT sperren: Android-Browser verändern beim Umschalten von
+  // html/body overflow die Layout-Viewport-Höhe. Dadurch wurde nach dem Schließen
+  // die oberste Notizkarte um einige Pixel unter den Sticky-Header geschoben.
+  // Die Scrollposition bleibt deshalb unangetastet.
+  if(inner) inner.scrollTop = 0;
+  const colorClass = noteNormalizeColor(n.color||'default');
+  const colorScope = noteGetColorScope();
+  const appearance = noteAppearance(colorClass);
+  const applyNoteColor = colorScope === 'all';
+  inner.style.background = applyNoteColor ? appearance.background : 'var(--bg)';
+  inner.style.borderColor = applyNoteColor ? appearance.border : 'transparent';
   const titleEl = document.getElementById('note-modal-title');
   const bodyEl = document.getElementById('note-modal-body');
   titleEl.value = n.title || '';
-  titleEl.style.color = colorClass === 'dark' ? '#a0a0ff' : 'var(--accent)';
+  titleEl.style.color = applyNoteColor ? (colorClass === 'dark' ? '#a0a0ff' : 'var(--accent)') : 'var(--text)';
   bodyEl.value = n.body || '';
-  bodyEl.style.color = colorClass === 'dark' ? '#c0c0dd' : 'var(--text)';
+  bodyEl.style.color = applyNoteColor && colorClass === 'dark' ? '#c0c0dd' : 'var(--text)';
   document.getElementById('note-modal-save-btn').style.display = 'none';
   const d = new Date(n.updatedAt||n.createdAt||'');
   document.getElementById('note-modal-date').textContent = isNaN(d) ? '' : d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   modal.style.display = 'block';
-  document.body.style.overflow = 'hidden';
+  // Erst nach dem Einblenden auf den Anfang setzen (wichtig bei erneutem Öffnen
+  // und bei dynamischer Android-Viewport-Höhe / Browserleisten).
+  if(inner) {
+    inner.scrollTop = 0;
+    requestAnimationFrame(() => { inner.scrollTop = 0; });
+    setTimeout(() => { if(modal.style.display !== 'none') inner.scrollTop = 0; }, 60);
+  }
   // Push history state so Android back gesture closes modal
   history.pushState({mod: 'note-modal', noteId: id}, '');
 }
@@ -8683,19 +8784,24 @@ function noteModalSave() {
   noteRender();
 }
 
+function noteModalUnlockAndRestore() {
+  // Kein künstliches Entsperren und kein window.scrollTo(): Die Seite wurde beim
+  // Öffnen nicht verändert. So bleibt die native Android-Scrollposition exakt.
+}
+
 function noteModalClose() {
   if(_noteModalDirty) {
     showModal({icon:'💾', title:'Änderungen speichern?', msg:'Du hast die Notiz bearbeitet. Möchtest du die Änderungen speichern?', confirmText:'Speichern', cancelText:'Verwerfen', danger:false}).then(ok => {
       if(ok) noteModalSave();
       document.getElementById('note-modal').style.display = 'none';
-      document.body.style.overflow = '';
+      noteModalUnlockAndRestore();
       _noteModalId = null;
       _noteModalDirty = false;
     });
     return;
   }
   document.getElementById('note-modal').style.display = 'none';
-  document.body.style.overflow = '';
+  noteModalUnlockAndRestore();
   _noteModalId = null;
   _noteModalDirty = false;
 }
@@ -8714,7 +8820,7 @@ function noteCancel() {
 function noteSave() {
   const title = document.getElementById('note-title').value.trim();
   const body = document.getElementById('note-body').value.trim();
-  const color = document.getElementById('note-color').value;
+  const color = noteNormalizeColor(document.getElementById('note-color').value);
   if(!title && !body) { showToast('Bitte Titel oder Text eingeben','red'); return; }
   const now = new Date().toISOString();
   const notes = noteGetActive();
@@ -8759,6 +8865,57 @@ function noteApplyLayoutButtons(mode) {
     if(btn) btn.style.background = m===mode ? 'var(--accent)' : 'none';
     if(btn) btn.style.color = m===mode ? 'var(--header-text,#f5f0e8)' : 'var(--text2)';
   });
+}
+
+function noteNormalizeColor(color) {
+  // Alte gespeicherte Auswahlwerte werden beim Anzeigen in passende Volltonfarben umgewandelt.
+  const legacy = {stripes:'yellow', dots:'green', grid:'blue', waves:'purple', paper:'yellow'};
+  const value = legacy[color] || color;
+  const allowed = ['default','yellow','orange','red','pink','purple','blue','teal','green','mint','lime','cyan','indigo','brown','gray','dark'];
+  return allowed.includes(value) ? value : 'default';
+}
+
+function noteAppearance(color) {
+  const key = noteNormalizeColor(color);
+  const isDark = (() => {
+    const cs = getComputedStyle(document.body);
+    const parse = value => {
+      const raw = (value || '').trim();
+      let m = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i), rgb = null;
+      if (m) {
+        let h = m[1];
+        if (h.length === 3) h = h.split('').map(x => x + x).join('');
+        rgb = [0,2,4].map(i => parseInt(h.slice(i,i+2),16));
+      } else {
+        m = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (m) rgb = [+m[1],+m[2],+m[3]];
+      }
+      if (!rgb) return null;
+      const c = rgb.map(v => { v /= 255; return v <= .04045 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); });
+      return .2126*c[0] + .7152*c[1] + .0722*c[2];
+    };
+    const lum = parse(cs.getPropertyValue('--bg')) ?? parse(cs.getPropertyValue('--surface'));
+    return document.body.classList.contains('dark-mode') || (lum !== null && lum < .30);
+  })();
+  const darkMap = {
+    default:['var(--surface)','var(--border)'], yellow:['#29220b','#8b7430'], green:['#10291b','#397b50'],
+    blue:['#102438','#3d719c'], red:['#30191d','#9b5360'], purple:['#281a35','#8056a0'],
+    orange:['#302014','#98633b'], teal:['#102c2a','#438b83'], pink:['#301b2a','#995879'], mint:['#102c25','#438b70'], lime:['#292d0b','#858d32'], cyan:['#102b35','#438da5'], indigo:['#1b1b38','#6565a8'], brown:['#302218','#916746'], gray:['#25272c','#666b75'], dark:['#242438','#66668c'],
+    // Explizite Kachelgrößen sind entscheidend: normale radial-/linear-gradients
+    // füllen sonst nur die ganze Fläche und ergeben keine wiederholten Punkte/Gitter.
+  };
+  const lightMap = {
+    default:['var(--surface)','var(--border)'], yellow:['#fffbeb','#f0d060'], green:['#f0fdf4','#86efac'],
+    blue:['#eff6ff','#93c5fd'], red:['#fff1f2','#fca5a5'], purple:['#faf5ff','#d8b4fe'],
+    orange:['#fff7ed','#fdba74'], teal:['#f0fdfa','#5eead4'], pink:['#fdf2f8','#f0abfc'], mint:['#ecfdf5','#6ee7b7'], lime:['#f7fee7','#bef264'], cyan:['#ecfeff','#67e8f9'], indigo:['#eef2ff','#a5b4fc'], brown:['#f5eee7','#c49a75'], gray:['#f3f4f6','#9ca3af'], dark:['#1e1e2e','#66668c'],
+  };
+  const pair = (isDark ? darkMap : lightMap)[key] || (isDark ? darkMap : lightMap).default;
+  return {background:pair[0], border:pair[1], key, isDark};
+}
+
+function noteCardInlineStyle(color) {
+  const appearance = noteAppearance(color);
+  return `background:${appearance.background} !important;border-color:${appearance.border} !important;`;
 }
 
 function noteRender() {
@@ -8815,7 +8972,7 @@ function noteRender() {
     if(layout === 'kacheln') {
       const preview = (n.body||'').replace(/<[^>]+>/g,'').slice(0,150);
       return `<div class="note-card ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}"
-        onclick="noteModalOpen('${n.id}')" style="cursor:pointer;min-height:80px;gap:6px;display:flex;flex-direction:column;">
+        onclick="noteModalOpen('${n.id}')" style="cursor:pointer;min-height:80px;gap:6px;display:flex;flex-direction:column;${noteCardInlineStyle(n.color||'default')}">
         ${n.title?`<div style="font-family:'Fraunces',serif;font-weight:600;font-size:13px;color:var(--text);line-height:1.3;">${esc(n.title)}</div>`:''}
         ${preview?`<div style="font-size:12px;color:var(--text2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;flex:1;">${esc(preview)}</div>`:''}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px;">
@@ -8831,7 +8988,7 @@ function noteRender() {
     // ── KOMPAKT ──
     if(layout === 'kompakt') {
       const preview = (n.body||'').replace(/<[^>]+>/g,'').slice(0,80);
-      return `<div class="note-card note-kompakt ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}" onclick="noteModalOpen('${n.id}')">
+      return `<div class="note-card note-kompakt ${n.color||'default'}" style="${noteCardInlineStyle(n.color||'default')}" id="note-card-${n.id}" data-note-id="${n.id}" onclick="noteModalOpen('${n.id}')">
         <div style="flex:1;min-width:0;">
           <div style="font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n.title?esc(n.title):'<span style="color:var(--text3);font-style:italic;">Ohne Titel</span>'}</div>
           ${preview?`<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${esc(preview)}</div>`:''}
@@ -8843,7 +9000,7 @@ function noteRender() {
     // ── LISTE (Standard) ──
     const preview = esc(n.body||'').slice(0,300);
     const isExpanded = noteExpanded[n.id] !== false;
-    return `<div class="note-card ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}" ${isManual?'draggable="true"':''}>
+    return `<div class="note-card ${n.color||'default'}" style="${noteCardInlineStyle(n.color||'default')}" id="note-card-${n.id}" data-note-id="${n.id}" ${isManual?'draggable="true"':''}>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <span class="note-drag-handle" draggable="false">⠿</span>
         <div class="note-card-title" style="flex:1;cursor:pointer;" onclick="event.stopPropagation();noteToggleExpand('${n.id}')">${n.title?esc(n.title):'<span style="color:var(--text3);font-weight:400;font-style:italic;">Ohne Titel</span>'}</div>
@@ -9473,20 +9630,20 @@ function homeRender() {
       if(wlWidget) wlWidget.style.display = 'none';
     } else {
       if(wlWidget) wlWidget.style.display = '';
-      var wlHtml = '<div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase;">👁 Watchlist</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:4px;">';
+      var wlHtml = '<div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px;text-transform:uppercase;">👁 Watchlist</div>'
+        + '<div class="wl-chip-row">';
       var wlCacheRef = (typeof window.wlCache !== 'undefined') ? window.wlCache : {};
       var pfCacheRef = (typeof pfCache !== 'undefined') ? pfCache : {};
       wlList.forEach(function(sym) {
-        var c = wlCacheRef[sym] || pfCacheRef[sym] || null;
+        var c = wlCacheRef[sym] || pfCacheRef[sym] || (typeof pfQuoteCached === 'function' ? pfQuoteCached(sym) : null) || null;
         var price = c ? (c.cur==='EUR' ? fmt(c.price) : (c.price<0.01?c.price.toFixed(6):c.price<1?c.price.toFixed(4):c.price.toFixed(2))+' '+c.cur) : '…';
         var chg   = c ? ((c.chg>=0?'+':'')+c.chg.toFixed(2)+'%') : '';
         var clr   = !c ? 'var(--text3)' : (c.chg>=0 ? 'var(--green)' : 'var(--red)');
-        wlHtml += '<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:5px 7px;">'
+        wlHtml += '<button type="button" data-sym="'+sym+'" onclick="pfOpenChartBySymbol(this.dataset.sym)" aria-label="Kursdetails für '+sym+' öffnen" class="wl-chip" style="text-align:left;box-sizing:border-box;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:5px 7px;color:var(--text);cursor:pointer;">'
           + '<div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.3px;">'+sym+'</div>'
           + '<div style="font-size:' + (price.length > 9 ? '9' : '11') + 'px;font-weight:700;color:var(--text);margin-top:1px;white-space:nowrap;overflow:hidden;">'+price+'</div>'
           + '<div style="font-size:9px;color:'+clr+';margin-top:1px;">'+chg+'</div>'
-          + '</div>';
+          + '</button>';
       });
       wlHtml += '</div>';
       wlInner.innerHTML = wlHtml;
@@ -9508,10 +9665,10 @@ function homeRender() {
         const parts = t.label.split(' ');
         const icon = parts[0];
         const name = parts.slice(1).join(' ');
-        return `<button onclick="switchModule('${id}')" style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 6px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;"
-          onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-          <span style="font-size:1.3rem;">${icon}</span>
-          <span style="font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${name}</span>
+        return `<button type="button" class="qa-tile" data-qa-id="${id}" onclick="if(!window.qaDidDrag)switchModule('${id}')" style="position:relative;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 22px 10px 6px;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;min-width:0;">
+          <span style="font-size:1.3rem;pointer-events:none;">${icon}</span>
+          <span style="font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;pointer-events:none;">${name}</span>
+          <span class="qa-drag-handle" role="button" aria-label="${name} verschieben" title="Zum Verschieben ziehen" onpointerdown="qaPointerStart(event,this)" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:19px;line-height:1;color:var(--text2);padding:9px 5px;cursor:grab;touch-action:none;user-select:none;border-radius:6px;background:var(--surface2);">⠿</span>
         </button>`;
       }).join('');
     }
@@ -10117,6 +10274,59 @@ function tabMoveDown(id) {
   renderTabOrderList();
 }
 
+// Dashboard-Schnellzugriff: robustes Pointer-Drag&Drop für Touch und Maus.
+var qaDragState = null;
+window.qaDidDrag = false;
+var qaDragListenersInstalled = false;
+function qaPointerStart(ev, handle) {
+  if(ev.button !== undefined && ev.button !== 0) return;
+  const tile = handle.closest('.qa-tile');
+  const list = document.getElementById('home-quickaccess');
+  if(!tile || !list) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  qaDragState = { tile, list, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, moved: false };
+  if(!qaDragListenersInstalled) {
+    document.addEventListener('pointermove', qaPointerMove, {passive:false});
+    document.addEventListener('pointerup', qaPointerEnd, true);
+    document.addEventListener('pointercancel', qaPointerEnd, true);
+    qaDragListenersInstalled = true;
+  }
+}
+function qaPointerMove(ev) {
+  if(!qaDragState || ev.pointerId !== qaDragState.pointerId) return;
+  const st = qaDragState;
+  if(!st.moved && Math.hypot(ev.clientX-st.startX, ev.clientY-st.startY) < 6) return;
+  st.moved = true;
+  window.qaDidDrag = true;
+  st.tile.style.opacity = '.62';
+  st.tile.style.transform = 'scale(.97)';
+  const under = document.elementFromPoint(ev.clientX, ev.clientY);
+  const target = under && under.closest ? under.closest('.qa-tile') : null;
+  if(target && target !== st.tile && target.parentElement === st.list) {
+    const r = target.getBoundingClientRect();
+    const before = (ev.clientY < r.top + r.height/2) ||
+      (Math.abs(ev.clientY-(r.top+r.height/2)) < r.height*.25 && ev.clientX < r.left+r.width/2);
+    st.list.insertBefore(st.tile, before ? target : target.nextSibling);
+  }
+  ev.preventDefault();
+}
+function qaPointerEnd(ev) {
+  if(!qaDragState || (ev && ev.pointerId !== undefined && ev.pointerId !== qaDragState.pointerId)) return;
+  const st = qaDragState;
+  st.tile.style.opacity = '';
+  st.tile.style.transform = '';
+  if(st.moved) {
+    cfg.quickaccessItems = Array.from(st.list.querySelectorAll('.qa-tile')).map(el=>el.dataset.qaId).filter(Boolean);
+    saveCfg();
+    window.qaDidDrag = true;
+    setTimeout(()=>{ window.qaDidDrag = false; }, 500);
+  } else {
+    window.qaDidDrag = false;
+  }
+  qaDragState = null;
+}
+
 function renderQuickaccessConfig() {
   const cont = document.getElementById('quickaccess-config-list');
   if(!cont) return;
@@ -10140,8 +10350,8 @@ function toggleQuickaccess(id, on) {
   let items = cfg.quickaccessItems ? [...cfg.quickaccessItems] : allTabs.slice(0,6);
   if(on && !items.includes(id)) items.push(id);
   if(!on) items = items.filter(x=>x!==id);
-  // Preserve tab order
-  cfg.quickaccessItems = getTabOrder().filter(x => items.includes(x));
+  // Bestehende Schnellzugriff-Reihenfolge beibehalten; neue Einträge hinten anfügen.
+  cfg.quickaccessItems = items.filter(x => allTabs.includes(x));
   saveCfg();
   renderQuickaccessConfig();
   homeRender();
@@ -11086,6 +11296,20 @@ body {
   <div id="doc-preview-body" style="flex:1;min-height:0;overflow:auto;background:#555;display:flex;align-items:flex-start;justify-content:center;"><div style="padding:25px;color:white;">Vorschau wird geladen …</div></div>
  </div>
 </div>
+
+
+
+
+
+<style id="onebook-v4317-note-modal-images">
+#note-modal-images{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--border)}
+#note-modal-images .note-modal-images-title{width:100%;font-size:12px;color:var(--text2);font-weight:600}
+#note-modal-images img{width:min(100%,190px);max-height:230px;object-fit:contain;object-position:left center;border-radius:12px;border:1px solid var(--border);background:var(--bg);cursor:zoom-in}
+.note-image-lightbox{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:22px}
+.note-image-lightbox img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:8px}
+.note-image-lightbox button{position:absolute;top:18px;right:18px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55;background:#25232d;color:#fff;font-size:26px}
+</style>
+
 
 </body></html>`;
 
@@ -13377,11 +13601,13 @@ window.addEventListener('popstate', e => {
         document.body.style.overflow = '';
         _noteModalId = null;
         noteRender();
+        const y=Number(window._noteModalReturnScrollY)||0; requestAnimationFrame(()=>window.scrollTo({top:y,left:0,behavior:'instant'}));
       });
     } else {
       modal.style.display = 'none';
       document.body.style.overflow = '';
       _noteModalId = null;
+      const y=Number(window._noteModalReturnScrollY)||0; requestAnimationFrame(()=>window.scrollTo({top:y,left:0,behavior:'instant'}));
     }
     return;
   }
@@ -14518,6 +14744,368 @@ document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementByI
 })();
 </script>
 
+<style id="onebook-notes-v4311-style">
+/* V43.13: Notizansichten und Neue-Notiz-Aktion ohne automatisches Scrollen */
+#module-notizen,#module-notizen #note-grid{overflow-anchor:none;}
+/* Notizen: ruhige Karten ohne verschachtelte Eingabefeld-Rahmen */
+.pf-sort-layout{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#module-notizen .note-card{border:1px solid var(--border);border-radius:20px!important;padding:14px 16px!important;box-shadow:none!important;overflow:hidden}
+#module-notizen .note-card-title{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:2px 0!important}
+#module-notizen .note-card-body{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+#module-notizen .note-card-footer{border:0!important;background:transparent!important;padding:8px 0 0!important}
+#module-notizen .note-card-actions{display:flex;gap:6px;align-items:center}
+#module-notizen .note-extra-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+#module-notizen .note-extra-actions button{min-width:34px;min-height:32px;border-radius:10px!important}
+#module-notizen .note-image-preview{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+#module-notizen .note-image-preview img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
+#module-notizen .note-list-items{display:grid;gap:7px;margin-top:9px}
+#module-notizen .note-list-row{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+#module-notizen .note-list-row input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--accent);margin:0;}
+#module-notizen .note-list-row.done span{text-decoration:line-through;color:var(--text3)}
+#module-notizen .note-compose-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0}
+#module-notizen .note-compose-tools button{border:1px solid var(--border);border-radius:12px;padding:8px 11px;background:var(--surface);color:var(--text);font-size:12px;cursor:pointer}
+#module-notizen .note-compose-tools button.active{background:var(--accent);color:var(--header-text,#fff);border-color:var(--accent)}
+#module-notizen .note-image-editor{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#module-notizen .note-image-editor img{width:68px;height:68px;object-fit:cover;border-radius:9px}
+#module-notizen .note-image-chip{position:relative;display:inline-flex}
+#module-notizen .note-image-chip button{position:absolute;right:-5px;top:-5px;border:0;border-radius:50%;background:#c94c62;color:white;width:22px;height:22px}
+#module-notizen .note-card.note-kompakt{display:flex;align-items:center;gap:10px}
+#module-notizen .note-card.note-kompakt .note-extra-actions{margin-left:auto}
+@media(max-width:520px){#module-notizen .note-card{padding:12px 13px!important}#module-notizen .note-card-actions button{min-width:34px;min-height:34px}}
+</style>
+<script id="onebook-notes-v4311">
+(()=>{
+ let noteComposerType='text';
+ let noteComposerImages=[];
+ const $=id=>document.getElementById(id);
+ const escAttr=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const activeNotes=()=>noteGetActive();
+ function noteEnsureComposer(){
+   const body=$('note-body'); if(!body||$('note-compose-tools')) return;
+   const tools=document.createElement('div'); tools.id='note-compose-tools'; tools.className='note-compose-tools';
+   tools.innerHTML='<button type="button" id="note-type-text" class="active" onclick="noteComposerSetType(\'text\')">T Text</button><button type="button" id="note-type-list" onclick="noteComposerSetType(\'list\')">☑ Liste</button><button type="button" onclick="document.getElementById(\'note-image-input\').click()">▧ Bild einfügen</button><input id="note-image-input" type="file" accept="image/*" multiple style="display:none" onchange="noteComposerAddImages(this.files)">';
+   body.parentNode.insertBefore(tools,body.nextSibling);
+   const previews=document.createElement('div'); previews.id='note-image-editor'; previews.className='note-image-editor'; tools.insertAdjacentElement('afterend',previews);
+ }
+ function noteComposerSetType(type){
+   noteComposerType=type==='list'?'list':'text';
+   ['text','list'].forEach(t=>{const b=$('note-type-'+t);if(b)b.classList.toggle('active',t===noteComposerType)});
+   const body=$('note-body'); if(body) body.placeholder=noteComposerType==='list'?'Ein Punkt pro Zeile …':'Notiz eingeben …';
+ }
+ async function noteComposerAddImages(files){
+   const list=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));
+   for(const file of list){
+     if(noteComposerImages.length>=3){showToast('Maximal 3 Bilder pro Notiz.','');break;}
+     try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+       const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=data});
+       const scale=Math.min(1,800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+       noteComposerImages.push(c.toDataURL('image/jpeg',.55));
+     }catch(e){console.warn('Notizbild konnte nicht geladen werden',e)}
+   }
+   $('note-image-input').value='';noteComposerRenderImages();
+ }
+ function noteComposerRenderImages(){
+   const box=$('note-image-editor');if(!box)return;
+   box.innerHTML=noteComposerImages.map((src,i)=>`<span class="note-image-chip"><img src="${src}" alt="Notizbild"><button type="button" aria-label="Bild entfernen" onclick="noteComposerRemoveImage(${i})">×</button></span>`).join('');
+ }
+ function noteComposerRemoveImage(i){noteComposerImages.splice(i,1);noteComposerRenderImages()}
+ window.noteComposerSetType=noteComposerSetType;window.noteComposerAddImages=noteComposerAddImages;window.noteComposerRemoveImage=noteComposerRemoveImage;window.__noteComposerGetImages=()=>noteComposerImages.slice();window.__noteComposerClearImages=()=>{noteComposerImages=[];noteComposerRenderImages();};
+ const oldNew=window.noteNew,oldEdit=window.noteEdit,oldCancel=window.noteCancel;
+ window.noteNew=function(){noteComposerType='text';noteComposerImages=[];if(oldNew)oldNew();noteComposerSetType('text');noteComposerRenderImages();};
+ window.noteEdit=function(id){const n=activeNotes().find(x=>x.id===id);if(!n)return;noteComposerType=n.type==='list'?'list':'text';noteComposerImages=Array.isArray(n.images)?n.images.slice(0,4):[];if(oldEdit)oldEdit(id);noteComposerSetType(noteComposerType);noteComposerRenderImages();};
+ window.noteCancel=function(){if(oldCancel)oldCancel();noteComposerImages=[];noteComposerType='text';noteComposerRenderImages();};
+ window.noteSave=function(){
+   const title=$('note-title').value.trim(),raw=$('note-body').value;
+   if(!title&&!raw.trim()&&!noteComposerImages.length){showToast('Bitte Titel, Text oder Bild hinzufügen.','red');return;}
+   const now=new Date().toISOString(),notes=activeNotes();
+   let body=raw,items=[];
+   if(noteComposerType==='list'){
+     items=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const done=/^\[(x|X)\]\s*/.test(x);return {text:x.replace(/^\[(x|X| )\]\s*/,''),done}});
+     body=items.map(x=>(x.done?'[x] ':'[ ] ')+x.text).join('\n');
+   }
+   if(noteEditingId){const idx=notes.findIndex(n=>n.id===noteEditingId);if(idx>=0)notes[idx]={...notes[idx],title,body,color:noteNormalizeColor($('note-color').value),type:noteComposerType,items,images:noteComposerImages.slice(),updatedAt:now};showToast('Notiz gespeichert ✓','green');}
+   else{notes.unshift({id:uid(),title,body,color:noteNormalizeColor($('note-color').value),type:noteComposerType,items,images:noteComposerImages.slice(),createdAt:now,updatedAt:now,shared:noteMode==='geteilt'});showToast(noteMode==='geteilt'?'Notiz geteilt ✓ 🌐':'Notiz erstellt ✓','green');}
+   noteEditingId=null;save('notizen');$('note-editor').style.display='none';noteComposerImages=[];noteComposerType='text';noteComposerRenderImages();noteRender();
+ };
+ // Löschen und Bearbeiten sind in jeder Ansicht direkt erreichbar.
+ window.noteSetLayout=function(mode){
+   // Ansichtswechsel darf die Seite niemals automatisch zentrieren oder verschieben.
+   const y=window.scrollY, x=window.scrollX;
+   window.__obNoteLayoutChangingUntil=Date.now()+900;
+   const el=document.activeElement;
+   if(el&&el.blur)el.blur();
+   localStorage.setItem('ob_note_layout',mode);
+   noteRender();
+   const restore=()=>window.scrollTo({top:y,left:x,behavior:'auto'});
+   restore();
+   requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
+   setTimeout(restore,80);
+   setTimeout(restore,220);
+ };
+ window.noteRender=function(){
+   const q=($('note-search')?.value||'').toLowerCase();let notes=activeNotes().slice();
+   if(q)notes=notes.filter(n=>(n.title||'').toLowerCase().includes(q)||(n.body||'').toLowerCase().includes(q));
+   if($('note-count'))$('note-count').textContent=`${notes.length} Notiz${notes.length!==1?'en':''}`;
+   const savedSort=localStorage.getItem('ob_note_sort')||'date';if($('note-sort')&&!$('note-sort').dataset.init){$('note-sort').value=savedSort;$('note-sort').dataset.init='1'}
+   const sort=$('note-sort')?.value||savedSort;
+   if(sort==='date')notes.sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));
+   else if(sort==='created')notes.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+   else if(sort==='name')notes.sort((a,b)=>(a.title||'').localeCompare(b.title||'','de'));
+   else if(sort==='name-desc')notes.sort((a,b)=>(b.title||'').localeCompare(a.title||'','de'));
+   const grid=$('note-grid');if(!grid)return;
+   const layout=localStorage.getItem('ob_note_layout')||'liste';noteApplyLayoutButtons(layout);
+   grid.style.gridTemplateColumns=layout==='kacheln'?'repeat(2,minmax(0,1fr))':'1fr';grid.style.gap=layout==='kompakt'?'6px':'10px';
+   if(!notes.length){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="icon">📝</div><p>${q?'Keine Notizen gefunden.':'Noch keine Notizen.<br>Leg deine erste Notiz an!'}</p></div>`;return;}
+   const date=n=>{const d=new Date(n.updatedAt||n.createdAt||'');return isNaN(d)?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})};
+   const actions=n=>`<div class="note-extra-actions"><button class="btn btn-sm btn-edit" title="Bearbeiten und Farbe ändern" onclick="event.stopPropagation();noteEdit('${n.id}')">✎</button><button class="btn btn-sm btn-del" title="Notiz löschen" onclick="event.stopPropagation();noteDel('${n.id}')">✕</button></div>`;
+   const imageHtml=n=>Array.isArray(n.images)&&n.images.length?`<div class="note-image-preview">${n.images.map(src=>`<img src="${src}" alt="Bild in Notiz" loading="lazy">`).join('')}</div>`:'';
+   const content=n=>{if(n.type==='list'){
+     const items=Array.isArray(n.items)&&n.items.length?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));
+     const allDone=items.length>0&&items.every(it=>it.done);
+     return `<div class="note-list-tools"><button type="button" class="note-list-bulk" onclick="event.stopPropagation();noteToggleAllItems('${n.id}')">${allDone?'↶ Alle lösen':'✓ Alle abhaken'}</button></div><div class="note-list-items">${items.map((it,i)=>`<label class="note-list-row ${it.done?'done':''}" onclick="event.stopPropagation()"><input type="checkbox" ${it.done?'checked':''} onchange="noteToggleListItem('${n.id}',${i},this.checked)"><span>${esc(it.text||'')}</span></label>`).join('')}</div>`;
+   }return n.body?`<div class="note-card-body" style="margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</div>`:''};
+   grid.innerHTML=notes.map(n=>{
+     const title=n.title?esc(n.title):'<span style="color:var(--text3);font-style:italic;font-weight:400">Ohne Titel</span>';
+     const preview=(n.body||'').replace(/<[^>]+>/g,'').slice(0,layout==='kompakt'?110:150);
+     if(layout==='kompakt')return `<div class="note-card note-kompakt ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}" style="${noteCardInlineStyle(n.color||'default')}"><div role="button" tabindex="0" aria-label="Notiz ${title.replace(/<[^>]*>/g,'')} öffnen" style="flex:1;min-width:0;cursor:pointer" onclick="noteModalOpen('${n.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();noteModalOpen('${n.id}')}"><div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</div><div style="font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px">${esc(preview)}</div></div>${actions(n)}</div>`;
+     if(layout==='kacheln')return `<div class="note-card ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}" style="${noteCardInlineStyle(n.color||'default')}min-height:115px;display:flex;flex-direction:column;gap:5px;cursor:pointer" onclick="noteModalOpen('${n.id}')"><div style="font-weight:600;font-size:14px">${title}</div><div style="font-size:12px;color:var(--text2);line-height:1.45;max-height:120px;overflow:hidden;white-space:pre-wrap">${esc(preview)}</div>${imageHtml(n)}<div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:5px"><span style="font-size:10px;color:var(--text3)">${date(n)}</span><span onclick="event.stopPropagation()">${actions(n)}</span></div></div>`;
+     return `<div class="note-card ${n.color||'default'}" id="note-card-${n.id}" data-note-id="${n.id}" style="${noteCardInlineStyle(n.color||'default')}cursor:pointer" onclick="noteModalOpen('${n.id}')" ${sort==='manual'?'draggable="true"':''}><div style="display:flex;align-items:center;gap:8px"><div class="note-card-title" style="flex:1;min-width:0;cursor:pointer;font-weight:600" onclick="noteModalOpen('${n.id}')">${title}</div><button type="button" aria-label="Notiz auf- oder zuklappen" style="border:0;background:transparent;color:var(--text2);font-size:20px;padding:2px 5px" onclick="event.stopPropagation();noteToggleExpand('${n.id}')">⌄</button></div><div id="note-body-${n.id}" style="display:${JSON.parse(localStorage.getItem('ob_note_expanded')||'{}')[n.id]===false?'none':'block'}">${content(n)}${imageHtml(n)}<div class="note-card-footer" style="display:flex;justify-content:space-between;align-items:center"><span class="note-card-date">${date(n)}</span>${actions(n)}</div></div></div>`;
+   }).join('');
+   if(sort==='manual'){grid.classList.add('sort-manual');if(typeof noteInitDragDrop==='function')noteInitDragDrop();}else grid.classList.remove('sort-manual');
+ };
+ window.noteToggleAllItems=function(id){const n=activeNotes().find(x=>x.id===id);if(!n)return;const items=Array.isArray(n.items)?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));if(!items.length)return;const nextDone=!items.every(x=>x.done);items.forEach(x=>x.done=nextDone);n.items=items;n.body=items.map(x=>(x.done?'[x] ':'[ ] ')+x.text).join('\n');n.updatedAt=new Date().toISOString();save('notizen');noteRender();};
+ window.noteToggleListItem=function(id,index,checked){const n=activeNotes().find(x=>x.id===id);if(!n)return;let items=Array.isArray(n.items)?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));if(!items[index])return;items[index].done=checked;n.items=items;n.body=items.map(x=>(x.done?'[x] ':'[ ] ')+x.text).join('\n');n.updatedAt=new Date().toISOString();save('notizen');noteRender();};
+ noteEnsureComposer();
+ // Keep the list's current vertical position when changing display mode.
+})();
+</script>
+
+
+<style id="onebook-v4314-note-new-button">
+/* V43.14: Neue-Notiz-Aktion auf Mobilgeräten klarer und präsenter */
+#module-notizen #note-new-btn{
+  min-height:46px!important;
+  padding:12px 20px!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  letter-spacing:.01em;
+  border-radius:15px!important;
+  box-shadow:0 4px 14px rgba(75,170,178,.22), inset 0 1px 0 rgba(255,255,255,.12)!important;
+  white-space:nowrap;
+}
+#module-notizen #note-new-btn:active{transform:translateY(1px);}
+@media(max-width:520px){
+  #module-notizen #note-new-btn{min-height:48px!important;padding:12px 19px!important;font-size:15.5px!important;}
+}
+</style>
+<style id="onebook-v4315-real-checklist-style">
+/* V43.37: Text-Schaltfläche vollständig anzeigen; kein versteckter Anfangsbuchstabe. */
+#module-notizen .note-compose-tools button{min-height:40px;padding:9px 14px;font-size:13px}
+#module-notizen .note-check-editor{display:grid;gap:8px;margin:10px 0 4px}
+#module-notizen .note-check-edit-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+#module-notizen .note-check-edit-row input[type=checkbox],#note-modal-list input[type=checkbox]{width:21px;height:21px;flex:0 0 21px;accent-color:var(--accent)}
+#module-notizen .note-check-edit-row input[type=text]{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:14px;padding:5px 2px}
+#module-notizen .note-check-edit-row input[type=checkbox]:checked+input{text-decoration:line-through;color:var(--text3)}
+#module-notizen .note-check-add{justify-self:start;margin-top:3px;border:1px dashed var(--border)!important;background:transparent!important}
+#note-modal-list{display:grid;gap:12px;padding:8px 0 16px}
+#note-modal-list label{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:1.5;color:var(--text);padding:4px 0}
+#note-modal-list label.done span{text-decoration:line-through;color:var(--text3)}
+</style>
+<script id="onebook-v4315-real-checklists">
+(()=>{
+ const $=id=>document.getElementById(id);
+ let rows=[], rowId=0;
+ const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const active=()=>noteGetActive();
+ function ensure(){
+   const tools=$('note-compose-tools'), body=$('note-body'); if(!tools||!body||$('note-check-editor'))return;
+   const list=$('note-type-list'), txt=$('note-type-text');
+   if(txt)txt.textContent='Text';
+   if(list)list.textContent='☑ Liste';
+   const editor=document.createElement('div');editor.id='note-check-editor';editor.className='note-check-editor';editor.style.display='none';
+   body.insertAdjacentElement('afterend',editor);
+   if(txt)txt.setAttribute('aria-label','Textnotiz auswählen');
+   if(list)list.setAttribute('aria-label','Checkliste auswählen');
+ }
+ function renderRows(){
+   const box=$('note-check-editor');if(!box)return;
+   box.innerHTML=rows.map((r,i)=>`<div class="note-check-edit-row"><input type="checkbox" ${r.done?'checked':''} aria-label="Punkt erledigt" onchange="noteChecklistEditToggle(${i},this.checked)"><input type="text" value="${esc(r.text)}" placeholder="Listenpunkt …" aria-label="Listenpunkt ${i+1}" oninput="noteChecklistEditText(${i},this.value)" onkeydown="noteChecklistEditKey(event,${i})"><button type="button" class="btn btn-cancel btn-sm" aria-label="Punkt entfernen" onclick="noteChecklistEditRemove(${i})">×</button></div>`).join('')+`<button type="button" class="btn btn-sm note-check-add" onclick="noteChecklistEditAdd()">＋ Punkt hinzufügen</button>`;
+ }
+ function syncBody(){const b=$('note-body');if(b)b.value=rows.map(r=>(r.done?'[x] ':'[ ] ')+r.text).join('\n');if(typeof noteUpdateCount==='function')noteUpdateCount();}
+ function setType(type){
+   ensure();window.__noteComposerType=type==='list'?'list':'text';
+   ['text','list'].forEach(t=>{const b=$('note-type-'+t);if(b)b.classList.toggle('active',t===window.__noteComposerType)});
+   const body=$('note-body'),box=$('note-check-editor');if(!body||!box)return;
+   const isList=window.__noteComposerType==='list';body.style.display=isList?'none':'';box.style.display=isList?'grid':'none';
+   body.placeholder='Notiz eingeben …';
+   if(isList){if(!rows.length){rows=(body.value||'').split(/\r?\n/).filter(x=>x.trim()).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));}if(!rows.length)rows=[{text:'',done:false}];renderRows();syncBody();}
+ }
+ function add(){rows.push({text:'',done:false});renderRows();const inputs=$('note-check-editor')?.querySelectorAll('input[type=text]');inputs?.[inputs.length-1]?.focus();}
+ window.noteChecklistEditToggle=(i,v)=>{if(rows[i])rows[i].done=!!v;syncBody()};
+ window.noteChecklistEditText=(i,v)=>{if(rows[i])rows[i].text=v;syncBody()};
+ window.noteChecklistEditRemove=i=>{rows.splice(i,1);if(!rows.length)rows.push({text:'',done:false});renderRows();syncBody()};
+ window.noteChecklistEditAdd=add;
+ window.noteChecklistEditKey=(e,i)=>{if(e.key==='Enter'){e.preventDefault();add()}};
+ const oldNew=window.noteNew,oldEdit=window.noteEdit,oldCancel=window.noteCancel;
+ window.noteComposerSetType=setType;
+ window.noteNew=function(){rows=[{text:'',done:false}];if(oldNew)oldNew();ensure();setType('text');};
+ window.noteEdit=function(id){const n=active().find(x=>x.id===id);if(!n)return;rows=Array.isArray(n.items)?n.items.map(x=>({text:x.text||'',done:!!x.done})):(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));if(!rows.length)rows=[{text:'',done:false}];if(oldEdit)oldEdit(id);ensure();setType(n.type==='list'?'list':'text');};
+ window.noteCancel=function(){if(oldCancel)oldCancel();rows=[];const b=$('note-body'),box=$('note-check-editor');if(b)b.style.display='';if(box)box.style.display='none';};
+ window.noteSave=function(){
+   const title=$('note-title').value.trim(),type=window.__noteComposerType||'text',color=$('note-color').value;
+   let body,items=[];
+   if(type==='list'){items=rows.map(r=>({text:String(r.text||'').trim(),done:!!r.done})).filter(r=>r.text);body=items.map(r=>(r.done?'[x] ':'[ ] ')+r.text).join('\n');}
+   else body=$('note-body').value.trim();
+   const images=window.__noteComposerGetImages?window.__noteComposerGetImages():[];
+   if(!title&&!body&&!images.length){showToast('Bitte Titel, Text oder Bild hinzufügen.','red');return;}
+   const now=new Date().toISOString(),notes=active();
+   if(noteEditingId){const i=notes.findIndex(n=>n.id===noteEditingId);if(i>=0)notes[i]={...notes[i],title,body,color,type,items,images:images.slice(),updatedAt:now};showToast('Notiz gespeichert ✓','green');}
+   else{notes.unshift({id:uid(),title,body,color,type,items,images:images.slice(),createdAt:now,updatedAt:now,shared:noteMode==='geteilt'});showToast(noteMode==='geteilt'?'Notiz geteilt ✓ 🌐':'Notiz erstellt ✓','green');}
+   noteEditingId=null;save('notizen');$('note-editor').style.display='none';rows=[];if(window.__noteComposerClearImages)window.__noteComposerClearImages();const box=$('note-check-editor');if(box)box.style.display='none';$('note-body').style.display='';noteRender();
+ };
+ // Checklisten bleiben auch in der großen Notizansicht echte, anklickbare Checkboxen.
+ const originalModalOpen=window.noteModalOpen;
+ window.noteModalOpen=function(id){
+   if(originalModalOpen)originalModalOpen(id);
+   const n=active().find(x=>x.id===id);if(!n)return;
+   const body=$('note-modal-body'),inner=$('note-modal-inner');
+   let list=$('note-modal-list');if(list)list.remove();
+   if(n.type==='list'){
+     body.style.display='none';list=document.createElement('div');list.id='note-modal-list';
+     const items=Array.isArray(n.items)?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));
+     const allDone=items.length>0&&items.every(it=>it.done);
+     list.innerHTML=`<div class="note-list-tools"><button type="button" class="note-list-bulk" onclick="noteModalToggleAllItems('${id}')">${allDone?'↶ Alle lösen':'✓ Alle abhaken'}</button></div>`+items.map((it,i)=>`<label class="${it.done?'done':''}"><input type="checkbox" ${it.done?'checked':''} onchange="noteModalChecklistToggle('${id}',${i},this.checked)"><span>${esc(it.text)}</span></label>`).join('');
+     body.insertAdjacentElement('beforebegin',list);
+   }else body.style.display='';
+   const oldImages=$('note-modal-images');if(oldImages)oldImages.remove();
+   if(Array.isArray(n.images)&&n.images.length){
+     const gallery=document.createElement('div');gallery.id='note-modal-images';gallery.className='note-modal-images';
+     const heading=document.createElement('div');heading.className='note-modal-images-title';heading.textContent=n.images.length===1?'Bild':'Bilder';gallery.appendChild(heading);
+     n.images.forEach((src,i)=>{if(typeof src!=='string'||!src.startsWith('data:image/'))return;const img=document.createElement('img');img.src=src;img.alt='Notizbild '+(i+1);img.loading='lazy';img.addEventListener('click',()=>noteImageLightbox(src));gallery.appendChild(img)});
+     if(gallery.querySelector('img'))body.insertAdjacentElement('afterend',gallery);
+   }
+ };
+ window.noteImageLightbox=function(src){const overlay=document.createElement('div');overlay.className='note-image-lightbox';overlay.innerHTML='<button type="button" aria-label="Bild schließen">×</button><img alt="Notizbild groß">';overlay.querySelector('img').src=src;overlay.querySelector('button').onclick=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.appendChild(overlay);};
+ window.noteModalToggleAllItems=function(id){const n=active().find(x=>x.id===id);if(!n)return;const items=Array.isArray(n.items)?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));if(!items.length)return;const nextDone=!items.every(x=>x.done);items.forEach(x=>x.done=nextDone);n.items=items;n.body=items.map(x=>(x.done?'[x] ':'[ ] ')+x.text).join('\n');n.updatedAt=new Date().toISOString();save('notizen');noteModalOpen(id);noteRender();};
+ window.noteModalChecklistToggle=function(id,index,checked){const n=active().find(x=>x.id===id);if(!n)return;let items=Array.isArray(n.items)?n.items:(n.body||'').split(/\r?\n/).filter(Boolean).map(x=>({text:x.replace(/^\[(x|X| )\]\s*/,''),done:/^\[(x|X)\]\s*/.test(x)}));if(!items[index])return;items[index].done=!!checked;n.items=items;n.body=items.map(x=>(x.done?'[x] ':'[ ] ')+x.text).join('\n');n.updatedAt=new Date().toISOString();save('notizen');const lab=$('note-modal-list')?.children[index];if(lab)lab.classList.toggle('done',!!checked);$('note-modal-save-btn').style.display='none';noteRender();};
+ const baseModalSave=window.noteModalSave;window.noteModalSave=function(){const n=active().find(x=>x.id===window._noteModalId||x.id===_noteModalId);if(n&&n.type==='list'){n.title=$('note-modal-title').value.trim();n.updatedAt=new Date().toISOString();save('notizen');window._noteModalDirty=false;$('note-modal-save-btn').style.display='none';showToast('💾 Gespeichert ✓','green');noteRender();}else if(baseModalSave)baseModalSave();};
+ // In list view the checkbox is independent of opening the note card.
+ ensure();
+})();
+</script>
+
+<style id="onebook-v4316-note-bulk-check">
+#module-notizen .note-list-tools{display:flex;justify-content:flex-end;margin:2px 0 7px}
+#module-notizen .note-list-bulk{border:1px solid var(--border);background:rgba(255,255,255,.025);color:var(--text3);border-radius:999px;padding:5px 10px;font-size:11px;line-height:1.2;min-height:28px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#module-notizen .note-list-bulk:active{background:var(--surface);color:var(--text);border-color:var(--accent)}
+#module-notizen #note-modal-list .note-list-tools{margin:0 0 12px}
+</style>
+
+
+
+<style id="onebook-v4339-keep-note-layout">
+/* Vollbild-Notiz: freie Google-Keep-artige Seite; Textfeld füllt den verfügbaren Raum. */
+#note-modal #note-modal-inner{
+  display:flex!important;flex-direction:column!important;
+  height:100vh!important;height:100dvh!important;min-height:0!important;
+  box-sizing:border-box!important;
+  padding-top:calc(24px + env(safe-area-inset-top, 0px))!important;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
+  padding-left:clamp(24px,5vw,36px)!important;
+  padding-right:clamp(24px,5vw,36px)!important;
+  overflow-y:auto!important;
+}
+#note-modal #note-modal-inner > div:first-child{flex:0 0 auto!important;margin-bottom:16px!important}
+#note-modal #note-modal-title,
+#note-modal #note-modal-body{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;background:transparent!important;
+}
+#note-modal #note-modal-title{
+  padding:4px 0 8px!important;margin:0!important;
+  font-family:'DM Sans',sans-serif!important;font-size:1.35rem!important;
+  line-height:1.35!important;font-weight:600!important;
+}
+#note-modal #note-modal-body{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;
+  padding:8px 0 12px!important;margin:0!important;
+  font-family:'DM Sans',sans-serif!important;font-size:16px!important;
+  line-height:1.65!important;resize:none!important;overflow-y:auto!important;
+}
+#note-modal #note-modal-date{
+  flex:0 0 auto!important;margin-top:auto!important;padding-top:12px!important;
+  padding-bottom:2px!important;font-size:11px!important;
+}
+</style>
+<script id="onebook-v4345-notes-onedrive-backup">
+(()=>{
+ const STATUS_ID='note-onedrive-status', BTN_ID='note-onedrive-backup-btn';
+ let backupTimer=null, backupRunning=false, backupAgain=false;
+ const status=(msg,ok=false)=>{const el=document.getElementById(STATUS_ID);if(el){el.textContent=msg;el.style.color=ok?'#28b889':'var(--text2)';}};
+ const escHtml=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const safeId=s=>String(s||'note').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,100)||'note';
+ const safeJson=o=>JSON.stringify(o).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ function noteHtml(note,scope){
+   const title=String(note.title||'Ohne Titel');
+   const body=String(note.body||'');
+   const items=Array.isArray(note.items)?note.items:[];
+   const list=note.type==='list'&&items.length?'<ul>'+items.map(x=>'<li style="'+(x.done?'text-decoration:line-through;color:#777;':'')+'">'+escHtml(x.text||'')+'</li>').join('')+'</ul>':'';
+   const text=note.type==='list'?'':body.split(/\r?\n/).map(escHtml).join('<br>');
+   const images=(Array.isArray(note.images)?note.images:[]).filter(x=>typeof x==='string'&&x.startsWith('data:image/')).map((x,i)=>'<img alt="Notizbild '+(i+1)+'" src="'+x+'" style="display:block;max-width:100%;height:auto;margin:14px 0;border-radius:8px;">').join('');
+   const payload=safeJson({schema:'onebook-note-backup-v1',scope,note});
+   return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(title)+'</title><style>body{font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;max-width:850px;margin:32px auto;padding:0 22px;color:#24242b;background:#fff}h1{font-size:25px;margin:0 0 22px} .meta{color:#777;font-size:12px;margin-top:28px;border-top:1px solid #ddd;padding-top:10px}li{margin:8px 0;white-space:pre-wrap}</style></head><body><h1>'+escHtml(title)+'</h1><main>'+text+list+images+'</main><div class="meta">OneBook · '+(scope==='shared'?'Geteilte Notiz':'Private Notiz')+' · Zuletzt geändert: '+escHtml(note.updatedAt||note.createdAt||'')+'</div><script type="application/json" id="onebook-note-data">'+payload+'</scr'+'ipt></body></html>';
+ }
+ async function ensureNotesFolder(){
+   const root=await odGraph('/me/drive/special/approot');
+   const list=async id=>(await odGraph('/me/drive/items/'+encodeURIComponent(id)+'/children?$select=id,name,folder&$top=200')).value||[];
+   let backup=(await list(root.id)).find(x=>x.name==='Sicherung'&&x.folder);
+   if(!backup)backup=await odGraph('/me/drive/items/'+encodeURIComponent(root.id)+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Sicherung',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+   let folder=(await list(backup.id)).find(x=>x.name==='Notizen'&&x.folder);
+   if(!folder)folder=await odGraph('/me/drive/items/'+encodeURIComponent(backup.id)+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Notizen',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+   return folder.id;
+ }
+ async function uploadNote(folderId,note,scope){
+   const id=safeId(note.id);
+   const name=(scope==='shared'?'geteilt_':'privat_')+id+'.html';
+   const blob=new Blob([noteHtml(note,scope)],{type:'text/html;charset=utf-8'});
+   const path='/me/drive/items/'+encodeURIComponent(folderId)+':/'+encodeURIComponent(name)+':/content';
+   return await odGraph(path,{method:'PUT',headers:{'Content-Type':'text/html; charset=utf-8'},body:blob});
+ }
+ function getNotesForBackup(){return {priv:Array.isArray(state.notes)?state.notes:[],shared:Array.isArray(state.sharedNotes)?state.sharedNotes:[]};}
+ window.noteBackupAllToOneDrive=async function(){
+   const btn=document.getElementById(BTN_ID);if(backupRunning)return;
+   if(!odClientId()){status('Bitte zuerst im Modul „Dokumente“ die Microsoft-Client-ID hinterlegen und OneDrive verbinden.');showToast('OneDrive ist noch nicht eingerichtet.','red');return;}
+   backupRunning=true;if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}
+   try{
+     const app=await odInit();if(!odAccount)odAccount=app.getAllAccounts()[0]||null;if(!odAccount)throw new Error('Bitte zuerst im Modul „Dokumente“ mit OneDrive verbinden.');
+     const folder=await ensureNotesFolder();const {priv,shared}=getNotesForBackup();const all=[...priv.map(n=>({n,scope:'private'})),...shared.map(n=>({n,scope:'shared'}))];
+     if(!all.length){status('Keine Notizen zum Sichern vorhanden.',true);showToast('Keine Notizen vorhanden.','');return;}
+     let done=0;for(const item of all){await uploadNote(folder,item.n,item.scope);done++;status(done+' von '+all.length+' Notizen gesichert …');}
+     const stamp=new Date().toLocaleString('de-DE');localStorage.setItem('ob_note_onedrive_last_backup_v1',new Date().toISOString());
+     status(done+' Notizen in OneDrive / OneBook / Notizen gesichert · '+stamp,true);showToast(done+' Notizen erfolgreich in OneDrive gesichert.','green');
+   }catch(e){console.error('OneBook OneDrive-Notizsicherung:',e);status('Sicherung nicht vollständig: '+(e.message||'Fehler')+' · Erneut versuchen.');showToast('Notizsicherung fehlgeschlagen: '+(e.message||'Fehler'),'red');}
+   finally{backupRunning=false;if(btn){btn.disabled=false;btn.textContent='☁️ Alle Notizen sichern';}}
+ };
+ async function backupChangedNotes(){
+   if(backupRunning){backupAgain=true;return;}if(!odClientId())return;
+   try{const app=await odInit();if(!odAccount)odAccount=app.getAllAccounts()[0]||null;if(!odAccount)return;
+     backupRunning=true;const folder=await ensureNotesFolder();const {priv,shared}=getNotesForBackup();
+     for(const n of priv)await uploadNote(folder,n,'private');
+     for(const n of shared)await uploadNote(folder,n,'shared');
+     localStorage.setItem('ob_note_onedrive_last_backup_v1',new Date().toISOString());status('Automatisch gesichert · '+(priv.length+shared.length)+' Notizen',true);
+   }catch(e){console.warn('Automatische OneDrive-Notizsicherung pausiert:',e);status('OneDrive-Sicherung wartet auf Verbindung. OneBook speichert deine Notizen weiterhin normal.');}
+   finally{backupRunning=false;if(backupAgain){backupAgain=false;scheduleBackup();}}
+ }
+ function scheduleBackup(){clearTimeout(backupTimer);backupTimer=setTimeout(backupChangedNotes,1800);}
+ if(typeof window.save==='function'){const originalSave=window.save;window.save=function(modKey){const result=originalSave.apply(this,arguments);if(modKey==='notizen'||modKey==='sharedNotes')scheduleBackup();return result;};}
+ if(typeof window.odSignIn==='function'){const originalSignIn=window.odSignIn;window.odSignIn=async function(){const result=await originalSignIn.apply(this,arguments);scheduleBackup();return result;};}
+ window.addEventListener('online',scheduleBackup);
+ if(odClientId())setTimeout(scheduleBackup,5000);
+ const last=localStorage.getItem('ob_note_onedrive_last_backup_v1');if(last)status('Letzte Sicherung: '+new Date(last).toLocaleString('de-DE'));
+})();
+
+</script>
 </body>
 <footer style="text-align:center;padding:6px 0 8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.5px;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);z-index:90;">
   © 2026 C.&#8202;Flac · OneBook
@@ -15042,6 +15630,44 @@ function quickAddSave() {
     }, 1200);
   });
 
+})();
+</script>
+<script id="onebook-v4346-full-onedrive-backup">
+(()=>{
+ 'use strict';
+ const LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaubShared:'Urlaub – geteilt',urlaubPrivat:'Urlaub – privat',einkauf:'Einkauf',sharedNotes:'Notizen – geteilt',todo:'Aufgaben',notizen:'Notizen – privat',documents:'Dokumentenverwaltung',vertraege:'Verträge – privat',vertraegeShared:'Verträge – geteilt',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto – privat',spkShared:'Sparkonto – geteilt',kalender:'Kalender',tagebuch:'Tageslogbuch',sparziel:'Sparziele'};
+ const ROOT='Sicherung'; let busy=false,timer=null,lastRun=''; const pendingModules=new Set();
+ const el=(id)=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0')+'-'+String(d.getSeconds()).padStart(2,'0')};
+ function setStatus(s,good=false){const x=el('ob-fullbackup-status');if(x){x.textContent=s;x.style.color=good?'#25a879':'var(--text2)';}}
+ async function children(id){let url='/me/drive/items/'+encodeURIComponent(id)+'/children?$select=id,name,folder&$top=200',all=[];while(url){const j=await odGraph(url);all.push(...(j.value||[]));url=j['@odata.nextLink']?j['@odata.nextLink'].replace('https://graph.microsoft.com/v1.0',''):null;}return all;}
+ async function folder(parent,name){const found=(await children(parent)).find(x=>x.folder&&x.name===name);if(found)return found.id;try{return (await odGraph('/me/drive/items/'+encodeURIComponent(parent)+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,folder:{},'@microsoft.graph.conflictBehavior':'fail'})})).id;}catch(e){if(e.status===409){return (await children(parent)).find(x=>x.folder&&x.name===name)?.id||(()=>{throw e})();}throw e;}}
+ async function putFile(folderId,name,content,mime){const blob=content instanceof Blob?content:new Blob([content],{type:mime});const encoded=encodeURIComponent(name);if(blob.size<=3500000){return await odGraph('/me/drive/items/'+encodeURIComponent(folderId)+':/'+encoded+':/content',{method:'PUT',headers:{'Content-Type':mime},body:blob});}
+   const session=await odGraph('/me/drive/items/'+encodeURIComponent(folderId)+':/'+encoded+':/createUploadSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'rename',name}})});
+   const chunk=327680,buf=await blob.arrayBuffer();for(let start=0;start<buf.byteLength;start+=chunk){const end=Math.min(start+chunk,buf.byteLength)-1;const r=await fetch(session.uploadUrl,{method:'PUT',headers:{'Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${buf.byteLength}`},body:buf.slice(start,end+1)});if(!r.ok){let msg='Uploadfehler '+r.status;try{msg=(await r.json()).error?.message||msg}catch(_){}throw new Error(msg);}}return true;
+ }
+ function pretty(v){return JSON.stringify(v,null,2);}
+ function renderValue(v,depth=0){if(v===null||v===undefined)return '<span class="nil">—</span>';if(typeof v==='boolean')return v?'Ja':'Nein';if(typeof v==='number')return esc(v);if(typeof v==='string'){if(/^data:image\//i.test(v))return '<em>Bilddaten enthalten (als Datenwert gesichert)</em>';return esc(v).replace(/\n/g,'<br>');}if(Array.isArray(v)){if(!v.length)return '<em>Keine Einträge</em>';return '<ol>'+v.map(x=>'<li>'+renderValue(x,depth+1)+'</li>').join('')+'</ol>';}if(typeof v==='object'){const keys=Object.keys(v);if(!keys.length)return '<em>Leer</em>';return '<dl>'+keys.map(k=>'<dt>'+esc(k)+'</dt><dd>'+renderValue(v[k],depth+1)+'</dd>').join('')+'</dl>';}return esc(v);}
+ function makeHtml(label,modKey,payload,when){const count=Array.isArray(payload)?payload.length:(payload&&typeof payload==='object'?Object.keys(payload).length:0);return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(label)+' – OneBook Sicherung</title><style>body{font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;max-width:980px;margin:28px auto;padding:0 20px;color:#24242b;background:#fff}h1{font-size:25px;margin-bottom:4px}h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid #ddd;padding-bottom:5px}.meta{color:#666;font-size:12px;margin-bottom:24px}dl{display:grid;grid-template-columns:minmax(110px,220px) 1fr;gap:4px 14px;margin:8px 0 18px}dt{font-weight:650;color:#555;overflow-wrap:anywhere}dd{margin:0;overflow-wrap:anywhere}li{margin:7px 0;overflow-wrap:anywhere}ol{padding-left:22px}.nil,em{color:#777}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h1>'+esc(label)+'</h1><div class="meta">OneBook · Modul: '+esc(modKey)+' · Sicherungszeitpunkt: '+esc(when)+' · '+count+' Datenelemente auf oberster Ebene</div><h2>Lesbare Übersicht</h2>'+renderValue(payload)+'<h2>Hinweis zur Wiederherstellung</h2><p>Die zugehörige JSON-Datei im selben Modulordner enthält die strukturierten Sicherungsdaten. Diese HTML-Datei dient der lesbaren Ansicht.</p></body></html>';}
+ function modulePayload(k){if(typeof fbLocalPayload==='function')return fbLocalPayload(k);const sk=MOD_STATE_KEYS[k];return sk?state[sk]:null;}
+ async function doBackup(keys,full){if(busy)return;busy=true;const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;
+   try{const root=await odGraph('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v1',createdAt:new Date().toISOString(),appVersion:'43.46',backupType:full?'Vollständige Sicherung':'Modul-Sicherung',modules:[],notes:'JSON-Dateien enthalten strukturierte Daten; HTML-Dateien sind für die lesbare Ansicht.'};
+    for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};const json=pretty(envelope);await putFile(fid,'OneBook_'+k+'_'+fileStamp+'.json',json,'application/json;charset=utf-8');await putFile(fid,'OneBook_'+k+'_'+fileStamp+'.html',makeHtml(label,k,payload,when),'text/html;charset=utf-8');manifest.modules.push({key:k,label,status:'gesichert',jsonBytes:new Blob([json]).size,folder:label});}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.46',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
+    await putFile(rootId,'Sicherungsprotokoll_'+fileStamp+'.json',pretty(manifest),'application/json;charset=utf-8');await putFile(rootId,'Sicherungsprotokoll_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>OneBook – Sicherungsprotokoll</h1><p>'+esc(when)+'</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>','text/html;charset=utf-8');
+    lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}setStatus('✓ '+keys.length+' Module erfolgreich in OneDrive / Apps / OneBook / Sicherung gesichert · '+when,true);if(typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen.','green');
+   }catch(e){console.error('OneBook Gesamtsicherung:',e);setStatus('Sicherung fehlgeschlagen: '+(e.message||'Unbekannter Fehler')+'. Bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');}
+   finally{busy=false;if(btn){btn.disabled=false;btn.textContent='☁️ Alle Module jetzt sichern';}if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}}
+ }
+ function allKeys(){return Object.keys(MOD_STATE_KEYS).filter(k=>k!=='urlaub');}
+ window.oneBookBackupAllToOneDrive=()=>doBackup(allKeys(),true);
+ function scheduleModule(k){if(!LABELS[k]||!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
+ function flushPendingModules(){if(!pendingModules.size)return;if(busy){timer=setTimeout(flushPendingModules,3000);return;}const keys=[...pendingModules];pendingModules.clear();doBackup(keys,false).finally(()=>{if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}});}
+ function mount(){if(el('ob-fullbackup-panel'))return;const box=document.createElement('section');box.id='ob-fullbackup-panel';box.style.cssText='position:fixed;right:12px;bottom:82px;z-index:1200;width:min(340px,calc(100vw - 24px));padding:13px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 8px 30px rgba(0,0,0,.24);';box.innerHTML='<div style="font-weight:700;font-size:14px;margin-bottom:5px">☁️ OneDrive-Notfallsicherung</div><div style="font-size:12px;color:var(--text2);line-height:1.45;margin-bottom:10px">Sichert alle OneBook-Module als lesbare HTML-Dateien und strukturierte JSON-Dateien. Zusätzlich wird eine vollständige Gesamtsicherung erstellt.</div><button id="ob-fullbackup-btn" style="width:100%;border:0;border-radius:10px;padding:11px;background:var(--accent);color:var(--header-text,#fff);font-weight:700;cursor:pointer" onclick="oneBookBackupAllToOneDrive()">☁️ Alle Module jetzt sichern</button><div id="ob-fullbackup-status" role="status" style="font-size:11px;line-height:1.4;margin-top:8px">OneDrive wird über die bestehende Verbindung im Dokumente-Modul verwendet.</div>';document.body.appendChild(box);const last=localStorage.getItem('ob_full_onedrive_backup_last_v1');if(last)setStatus('Letzte erfolgreiche Gesamtsicherung: '+new Date(last).toLocaleString('de-DE'));}
+ if(typeof window.save==='function'){const original=window.save;window.save=function(modKey){const r=original.apply(this,arguments);if(modKey)scheduleModule(modKey);return r;};}
+ if(typeof window.odSignIn==='function'){const old=window.odSignIn;window.odSignIn=async function(){const r=await old.apply(this,arguments);setStatus('OneDrive verbunden. Du kannst jetzt alle Module sichern.',true);return r;};}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script>
 </html>
@@ -17366,14 +17992,18 @@ window.addEventListener('load', () => {
 .inv-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:19px}.inv-eyebrow{font:600 10px 'DM Mono',monospace;letter-spacing:1.3px;color:var(--text3)}.inv-head h2{font:700 1.5rem 'Fraunces',serif;color:var(--accent);margin:4px 0}.inv-head p{font-size:13px;line-height:1.5;color:var(--text3);margin:0}.inv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.inv-stat{background:linear-gradient(145deg,var(--surface),var(--bg));border:1px solid var(--border);border-radius:16px;padding:15px;min-width:0;box-shadow:0 3px 12px rgba(0,0,0,.08)}.inv-stat small{display:block;color:var(--text3);font-size:11px;line-height:1.4;min-height:29px;margin-bottom:5px}.inv-stat strong{display:block;color:var(--text);font:700 clamp(13px,2vw,17px) 'DM Mono',monospace;white-space:nowrap}.inv-toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.inv-toolbar input,.inv-toolbar select,.inv-fields input,.inv-fields select,.inv-fields textarea{box-sizing:border-box;min-width:0;width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:46px}.inv-toolbar input{flex:1}.inv-toolbar select{max-width:220px;flex:1 1 155px}.inv-toolbar #inv-sort{max-width:220px}@media(max-width:560px){.inv-toolbar input,.inv-toolbar select{max-width:none;flex:1 1 100%}}.inv-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.inv-card{background:linear-gradient(145deg,var(--surface),var(--bg));border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow)}.inv-card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.inv-card h3{margin:0;color:var(--text);font:700 17px 'Fraunces',serif;line-height:1.35}.inv-meta{font-size:12px;color:var(--text3);line-height:1.7;margin-top:9px}.inv-price{font:700 16px 'DM Mono',monospace;color:var(--accent);white-space:nowrap}.inv-badge{font-size:10px;padding:4px 7px;border-radius:20px;background:var(--surface2);color:var(--text2);white-space:nowrap}.inv-warn{color:var(--red);font-weight:700}.inv-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}.inv-actions button{font-size:11px}.inv-empty{text-align:center;padding:38px 18px;border:1px dashed var(--border);border-radius:18px;color:var(--text3);grid-column:1/-1}.inv-form{margin:18px 0 22px;padding:22px;background:linear-gradient(155deg,var(--surface),var(--bg));border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.16)}.inv-form-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}.inv-form-head h3{font:700 20px 'Fraunces',serif;color:var(--text);margin:0 0 5px}.inv-form-head p{font-size:12px;color:var(--text3);margin:0}.inv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 16px}.inv-fields label{font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:8px;min-width:0}.inv-fields input,.inv-fields select,.inv-fields textarea{background:var(--surface);border-radius:12px;padding:13px 14px}.inv-fields textarea{min-height:82px;resize:vertical}.inv-fields input:focus,.inv-fields select:focus,.inv-fields textarea:focus,.inv-toolbar input:focus,.inv-toolbar select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}.inv-wide{grid-column:1/-1}.inv-form-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap}.inv-form-foot .btn{min-width:124px;min-height:44px}@media(max-width:600px){.inv-head{gap:12px;margin-bottom:17px}.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.inv-stat{padding:13px}.inv-stat:last-child{grid-column:1/-1}.inv-toolbar{flex-direction:column;gap:9px}.inv-toolbar select{max-width:none}.inv-fields{grid-template-columns:1fr;gap:15px}.inv-wide{grid-column:auto}.inv-head .btn{width:100%}.inv-form{margin:16px 0 21px;padding:18px 16px;border-radius:18px}.inv-form-head{margin-bottom:17px;padding-bottom:13px}.inv-fields input,.inv-fields select,.inv-fields textarea{min-height:48px}.inv-form-foot{display:grid;grid-template-columns:1fr 1fr}.inv-form-foot .btn{width:100%;min-width:0}.inv-card{padding:16px}.inv-card-top{gap:8px}.inv-price{font-size:15px}}
 </style>
 <div id="module-portfolio" style="display:none">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
     <h2 style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--accent);">📈 Portfolio</h2>
     <button class="btn btn-primary btn-sm" onclick="pfShowAddForm()">+ Position hinzufügen</button>
   </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;">
+    <div><div style="font-size:12px;font-weight:700;color:var(--text);">Anzeigewährung</div><div id="pf-currency-hint" style="font-size:10px;color:var(--text3);">Kurse und Portfolio-Werte umgerechnet</div></div>
+    <div style="display:flex;gap:5px;"><button id="pf-currency-eur" class="btn btn-sm" onclick="pfSetDisplayCurrency('EUR')">€ EUR</button><button id="pf-currency-usd" class="btn btn-sm" onclick="pfSetDisplayCurrency('USD')">$ USD</button></div>
+  </div>
   <!-- Sortierung -->
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+  <div class="pf-sort-wrap" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
     <span style="font-size:11px;color:var(--text3);white-space:nowrap;">Sortieren:</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <div class="pf-sort-layout" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:1 1 100%;width:100%;min-width:0;">
       <button id="pf-sort-default" onclick="pfSetSort('default')" class="pf-sort-btn pf-sort-active">Reihenfolge</button>
       <button id="pf-sort-value" onclick="pfSetSort('value')" class="pf-sort-btn">Wert ↓</button>
       <button id="pf-sort-pl" onclick="pfSetSort('pl')" class="pf-sort-btn">Gewinn % ↓</button>
@@ -17381,6 +18011,10 @@ window.addEventListener('load', () => {
       <button id="pf-sort-invested" onclick="pfSetSort('invested')" class="pf-sort-btn">Investiert ↓</button>
     </div>
   </div>
+  <style>
+    .pf-sort-layout .pf-sort-btn{box-sizing:border-box;min-width:0;width:100%;padding:7px 3px;font-size:clamp(9px,2.6vw,11px);letter-spacing:-.25px;white-space:nowrap;text-align:center;}
+    @media(min-width:560px){.pf-sort-wrap{flex-wrap:nowrap!important}.pf-sort-layout{flex:1 1 auto!important}.pf-sort-layout .pf-sort-btn{font-size:10px;padding:7px 6px;}}
+  </style>
   <div id="pf-summary" style="display:none;margin-bottom:16px;">
     <div class="stats-row" style="grid-template-columns:repeat(2,1fr);">
       <div class="stat-card green" style="grid-column:1/-1;">
@@ -17444,6 +18078,24 @@ window.addEventListener('load', () => {
   </div>
   <div id="pf-update-time" style="text-align:center;font-size:10px;color:var(--text3);margin-top:12px;padding-bottom:4px;"></div>
 
+  <section id="pf-market-explorer" style="margin:18px 0 16px;padding:15px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;">
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;">🔎 Kurse entdecken</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">Kurse ansehen, ohne sie zur Watchlist oder zum Portfolio hinzuzufügen.</div>
+    <div style="display:flex;gap:7px;position:relative;">
+      <input id="pf-market-search" type="search" placeholder="Aktie, ETF, Krypto oder Edelmetall suchen …" autocomplete="off" style="flex:1;min-width:0;padding:11px 12px;border:1.5px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font-size:13px;" oninput="pfMarketSearch(this.value)" onkeydown="if(event.key==='Enter'){pfMarketSearch(this.value,true);event.preventDefault();}">
+      <button class="btn btn-primary" onclick="pfMarketSearch(document.getElementById('pf-market-search').value,true)" style="padding:8px 13px;">Suchen</button>
+      <div id="pf-market-suggestions" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1005;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.2);max-height:250px;overflow:auto;"></div>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px;">Die Suche verändert weder Watchlist noch Portfolio.</div>
+  </section>
+  <section id="pf-favorites-panel" style="margin:0 0 16px;padding:15px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+      <div style="font-size:14px;font-weight:700;color:var(--text);">⭐ Portfolio-Favoriten</div>
+      <span style="font-size:10px;color:var(--text3);">Nur im Portfolio · nicht im Dashboard</span>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">Deine Favoriten mit aktuellem Kurs und Veränderung der letzten 24 Stunden. Nur im Portfolio sichtbar.</div>
+    <div id="pf-favorites-list" style="display:flex;flex-direction:column;gap:7px;margin-top:12px;"></div>
+  </section>
   <div style="margin:16px 0 0;padding:14px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);">
     <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;">👁 Dashboard-Watchlist</div>
     <div id="wl-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:24px;"></div>
@@ -17455,6 +18107,34 @@ window.addEventListener('load', () => {
       <div id="wl-sug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:200px;overflow-y:auto;margin-top:2px;"></div>
     </div>
     <div style="font-size:11px;color:var(--text3);margin-top:8px;">Symbole hier hinzufügen → erscheinen als Kacheln im Dashboard</div>
+  </div>
+  <div style="padding-bottom:20px;"></div>
+  <div id="pf-chart-modal" style="display:none;position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.62);padding: max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));overflow:auto;box-sizing:border-box;" role="dialog" aria-modal="true" aria-label="Kursdetails" onclick="if(event.target===this)pfCloseChart()">
+    <section style="max-width:760px;margin:0 auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="min-width:0;"><div id="pf-chart-name" style="font-weight:700;font-size:17px;overflow-wrap:anywhere;">Kursdetails</div><div id="pf-chart-symbol" style="font:11px 'DM Mono',monospace;color:var(--text3);margin-top:3px;"></div></div><button onclick="pfCloseChart()" aria-label="Schließen" style="border:0;background:var(--surface2);color:var(--text);border-radius:10px;width:36px;height:36px;font-size:20px;">×</button></div>
+      <div style="margin:16px 0 3px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><strong id="pf-chart-price" style="font:700 clamp(25px,6vw,34px) 'DM Mono',monospace;">—</strong><span id="pf-chart-change" style="font-size:13px;font-weight:700;"></span></div>
+      <div id="pf-chart-updated" style="font-size:10px;color:var(--text3);margin-bottom:12px;">Daten werden geladen …</div>
+      <div id="pf-chart-periods" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px;">
+        <button data-period="1d" onclick="pfChartPeriod('1d')" class="pf-period-btn">1T</button><button data-period="3d" onclick="pfChartPeriod('3d')" class="pf-period-btn">3T</button><button data-period="7d" onclick="pfChartPeriod('7d')" class="pf-period-btn">7T</button><button data-period="30d" onclick="pfChartPeriod('30d')" class="pf-period-btn">30T</button><button data-period="90d" onclick="pfChartPeriod('90d')" class="pf-period-btn">90T</button><button data-period="1y" onclick="pfChartPeriod('1y')" class="pf-period-btn">1J</button><button data-period="max" onclick="pfChartPeriod('max')" class="pf-period-btn">Max</button>
+      </div>
+      <style>.pf-period-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:9px;padding:9px 2px;font-size:11px;font-weight:700;cursor:pointer}.pf-period-btn.active{background:var(--accent);border-color:var(--accent);color:var(--header-text,#fff)}#pf-chart-canvas{display:block;width:100%;height:250px;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}#pf-chart-readout{display:none;margin:0 0 7px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);font:11px 'DM Mono',monospace;color:var(--text);text-align:center;min-height:18px}.pf-chart-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.pf-chart-stat{background:var(--surface2);border-radius:10px;padding:10px}.pf-chart-stat small{display:block;color:var(--text3);font-size:10px;margin-bottom:4px}.pf-chart-stat b{font:600 13px 'DM Mono',monospace;color:var(--text)}@media(max-width:390px){#pf-chart-periods{gap:3px}.pf-period-btn{font-size:10px}.pf-chart-stats{gap:6px}}</style>
+      <style>
+.pf-chart-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.pf-chart-source{font-size:10px;color:var(--text3);min-height:12px}
+.pf-chart-portfolio-cta{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid rgba(91,190,184,.75);border-radius:14px;background:linear-gradient(110deg,rgba(64,171,166,.28),rgba(64,171,166,.12));color:var(--text);text-align:left;cursor:pointer;box-shadow:0 5px 18px rgba(48,164,159,.14);transition:transform .15s ease,box-shadow .15s ease}
+.pf-chart-portfolio-cta:active{transform:scale(.985);box-shadow:0 2px 8px rgba(48,164,159,.12)}
+.pf-chart-cta-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:var(--accent);color:#fff;font-size:23px;font-weight:700}
+.pf-chart-cta-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.pf-chart-cta-copy strong{font-size:14px;font-weight:750;letter-spacing:.1px}
+.pf-chart-cta-copy small{font-size:10px;color:var(--text3);font-weight:500}
+.pf-chart-cta-arrow{font-size:27px;line-height:1;color:var(--accent);padding:0 3px}
+.pf-chart-list-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(hover:hover){.pf-chart-portfolio-cta:hover{box-shadow:0 7px 22px rgba(48,164,159,.22);border-color:var(--accent)}}
+</style>
+      <div id="pf-chart-status" style="font-size:12px;color:var(--text3);text-align:center;padding:8px;">Verlauf wird geladen …</div><div id="pf-chart-readout" aria-live="polite"></div><canvas id="pf-chart-canvas" width="700" height="300" style="display:none" aria-label="Interaktiver Kursverlauf. Mit dem Finger über den Chart bewegen, um Kurs und Zeitpunkt zu sehen."></canvas>
+      <div class="pf-chart-stats"><div class="pf-chart-stat"><small>Hoch im Zeitraum</small><b id="pf-chart-high">—</b></div><div class="pf-chart-stat"><small>Tief im Zeitraum</small><b id="pf-chart-low">—</b></div><div class="pf-chart-stat"><small>Eröffnung / Start</small><b id="pf-chart-start">—</b></div><div class="pf-chart-stat"><small>Veränderung Zeitraum</small><b id="pf-chart-period-change">—</b></div></div>
+      <div class="pf-chart-actions"><span id="pf-chart-source" class="pf-chart-source"></span><button id="pf-chart-go-portfolio" class="pf-chart-portfolio-cta" type="button" onclick="pfChartGoPortfolio()"><span class="pf-chart-cta-icon">↗</span><span class="pf-chart-cta-copy"><strong>Zum Portfolio</strong><small>Portfolio öffnen und Wert ansehen</small></span><span class="pf-chart-cta-arrow">›</span></button><div class="pf-chart-list-actions"><button id="pf-chart-add-watch" class="btn btn-sm" onclick="pfChartAddWatchlist()">＋ Zur Watchlist</button><button id="pf-chart-add-fav" class="btn btn-sm" onclick="pfChartToggleFavorite()">☆ Zu Favoriten</button></div></div>
+    </section>
   </div>
   <div style="padding-bottom:20px;"></div>
 </div>
@@ -17613,45 +18293,317 @@ window.pfDel=function(id){
     pfRender();
   });
 };
-window.pfFetch=async function(){
-  var positions=getPf(); if(!positions.length) return;
-  var cryptos=positions.filter(function(p){return p.type==='crypto';}).map(function(p){return p.symbol.toLowerCase();});
-  var others=positions.filter(function(p){return p.type!=='crypto';}).map(function(p){return p.symbol;});
-  if(cryptos.length){
+// ==================== ZENTRALE, ROBUSTE KURSVERSORGUNG ====================
+// Ein gemeinsamer Abruf fuer Portfolio, Favoriten und Watchlist. Letzte gueltige
+// Kurse bleiben bei temporaeren API-/Netzwerkfehlern sichtbar.
+window.pfQuoteCache=window.pfQuoteCache||Object.create(null);
+(function(){
+  try{
+    var saved=JSON.parse(localStorage.getItem('onebook_quote_cache_v2')||'{}');
+    Object.keys(saved).forEach(function(k){if(saved[k]&&isFinite(saved[k].price))window.pfQuoteCache[k]=saved[k];});
+  }catch(e){}
+})();
+function pfQuoteSave(){try{localStorage.setItem('onebook_quote_cache_v2',JSON.stringify(window.pfQuoteCache));}catch(e){}}
+function pfQuoteSet(sym,q){
+  if(!q||!isFinite(Number(q.price))||Number(q.price)<=0)return null;
+  var entry={price:Number(q.price),chg:isFinite(Number(q.chg))?Number(q.chg):0,cur:q.cur||'USD',source:q.source||'Kursanbieter',updatedAt:Date.now(),isCached:false};
+  window.pfQuoteCache[String(sym).toUpperCase()]=entry;
+  if(window.pfCache)window.pfCache[String(sym).toUpperCase()]=entry;
+  if(window.wlCache)window.wlCache[String(sym).toUpperCase()]=entry;
+  pfQuoteSave();return entry;
+}
+function pfQuoteCached(sym){return window.pfQuoteCache[String(sym).toUpperCase()]||window.pfCache&&window.pfCache[String(sym).toUpperCase()]||window.wlCache&&window.wlCache[String(sym).toUpperCase()]||null;}
+function pfQuoteAgeLabel(q){if(!q||!q.updatedAt)return 'Noch keine Kursdaten';var mins=Math.max(0,Math.floor((Date.now()-q.updatedAt)/60000));if(mins<1)return q.isCached?'Gespeichert · gerade aktualisiert':'Live abgerufen';if(mins<60)return (q.isCached?'Cache · ':'Abgerufen · ')+mins+' Min. alt';var h=Math.floor(mins/60);if(h<24)return (q.isCached?'Cache · ':'Abgerufen · ')+h+' Std. alt';return (q.isCached?'Cache · ':'Abgerufen · ')+Math.floor(h/24)+' Tg. alt';}
+function pfQuoteType(sym,preferred){
+  if(preferred)return preferred;
+  var s=String(sym).toUpperCase();
+  if(PF_ID_MAP[s.toLowerCase()])return 'crypto';
+  var found=null;['stock','etf','metal'].some(function(t){var x=(PF_STATIC[t]||[]).find(function(v){return v.s.toUpperCase()===s;});if(x){found=t;return true;}return false;});
+  return found||'stock';
+}
+function pfQuoteFetchJson(url,timeout){
+  var ms=timeout||5500;
+  return fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(ms)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+}
+// Yahoo wird ohne Anmeldung genutzt. Pro Symbol werden nur wenige, gestaffelte
+// Proxy-Wege probiert: das schont kostenlose Dienste und vermeidet Request-Stürme.
+async function pfQuoteYahoo(sym){
+  var path='/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=5d';
+  var target='https://query1.finance.yahoo.com'+path;
+  var target2='https://query2.finance.yahoo.com'+path;
+  var enc=encodeURIComponent(target),enc2=encodeURIComponent(target2);
+  var urls=[
+    'https://proxy.cors.dev/'+target,
+    'https://corsproxy.io/?url='+enc,
+    'https://api.allorigins.win/raw?url='+enc,
+    'https://proxy.cors.dev/'+target2,
+    'https://corsproxy.io/?url='+enc2
+  ];
+  var lastError=null;
+  for(var i=0;i<urls.length;i++){
     try{
-      var ids=cryptos.map(function(s){return PF_ID_MAP[s]||s;}).join(',');
-      var r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=eur&include_24hr_change=true');
-      if(r.ok){var d=await r.json();cryptos.forEach(function(sym){var id=PF_ID_MAP[sym]||sym;if(d[id])pfCache[sym.toUpperCase()]={price:d[id].eur,chg:d[id].eur_24h_change||0,cur:'EUR'};});}
-    }catch(e){}
+      var d=await pfQuoteFetchJson(urls[i],5500);
+      var result=d&&d.chart&&d.chart.result&&d.chart.result[0];
+      if(!result)throw new Error('Keine Yahoo-Kursdaten');
+      var m=result.meta||{}, q=result.indicators&&result.indicators.quote&&result.indicators.quote[0]||{};
+      var closes=(q.close||[]).filter(function(v){return v!=null&&isFinite(Number(v));});
+      var p=Number(m.regularMarketPrice||m.postMarketPrice||m.preMarketPrice||m.previousClose||closes[closes.length-1]);
+      var prev=Number(m.chartPreviousClose||m.previousClose||(closes.length>1?closes[closes.length-2]:p));
+      if(!isFinite(p)||p<=0)throw new Error('Kurs fehlt');
+      return{price:p,chg:prev>0?(p-prev)/prev*100:0,cur:m.currency||'USD',source:'Yahoo Finance'};
+    }catch(e){lastError=e;}
   }
-  for(var i=0;i<others.length;i++){
-    var sym=others[i]; var loaded=false;
-    try{
-      var yUrl='https://query2.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d';
-      var r2=await fetch('https://corsproxy.io/?'+encodeURIComponent(yUrl),{signal:AbortSignal.timeout(5000)});
-      if(r2.ok){var d2=await r2.json();var meta=d2&&d2.chart&&d2.chart.result&&d2.chart.result[0]&&d2.chart.result[0].meta;if(meta){var p=meta.regularMarketPrice||meta.previousClose;var pv=meta.previousClose||p;if(p){pfCache[sym]={price:p,chg:pv&&pv!==p?((p-pv)/pv)*100:0,cur:meta.currency||'USD'};loaded=true;}}}
-    }catch(e){}
-    if(!loaded) try{
-      var yUrl2='https://query1.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d';
-      var r3=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(yUrl2),{signal:AbortSignal.timeout(6000)});
-      if(r3.ok){var d3=await r3.json();var meta2=d3&&d3.chart&&d3.chart.result&&d3.chart.result[0]&&d3.chart.result[0].meta;if(meta2){var p2=meta2.regularMarketPrice||meta2.previousClose;var pv2=meta2.previousClose||p2;if(p2){pfCache[sym]={price:p2,chg:pv2&&pv2!==p2?((p2-pv2)/pv2)*100:0,cur:meta2.currency||'USD'};loaded=true;}}}
-    }catch(e){}
-    if(!loaded) try{
-      var yUrl3='https://query2.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d';
-      var r4=await fetch('https://thingproxy.freeboard.io/fetch/'+yUrl3,{signal:AbortSignal.timeout(6000)});
-      if(r4.ok){var d4=await r4.json();var meta3=d4&&d4.chart&&d4.chart.result&&d4.chart.result[0]&&d4.chart.result[0].meta;if(meta3){var p3=meta3.regularMarketPrice||meta3.previousClose;var pv3=meta3.previousClose||p3;if(p3){pfCache[sym]={price:p3,chg:pv3&&pv3!==p3?((p3-pv3)/pv3)*100:0,cur:meta3.currency||'USD'};loaded=true;}}}
-    }catch(e){}
-    if(!loaded) try{
-      var yUrl4='https://query1.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d';
-      var r5=await fetch('https://corsproxy.io/?url='+encodeURIComponent(yUrl4),{signal:AbortSignal.timeout(6000)});
-      if(r5.ok){var d5=await r5.json();var meta4=d5&&d5.chart&&d5.chart.result&&d5.chart.result[0]&&d5.chart.result[0].meta;if(meta4){var p4=meta4.regularMarketPrice||meta4.previousClose;var pv4=meta4.previousClose||p4;if(p4)pfCache[sym]={price:p4,chg:pv4&&pv4!==p4?((p4-pv4)/pv4)*100:0,cur:meta4.currency||'USD'};}}
-    }catch(e){}
+  throw lastError||new Error('Yahoo Finance derzeit nicht erreichbar');
+}
+async function pfQuoteCrypto(sym){
+  var s=String(sym).toLowerCase(),id=PF_ID_MAP[s];
+  if(id){
+    try{var d=await pfQuoteFetchJson('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(id)+'&vs_currencies=eur&include_24hr_change=true',5500);if(d[id]&&isFinite(Number(d[id].eur)))return{price:Number(d[id].eur),chg:Number(d[id].eur_24h_change)||0,cur:'EUR',source:'CoinGecko'};}catch(e){}
   }
-  pfRender();
-  if(typeof homeRender==='function') homeRender();
-  var el=document.getElementById('pf-update-time');
-  if(el) el.textContent='Kurse von '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+  var pair=typeof pfCryptoBinanceSymbol==='function'?pfCryptoBinanceSymbol(sym):null;
+  if(!pair){var pmap={BTC:'BTCEUR',ETH:'ETHEUR',BNB:'BNBEUR',SOL:'SOLEUR',XRP:'XRPEUR',ADA:'ADAEUR',DOGE:'DOGEEUR',DOT:'DOTEUR',LINK:'LINKEUR',LTC:'LTCEUR',AVAX:'AVAXEUR',TRX:'TRXEUR',SHIB:'SHIBEUR',NEAR:'NEAREUR',ATOM:'ATOMEUR',UNI:'UNIEUR',XLM:'XLMEUR',AAVE:'AAVEEUR',ETC:'ETCEUR',BCH:'BCHEUR'};pair=pmap[String(sym).toUpperCase()];}
+  if(pair){var b=await pfQuoteFetchJson('https://api.binance.com/api/v3/ticker/24hr?symbol='+pair,5500);if(b&&Number(b.lastPrice)>0)return{price:Number(b.lastPrice),chg:Number(b.priceChangePercent)||0,cur:'EUR',source:'Binance'};}
+  throw new Error('Keine Krypto-Kursquelle erreichbar');
+}
+var _pfQuoteInFlight=Object.create(null);
+async function pfQuoteOne(sym,type,force){
+  sym=String(sym||'').trim().toUpperCase();if(!sym)return null;
+  type=pfQuoteType(sym,type);
+  var old=pfQuoteCached(sym),ttl=type==='crypto'?60000:120000;
+  if(!force&&old&&old.updatedAt&&Date.now()-old.updatedAt<ttl&&!old.isCached)return old;
+  if(!force&&old&&old.isCached&&old.lastErrorAt&&Date.now()-old.lastErrorAt<30000)return old;
+  if(_pfQuoteInFlight[sym])return _pfQuoteInFlight[sym];
+  _pfQuoteInFlight[sym]=(async function(){
+    try{var q=type==='crypto'?await pfQuoteCrypto(sym):await pfQuoteYahoo(sym);return pfQuoteSet(sym,q);}
+    catch(e){if(old){var stale=Object.assign({},old,{isCached:true,lastErrorAt:Date.now()});window.pfQuoteCache[sym]=stale;if(window.pfCache)window.pfCache[sym]=stale;if(window.wlCache)window.wlCache[sym]=stale;return stale;}throw e;}
+  })();
+  try{return await _pfQuoteInFlight[sym];}finally{delete _pfQuoteInFlight[sym];}
+}
+window.pfGetQuote=pfQuoteOne;
+if(!window._pfQuoteRefreshTimer)window._pfQuoteRefreshTimer=setInterval(function(){
+  if(document.visibilityState==='visible'&&navigator.onLine!==false&&typeof pfFetch==='function')pfFetch();
+},60000);
+window.pfFetch=async function(force){
+  if(window._pfFetchInFlight)return window._pfFetchInFlight;
+  window._pfFetchInFlight=(async function(){
+    var positions=getPf(),favorites=(cfg&&Array.isArray(cfg.portfolioFavorites))?cfg.portfolioFavorites:[],watch=(cfg&&Array.isArray(cfg.watchlist))?cfg.watchlist:[];
+    var items=positions.map(function(p){return{symbol:p.symbol,type:p.type};});
+    favorites.concat(watch).forEach(function(sym){if(!items.some(function(p){return String(p.symbol).toUpperCase()===String(sym).toUpperCase();}))items.push({symbol:sym,type:pfQuoteType(sym)});});
+    var unique={};items.forEach(function(p){if(p.symbol)unique[String(p.symbol).toUpperCase()]=p;});
+    var keys=Object.keys(unique);
+    // Maximal drei gleichzeitige Abrufe: schnell genug, ohne Gratisanbieter zu überlasten.
+    for(var i=0;i<keys.length;i+=3){
+      await Promise.all(keys.slice(i,i+3).map(function(sym){return pfQuoteOne(sym,unique[sym].type,!!force).catch(function(){return null;});}));
+    }
+    if(typeof pfRender==='function')pfRender();
+    if(typeof pfFavoritesRender==='function')pfFavoritesRender();
+    if(typeof wlRender==='function')wlRender();
+    if(typeof homeRender==='function')homeRender();
+    var el=document.getElementById('pf-update-time');if(el)el.textContent='Kursprüfung '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · automatische Aktualisierung, Cache bei Ausfällen';
+  })();
+  try{return await window._pfFetchInFlight;}finally{window._pfFetchInFlight=null;}
 };
+// Nach Rückkehr in die App oder Wiederherstellung der Internetverbindung sofort prüfen.
+if(!window._pfQuoteResumeHooks){
+  window._pfQuoteResumeHooks=true;
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&navigator.onLine!==false)setTimeout(function(){if(typeof pfFetch==='function')pfFetch();},350);});
+  window.addEventListener('online',function(){setTimeout(function(){if(typeof pfFetch==='function')pfFetch(true);},500);});
+}
+
+// ==================== KURSDETAILS & MARKTSUCHE ====================
+var pfChartCurrent=null, pfChartPeriodValue='7d', pfChartData=[], pfMarketTimer=null, pfMarketResults=[], pfChartRequestSeq=0, pfChartSelectedIndex=-1, pfChartCurrency='EUR';
+var pfChartCache=window.pfChartCache||Object.create(null); window.pfChartCache=pfChartCache;
+try{var _savedChartCache=JSON.parse(localStorage.getItem('onebook_chart_cache_v1')||'{}');Object.keys(_savedChartCache).forEach(function(k){var v=_savedChartCache[k];if(v&&Array.isArray(v.points)&&v.points.length&&v.points.every(function(p){return isFinite(p.x)&&isFinite(p.y);}))pfChartCache[k]=v;});}catch(_cacheReadErr){}
+function pfChartSaveCache(){try{var keys=Object.keys(pfChartCache),out={};keys.slice(-40).forEach(function(k){out[k]=pfChartCache[k];});localStorage.setItem('onebook_chart_cache_v1',JSON.stringify(out));}catch(_cacheWriteErr){}}
+window.pfMarketSearch=function(q,force){
+  var box=document.getElementById('pf-market-suggestions'); if(!box)return;
+  q=(q||'').trim(); if(q.length<1){box.style.display='none';return;}
+  clearTimeout(pfMarketTimer);
+  pfMarketTimer=setTimeout(async function(){
+    var list=[]; var types=['crypto','stock','etf','metal'];
+    types.forEach(function(t){(PF_STATIC[t]||[]).forEach(function(x){if((x.s+' '+x.n).toLowerCase().indexOf(q.toLowerCase())>=0)list.push({symbol:x.s,name:x.n,type:t});});});
+    if(q.length>=2){try{var r=await fetch('https://api.coingecko.com/api/v3/search?query='+encodeURIComponent(q),{signal:AbortSignal.timeout(7000)});if(r.ok){var d=await r.json();(d.coins||[]).slice(0,6).forEach(function(c){if(!list.some(function(x){return x.symbol===c.symbol.toUpperCase()&&x.type==='crypto';}))list.push({symbol:c.symbol.toUpperCase(),name:c.name,type:'crypto',coinId:c.id});});}}catch(e){}}
+    pfMarketResults=list.slice(0,12); box.innerHTML='';
+    if(!pfMarketResults.length){box.innerHTML='<div style="padding:12px;font-size:12px;color:var(--text3);">Keine passenden Treffer. Bei Aktien/ETFs den Börsenticker versuchen (z. B. SAP.DE).</div>';box.style.display='block';return;}
+    pfMarketResults.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.style.cssText='display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:11px 12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;';var icon={crypto:'🪙',stock:'📊',etf:'📦',metal:'🥇'}[x.type];b.innerHTML='<span>'+icon+'</span><span style="min-width:0"><b style="display:block;font-size:13px">'+pfEsc(x.symbol)+'</b><small style="color:var(--text3)">'+pfEsc(x.name)+' · '+({crypto:'Krypto',stock:'Aktie',etf:'ETF',metal:'Edelmetall'}[x.type])+'</small></span>';b.onclick=function(){box.style.display='none';pfOpenChart(x);};box.appendChild(b);});box.style.display='block';
+  },force?0:250);
+};
+window.pfOpenChartBySymbol=function(sym){var p=(getPf()||[]).find(function(x){return x.symbol===sym;});var w=(cfg.watchlist||[]).includes(sym);var hit=null;['crypto','stock','etf','metal'].some(function(t){var x=(PF_STATIC[t]||[]).find(function(y){return y.s===sym;});if(x){hit={symbol:x.s,name:x.n,type:t};return true;}return false;});pfOpenChart(hit||{symbol:sym,name:p&&p.name||sym,type:p&&p.type||'stock'});};
+window.pfOpenChart=async function(item){
+  pfChartCurrent=item;pfChartPeriodValue='7d';var modal=document.getElementById('pf-chart-modal');if(!modal)return;
+  // Das Kurs-Modal liegt im Portfolio-Modul. Vom Dashboard aus waere es sonst
+  // unsichtbar, solange der Portfolio-Tab ausgeblendet ist. Daher in den Body verschieben.
+  if(modal.parentElement!==document.body)document.body.appendChild(modal);
+  modal.style.display='block';document.getElementById('pf-chart-name').textContent=item.name||item.symbol;document.getElementById('pf-chart-symbol').textContent=item.symbol+' · '+({crypto:'Kryptowährung',stock:'Aktie',etf:'ETF',metal:'Edelmetall'}[item.type]||'Wertpapier');document.getElementById('pf-chart-price').textContent='—';document.getElementById('pf-chart-change').textContent='';document.getElementById('pf-chart-updated').textContent='Kursdaten werden geladen …';document.getElementById('pf-chart-source').textContent='';pfChartUpdateWatchButton();if(typeof pfChartUpdateFavoriteButton==='function')pfChartUpdateFavoriteButton();pfChartSetPeriodButtons();await pfLoadChart();
+};
+window.pfCloseChart=function(){var m=document.getElementById('pf-chart-modal');if(m)m.style.display='none';};
+window.pfChartGoPortfolio=function(){var m=document.getElementById('pf-chart-modal');if(m)m.style.display='none';if(typeof switchModule==='function')switchModule('portfolio');};
+window.pfChartPeriod=async function(p){pfChartPeriodValue=p;pfChartSetPeriodButtons();await pfLoadChart();};
+function pfChartSetPeriodButtons(){document.querySelectorAll('.pf-period-btn').forEach(function(b){b.classList.toggle('active',b.dataset.period===pfChartPeriodValue);});}
+function pfEsc(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+// Anzeige-Waehrung: reine Darstellung; gespeicherte Kaufpreise und Originalkurse bleiben unveraendert.
+var pfDisplayCurrency=(function(){try{return localStorage.getItem('onebook_pf_display_currency')==='USD'?'USD':'EUR';}catch(e){return 'EUR';}})();
+var pfFxUsdPerEur=1.09, pfFxUpdatedAt=0;
+try{var _fx=JSON.parse(localStorage.getItem('onebook_fx_eurusd')||'null');if(_fx&&Number(_fx.rate)>0){pfFxUsdPerEur=Number(_fx.rate);pfFxUpdatedAt=Number(_fx.updatedAt)||0;}}catch(e){}
+async function pfRefreshFx(){if(Date.now()-pfFxUpdatedAt<6*3600000)return;try{var r=await fetch('https://open.er-api.com/v6/latest/EUR',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw new Error('FX HTTP '+r.status);var d=await r.json(),rate=Number(d&&d.rates&&d.rates.USD);if(rate>0){pfFxUsdPerEur=rate;pfFxUpdatedAt=Date.now();localStorage.setItem('onebook_fx_eurusd',JSON.stringify({rate:rate,updatedAt:pfFxUpdatedAt}));if(typeof pfRender==='function')pfRender();if(typeof pfFavoritesRender==='function')pfFavoritesRender();if(typeof wlRender==='function')wlRender();}}catch(e){}}
+function pfConvertCurrency(v,from,to){if(!isFinite(Number(v)))return NaN;from=from||'EUR';to=to||pfDisplayCurrency;if(from===to)return Number(v);if(from==='EUR'&&to==='USD')return Number(v)*pfFxUsdPerEur;if(from==='USD'&&to==='EUR')return Number(v)/pfFxUsdPerEur;return Number(v);}
+function pfDisplayMoney(v,from){var converted=pfConvertCurrency(v,from||'EUR',pfDisplayCurrency);return pfMoney(converted,pfDisplayCurrency);}
+window.pfSetDisplayCurrency=function(cur){if(cur!=='EUR'&&cur!=='USD')return;pfDisplayCurrency=cur;try{localStorage.setItem('onebook_pf_display_currency',cur);}catch(e){};if(typeof pfRender==='function')pfRender();if(typeof pfFavoritesRender==='function')pfFavoritesRender();if(typeof wlRender==='function')wlRender();if(pfChartData&&pfChartData.length&&pfChartCurrent){pfChartRenderResult(pfChartData,pfChartCurrency,'Quelle: '+(document.getElementById('pf-chart-source')?.textContent||'Kursanbieter'),pfChartPeriodValue,false,Date.now());}pfUpdateCurrencyButtons();};
+function pfUpdateCurrencyButtons(){['EUR','USD'].forEach(function(c){var b=document.getElementById('pf-currency-'+c.toLowerCase());if(b){b.style.background=pfDisplayCurrency===c?'var(--accent)':'var(--surface)';b.style.color=pfDisplayCurrency===c?'var(--header-text,#fff)':'var(--text)';b.style.border='1px solid var(--border)';}});var h=document.getElementById('pf-currency-hint');if(h)h.textContent='Anzeige in '+pfDisplayCurrency+' · Originalkurse bleiben erhalten';}
+setTimeout(function(){pfRefreshFx();pfUpdateCurrencyButtons();},700);
+function pfMoney(v,cur){if(!isFinite(v))return '—';try{return new Intl.NumberFormat('de-DE',{style:'currency',currency:cur||'EUR',maximumFractionDigits:v<1?6:2}).format(v);}catch(e){return v.toFixed(2)+' '+(cur||'');}}
+function pfChartTimeout(ms){var c=new AbortController(),t=setTimeout(function(){c.abort();},ms||8000);return{signal:c.signal,clear:function(){clearTimeout(t);}};}
+function pfChartProxyUrls(url){var enc=encodeURIComponent(url);return ['https://proxy.cors.dev/'+url,url,'https://corsproxy.io/?url='+enc,'https://corsproxy.io/?'+enc,'https://api.allorigins.win/raw?url='+enc,'https://api.codetabs.com/v1/proxy?quest='+enc,'https://cors.isomorphic-git.org/'+url];}
+async function pfChartTry(urls,kind,validator){
+  // Browser-CORS: Yahoo zuerst ueber den dafuer getesteten cors.dev-Proxy abrufen.
+  var attempts=urls.map(async function(url){var ctl=pfChartTimeout(12000);try{var r=await fetch(url,{credentials:'omit',signal:ctl.signal,cache:'no-store'});if(!r.ok){var reason=r.headers.get('X-Cors-Error')||'HTTP '+r.status;throw new Error(reason);}var d=kind==='text'?await r.text():await r.json();if(validator&&!validator(d))throw new Error('Antwort enthält keine Kursdaten');return d;}finally{ctl.clear();}});
+  try{return await Promise.any(attempts);}catch(e){throw new Error('Yahoo-Kursdaten konnten nicht geladen werden: '+(e&&e.message||'Verbindung fehlgeschlagen'));}
+}
+async function pfChartFetch(urls){
+  var valid=function(d){return d&&((d.chart&&d.chart.result&&d.chart.result[0])||Array.isArray(d.prices));};
+  return pfChartTry(urls,'json',valid);
+}
+function pfCryptoBinanceSymbol(sym){var map={BTC:'BTCEUR',ETH:'ETHEUR',BNB:'BNBEUR',SOL:'SOLEUR',XRP:'XRPEUR',ADA:'ADAEUR',DOGE:'DOGEEUR',DOT:'DOTEUR',LINK:'LINKEUR',LTC:'LTCEUR',AVAX:'AVAXEUR',TRX:'TRXEUR',SHIB:'SHIBEUR',NEAR:'NEAREUR',ATOM:'ATOMEUR',UNI:'UNIEUR',XLM:'XLMEUR',AAVE:'AAVEEUR',ETC:'ETCEUR',BCH:'BCHEUR'};return map[String(sym||'').toUpperCase()]||null;}
+async function pfFetchBinanceHistory(sym,period){
+  var pair=pfCryptoBinanceSymbol(sym);if(!pair)throw new Error('Kein alternativer Kursanbieter für diesen Coin verfügbar');
+  var cfgp={ '1d':['5m','1 day'], '3d':['15m','3 days'], '7d':['1h','7 days'], '30d':['4h','30 days'], '90d':['1d','90 days'], '1y':['1d','1 year'], 'max':['1w','max'] }[period]||['1d','90 days'];
+  var url='https://api.binance.com/api/v3/klines?symbol='+pair+'&interval='+cfgp[0]+'&limit=1000';
+  var r=await fetch(url,{signal:AbortSignal.timeout(7000),cache:'no-store'});if(!r.ok)throw new Error('Alternativquelle nicht verfügbar ('+r.status+')');
+  var rows=await r.json();if(!Array.isArray(rows)||!rows.length)throw new Error('Keine historischen Daten beim Alternativanbieter');
+  var cutoff=cfgp[1]==='max'?0:Date.now()-({'1 day':86400000,'3 days':259200000,'7 days':604800000,'30 days':2592000000,'90 days':7776000000,'1 year':31536000000}[cfgp[1]]||7776000000);
+  return rows.map(function(row){return{x:Number(row[0]),y:Number(row[4])};}).filter(function(p){return p.x>=cutoff&&isFinite(p.y)&&p.y>0;});
+}
+
+function pfStooqSymbol(sym){
+  var s=String(sym||'').trim().toLowerCase();
+  var map={'gc=f':'gc.f','si=f':'si.f','pl=f':'pl.f','pa=f':'pa.f','bayn.de':'bayn.de','dbk.de':'dbk.de','vwce.de':'vwce.de','iwda.as':'iwda.nl','sxxr.de':'sxxr.de','s xr8.de':'sxr8.de'};
+  if(map[s])return map[s];
+  if(s.endsWith('.de'))return s;
+  if(s.endsWith('.as'))return s.slice(0,-3)+'.nl';
+  if(s.endsWith('.l'))return s.slice(0,-2)+'.uk';
+  if(/^[a-z0-9-]+$/.test(s))return s+'.us';
+  return s;
+}
+async function pfFetchStooqHistory(sym,period){
+  var stooq=pfStooqSymbol(sym),base='https://stooq.com/q/d/l/?s='+encodeURIComponent(stooq)+'&i=d';
+  var urls=pfChartProxyUrls(base);
+  var csv=await pfChartTry(urls,'text',function(t){return typeof t==='string'&&/^Date,Open,High,Low,Close,Volume/i.test(t.trim());});
+  var rows=csv.trim().split(/\r?\n/).slice(1),pts=[];
+  rows.forEach(function(line){var a=line.split(',');if(a.length<5)return;var ts=Date.parse(a[0]+'T12:00:00Z'),v=Number(a[4]);if(isFinite(ts)&&isFinite(v)&&v>0)pts.push({x:ts,y:v});});
+  var days={'1d':7,'3d':7,'7d':10,'30d':35,'90d':100,'1y':370};var cutoff=period==='max'?0:Date.now()-(days[period]||370)*86400000;
+  pts=pts.filter(function(p){return p.x>=cutoff;});if(!pts.length)throw new Error('Stooq hat fuer dieses Symbol/Zeitraum keine Daten');return pts;
+}
+
+window.pfLoadChart=async function(){
+  if(!pfChartCurrent)return;
+  var requestId=++pfChartRequestSeq,item=pfChartCurrent,period=pfChartPeriodValue;
+  var status=document.getElementById('pf-chart-status'),canvas=document.getElementById('pf-chart-canvas');
+  status.style.display='block';status.textContent='Verlauf wird geladen …';canvas.style.display='none';var readout=document.getElementById('pf-chart-readout');if(readout)readout.style.display='none';pfChartSelectedIndex=-1;
+  ['pf-chart-price','pf-chart-high','pf-chart-low','pf-chart-start','pf-chart-period-change'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent='—';});
+  document.getElementById('pf-chart-change').textContent='';document.getElementById('pf-chart-updated').textContent='Kursdaten werden geladen …';document.getElementById('pf-chart-source').textContent='';pfChartData=[];
+  var days={'1d':1,'3d':3,'7d':7,'30d':30,'90d':365,'1y':365,'max':'max'}[period],points=[],cur='EUR',source='';
+  var cacheKey=String(item.symbol||'')+'|'+period, cached=pfChartCache[cacheKey];
+  // Cache sofort anzeigen, aber auch frische Daten im Hintergrund neu validieren.
+  if(cached && cached.points && cached.points.length){if(requestId!==pfChartRequestSeq)return;pfChartRenderResult(cached.points,cached.cur,cached.source,period,true,cached.savedAt);status.style.display='block';status.textContent='Gespeicherter Verlauf sichtbar · Aktualisierung wird geprüft …';}
+  try{
+    if(item.type==='crypto'){
+      var id=item.coinId||PF_ID_MAP[item.symbol.toLowerCase()];
+      if(!id){var sr=await fetch('https://api.coingecko.com/api/v3/search?query='+encodeURIComponent(item.symbol),{signal:AbortSignal.timeout(8000)});if(!sr.ok)throw new Error('CoinGecko-Suche antwortet nicht ('+sr.status+')');var sd=await sr.json();var found=(sd.coins||[]).find(function(c){return c.symbol.toUpperCase()===item.symbol.toUpperCase();})||(sd.coins||[])[0];if(!found)throw new Error('Kryptowährung nicht gefunden');id=found.id;item.coinId=id;}
+      var base='https://api.coingecko.com/api/v3/coins/'+encodeURIComponent(id)+'/market_chart?vs_currency=eur&days='+days;
+      try{
+        var d=await pfChartFetch([base,'https://corsproxy.io/?'+encodeURIComponent(base),'https://api.allorigins.win/raw?url='+encodeURIComponent(base)]);
+        points=(d.prices||[]).map(function(x){return{x:x[0],y:x[1]};}).filter(function(x){return isFinite(x.x)&&isFinite(x.y);});cur='EUR';source='Quelle: CoinGecko';
+      }catch(primaryError){
+        // Bei Rate-Limit/CORS-Problemen von CoinGecko auf öffentliche EUR-Handelsdaten ausweichen.
+        points=await pfFetchBinanceHistory(item.symbol,period);cur='EUR';source='Quelle: Binance · EUR-Handelspaar (Ersatzquelle)';
+      }
+    }else{
+      // Aktien, ETFs und Edelmetalle: Yahoo (mehrere Hosts/Proxies) parallel versuchen,
+      // danach Stooq als unabhängige Ersatzquelle fuer taegliche/historische Kurse.
+      var range=period==='max'?'max':period==='1d'?'1d':period==='3d'?'5d':period==='7d'?'1mo':period==='30d'?'1mo':period==='90d'?'3mo':'1y';
+      var interval=period==='max'?'1wk':period==='1d'?'5m':period==='3d'?'30m':period==='7d'?'1h':'1d';
+      var yahooBase='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(item.symbol)+'?range='+range+'&interval='+interval+'&events=history';
+      var yahooAlt='https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(item.symbol)+'?range='+range+'&interval='+interval+'&events=history';
+      var yahooUrls=pfChartProxyUrls(yahooBase).concat(pfChartProxyUrls(yahooAlt));
+      try{
+        var d2=await pfChartFetch(yahooUrls),res=d2.chart.result[0],meta=res.meta||{};cur=meta.currency||'USD';var ts=res.timestamp||[],quote=res.indicators&&res.indicators.quote&&res.indicators.quote[0]||{},vals=quote.close||quote.adjclose||[];points=ts.map(function(t,i){return{x:t*1000,y:vals[i]};}).filter(function(x){return x.y!=null&&isFinite(x.y);});if(!points.length)throw new Error('Yahoo lieferte keine verwertbaren Kurse');source='Quelle: Yahoo Finance';
+      }catch(yahooError){
+        // Stooq liefert seit 2026 bei automatisierten CSV-Abfragen haeufig eine
+        // Browser-Pruefseite statt Kursdaten. Deshalb keinen Schein-Fallback nutzen.
+        throw yahooError;
+      }
+    }
+    if(requestId!==pfChartRequestSeq)return;if(!points.length)throw new Error('Für diesen Zeitraum sind keine Kursdaten verfügbar');
+    pfChartCache[cacheKey]={points:points,cur:cur,source:source,savedAt:Date.now()};pfChartSaveCache();
+    pfChartRenderResult(points,cur,source,period,false,Date.now());
+    
+  }catch(e){if(requestId!==pfChartRequestSeq)return;var fallback=pfChartCache[cacheKey];if(fallback&&fallback.points&&fallback.points.length){pfChartRenderResult(fallback.points,fallback.cur,fallback.source,period,true,fallback.savedAt);status.style.display='block';status.textContent='Aktualisierung fehlgeschlagen – gespeicherter Verlauf bleibt sichtbar.';return;}status.textContent='Kursverlauf momentan nicht verfügbar. Die Kursanbieter sind derzeit nicht erreichbar; bitte Internet/VPN prüfen oder später erneut versuchen.';document.getElementById('pf-chart-updated').textContent='Keine aktuellen Verlaufsdaten erhalten.';document.getElementById('pf-chart-source').textContent='Es werden keine Werte geschätzt oder erfunden.';['pf-chart-price','pf-chart-high','pf-chart-low','pf-chart-start','pf-chart-period-change'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent='—';});document.getElementById('pf-chart-change').textContent='';}
+};
+function pfChartRenderResult(points,cur,source,period,isCached,cacheSavedAt){
+  if(!points||!points.length)return;
+  pfChartData=points;pfChartCurrency=cur;
+  var first=points[0].y,last=points[points.length-1].y,high=Math.max.apply(null,points.map(function(x){return x.y;})),low=Math.min.apply(null,points.map(function(x){return x.y;})),chg=first?((last-first)/first)*100:0;
+  document.getElementById('pf-chart-price').textContent=pfDisplayMoney(last,cur);
+  var cEl=document.getElementById('pf-chart-change');cEl.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';cEl.style.color=chg>=0?'var(--green)':'var(--red)';
+  var pointTime=new Date(points[points.length-1].x).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});var savedTime=cacheSavedAt?new Date(cacheSavedAt).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'unbekannt';
+  document.getElementById('pf-chart-updated').textContent=isCached?'Zwischengespeichert · zuletzt geprüft '+savedTime+' · letzter Datenpunkt '+pointTime:'Daten erfolgreich aktualisiert · letzter Datenpunkt '+pointTime;
+  document.getElementById('pf-chart-high').textContent=pfDisplayMoney(high,cur);document.getElementById('pf-chart-low').textContent=pfDisplayMoney(low,cur);document.getElementById('pf-chart-start').textContent=pfDisplayMoney(first,cur);document.getElementById('pf-chart-period-change').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
+  var labels=document.querySelectorAll('#pf-chart-modal .pf-chart-stat small');if(labels.length>=4){labels[0].textContent=period==='max'?'Hoch seit Beginn':'Hoch im Zeitraum';labels[1].textContent=period==='max'?'Tief seit Beginn':'Tief im Zeitraum';labels[2].textContent=period==='max'?'Erster verfügbarer Kurs':'Eröffnung / Start';labels[3].textContent=period==='max'?'Veränderung seit Beginn':'Veränderung Zeitraum';}
+  document.getElementById('pf-chart-source').textContent=source+(isCached?' · Cache':'');document.getElementById('pf-chart-status').style.display='none';document.getElementById('pf-chart-canvas').style.display='block';pfDrawChart(points,chg>=0,-1);
+}
+function pfChartDateLabel(ts,period){var d=new Date(ts);if(period==='1d')return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});if(period==='3d'||period==='7d')return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',hour:'2-digit'});if(period==='30d'||period==='90d')return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});if(period==='max')return d.toLocaleDateString('de-DE',{month:'short',year:'numeric'});return d.toLocaleDateString('de-DE',{month:'short',year:'2-digit'});}
+function pfChartCompact(v,cur){return pfDisplayMoney(v,cur);}
+function pfDrawChart(points,positive,selectedIndex){var c=document.getElementById('pf-chart-canvas');if(!c||!points.length)return;var ctx=c.getContext('2d'),w=c.width,h=c.height,pad={l:82,r:14,t:18,b:42},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b,vals=points.map(function(x){return x.y;}),min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);if(max===min){var delta=Math.abs(max)*.01||1;max+=delta;min-=delta;}var range=max-min;ctx.clearRect(0,0,w,h);ctx.font='11px Arial';ctx.textBaseline='middle';
+// Dezente Y-Achse mit zum gewählten Zeitraum passenden Kursmarken
+for(var g=0;g<5;g++){var val=max-range*g/4,yy=pad.t+ph*g/4;ctx.strokeStyle='rgba(128,128,128,.20)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle='rgba(150,150,160,.9)';ctx.textAlign='right';ctx.fillText(pfChartCompact(val,pfChartCurrency||'EUR'),pad.l-9,yy);}
+// X-Achse: gleichmäßig verteilte Zeitlabels
+ctx.fillStyle='rgba(150,150,160,.9)';ctx.textAlign='center';for(var k=0;k<4;k++){var idx=Math.round((points.length-1)*k/3),xx=pad.l+pw*k/3;ctx.strokeStyle='rgba(128,128,128,.14)';ctx.beginPath();ctx.moveTo(xx,pad.t);ctx.lineTo(xx,pad.t+ph);ctx.stroke();ctx.fillText(pfChartDateLabel(points[idx].x,pfChartPeriodValue),xx,h-17);}
+var color=positive?'#16a36a':'#dc4c4c';ctx.beginPath();points.forEach(function(pt,i){var x=pad.l+pw*i/Math.max(1,points.length-1),y=pad.t+ph-(pt.y-min)/range*ph;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();var last=points[points.length-1],lx=pad.l+pw,ly=pad.t+ph-(last.y-min)/range*ph;ctx.lineTo(lx,pad.t+ph);ctx.lineTo(pad.l,pad.t+ph);ctx.closePath();ctx.fillStyle=positive?'rgba(22,163,106,.09)':'rgba(220,76,76,.09)';ctx.fill();ctx.beginPath();ctx.arc(lx,ly,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+if(typeof selectedIndex==='number'&&selectedIndex>=0&&selectedIndex<points.length){var pt=points[selectedIndex],sx=pad.l+pw*selectedIndex/Math.max(1,points.length-1),sy=pad.t+ph-(pt.y-min)/range*ph;ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(150,150,160,.85)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,pad.t);ctx.lineTo(sx,pad.t+ph);ctx.moveTo(pad.l,sy);ctx.lineTo(w-pad.r,sy);ctx.stroke();ctx.restore();ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.stroke();}
+}
+function pfChartSelectFromPointer(ev){if(!pfChartData.length)return;var c=document.getElementById('pf-chart-canvas'),rect=c.getBoundingClientRect(),x=(ev.clientX-rect.left)/rect.width*c.width,padL=82,padR=14,plotW=c.width-padL-padR;if(x<padL-8||x>c.width-padR+8)return;var ratio=Math.max(0,Math.min(1,(x-padL)/plotW)),idx=Math.round(ratio*(pfChartData.length-1));pfChartSelectedIndex=idx;var pt=pfChartData[idx],readout=document.getElementById('pf-chart-readout');if(readout){readout.textContent=pfDisplayMoney(pt.y,pfChartCurrency||'EUR')+'  ·  '+new Date(pt.x).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});readout.style.display='block';}pfDrawChart(pfChartData,pfChartData[pfChartData.length-1].y>=pfChartData[0].y,idx);}
+(function(){var c=document.getElementById('pf-chart-canvas');if(!c||c.dataset.touchChartBound)return;c.dataset.touchChartBound='1';c.addEventListener('pointerdown',function(e){pfChartSelectFromPointer(e);});c.addEventListener('pointermove',function(e){if(e.pointerType==='touch'||e.buttons===1)pfChartSelectFromPointer(e);});c.addEventListener('click',function(e){pfChartSelectFromPointer(e);});})();
+
+function pfChartUpdateWatchButton(){var b=document.getElementById('pf-chart-add-watch');if(!b||!pfChartCurrent)return;var on=(cfg.watchlist||[]).includes(pfChartCurrent.symbol);b.textContent=on?'− Von Watchlist entfernen':'＋ Zur Watchlist';b.setAttribute('aria-pressed',on?'true':'false');}
+window.pfChartAddWatchlist=function(){if(!pfChartCurrent)return;cfg.watchlist=cfg.watchlist||[];var sym=pfChartCurrent.symbol,idx=cfg.watchlist.indexOf(sym);if(idx>=0){cfg.watchlist.splice(idx,1);if(typeof saveCfg==='function')saveCfg();else{try{localStorage.setItem('onebook_cfg_v2',JSON.stringify(cfg));_saveLocal();}catch(e){}}if(typeof wlRenderChips==='function')wlRenderChips();if(typeof wlRender==='function')wlRender();if(typeof homeRender==='function')homeRender();pfChartUpdateWatchButton();showToast('Von der Watchlist entfernt','green');}else{cfg.watchlist.push(sym);if(typeof saveCfg==='function')saveCfg();else{try{localStorage.setItem('onebook_cfg_v2',JSON.stringify(cfg));_saveLocal();}catch(e){}}if(typeof wlRenderChips==='function')wlRenderChips();if(typeof wlRender==='function')wlRender();if(typeof homeRender==='function')homeRender();pfChartUpdateWatchButton();showToast('Zur Watchlist hinzugefügt','green');}};
+window.addEventListener('resize',function(){if(document.getElementById('pf-chart-modal')?.style.display==='block'&&pfChartData.length)pfDrawChart(pfChartData,pfChartData[pfChartData.length-1].y>=pfChartData[0].y,pfChartSelectedIndex);});
+// ==================== PORTFOLIO-FAVORITEN (nicht im Dashboard) ====================
+(function(){
+  function favGet(){ if(!Array.isArray(cfg.portfolioFavorites)) cfg.portfolioFavorites=[]; return cfg.portfolioFavorites; }
+  function favSave(){ if(typeof saveCfg==='function') saveCfg(); else { try{localStorage.setItem('onebook_cfg_v2',JSON.stringify(cfg));_saveLocal();}catch(e){} } }
+  function favMeta(sym){
+    var cats=['crypto','stock','etf','metal'];
+    for(var i=0;i<cats.length;i++){var a=(window.PF_STATIC&&PF_STATIC[cats[i]])||[];for(var j=0;j<a.length;j++)if(a[j].s===sym)return {symbol:sym,name:a[j].n,type:cats[i]};}
+    return {symbol:sym,name:sym,type:'stock'};
+  }
+  window.pfFavoritesRender=function(){
+    var el=document.getElementById('pf-favorites-list'); if(!el)return;
+    var list=favGet();
+    if(!list.length){el.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:15px 8px;color:var(--text3);font-size:12px;border:1px dashed var(--border);border-radius:11px;">Noch keine Favoriten gespeichert.</div>';return;}
+    el.innerHTML='';
+    list.forEach(function(sym){
+      var meta=favMeta(sym), card=document.createElement('div');
+      card.style.cssText='display:flex;align-items:center;gap:8px;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 10px;';
+      var open=document.createElement('button');open.type='button';open.style.cssText='flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--text);padding:2px;cursor:pointer;';
+      var name=document.createElement('div');name.style.cssText='font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';name.textContent=meta.name;
+      var ticker=document.createElement('div');ticker.style.cssText='font:10px "DM Mono",monospace;color:var(--text3);margin-top:3px;';ticker.textContent=sym+' · '+({crypto:'Krypto',stock:'Aktie',etf:'ETF',metal:'Edelmetall'}[meta.type]||'Wert');
+      open.appendChild(name);open.appendChild(ticker);open.onclick=function(){pfOpenChart(meta);};
+      var quote=document.createElement('div');quote.style.cssText='text-align:right;flex:0 0 auto;min-width:105px;';
+      var q=window.pfCache&&window.pfCache[sym];
+      var price=document.createElement('div');price.style.cssText='font:700 12px "DM Mono",monospace;color:var(--text);white-space:nowrap;';price.textContent=q&&isFinite(q.price)?pfDisplayMoney(q.price,q.cur||'EUR'):'—';if(q)price.title=pfQuoteAgeLabel(q);
+      var change=document.createElement('div');change.style.cssText='font:600 11px "DM Mono",monospace;margin-top:3px;color:'+(q&&isFinite(q.chg)?(q.chg>=0?'var(--green)':'var(--red)'):'var(--text3)')+';';change.textContent=q&&isFinite(q.chg)?((q.chg>=0?'+':'')+Number(q.chg).toFixed(2)+'%'):'24h —';
+      quote.appendChild(price);quote.appendChild(change);
+      var rm=document.createElement('button');rm.type='button';rm.title='Favorit entfernen';rm.setAttribute('aria-label',sym+' aus Favoriten entfernen');rm.textContent='×';rm.style.cssText='border:0;border-radius:8px;background:var(--bg);color:var(--text3);font-size:18px;width:30px;height:30px;cursor:pointer;flex:0 0 30px;';rm.onclick=function(){window.pfFavoriteRemove(sym);};
+      card.appendChild(open);card.appendChild(quote);card.appendChild(rm);el.appendChild(card);
+    });
+  };
+  window.pfFavoriteAdd=function(sym){sym=String(sym||'').trim().toUpperCase();if(!sym)return;var list=favGet();if(list.indexOf(sym)<0)list.push(sym);favSave();pfFavoritesRender();if(typeof showToast==='function')showToast('Zu Portfolio-Favoriten hinzugefügt','green');};
+  window.pfFavoriteRemove=function(sym){cfg.portfolioFavorites=favGet().filter(function(x){return x!==sym;});favSave();pfFavoritesRender();if(typeof showToast==='function')showToast('Aus Portfolio-Favoriten entfernt','green');};
+  window.pfChartUpdateFavoriteButton=function(){var b=document.getElementById('pf-chart-add-fav');if(!b||!pfChartCurrent)return;var on=favGet().indexOf(pfChartCurrent.symbol)>=0;b.textContent=on?'★ Aus Favoriten entfernen':'☆ Zu Favoriten';b.setAttribute('aria-pressed',on?'true':'false');};
+  window.pfChartToggleFavorite=function(){if(!pfChartCurrent)return;var sym=pfChartCurrent.symbol,list=favGet();if(list.indexOf(sym)>=0)window.pfFavoriteRemove(sym);else window.pfFavoriteAdd(sym);pfChartUpdateFavoriteButton();};
+  setTimeout(function(){if(document.getElementById('pf-favorites-list'))pfFavoritesRender();},0);
+})();
+
 // ==================== WATCHLIST ====================
 (function(){
   function getWL(){ return cfg.watchlist || []; }
@@ -17766,73 +18718,43 @@ window.pfFetch=async function(){
   var wlCache = window.wlCache;
 
   window.wlFetch = async function(syms){
-    var wl = syms || getWL();
+    var wl = (syms || getWL()).slice();
     if(!wl.length) return;
-    var cryptoSyms = wl.filter(function(s){ return !!PF_ID_MAP[s.toLowerCase()]; });
-    var otherSyms  = wl.filter(function(s){ return !PF_ID_MAP[s.toLowerCase()]; });
-    if(cryptoSyms.length){
-      try{
-        var ids = cryptoSyms.map(function(s){ return PF_ID_MAP[s.toLowerCase()]; }).join(',');
-        var r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=eur&include_24hr_change=true');
-        if(r.ok){
-          var d = await r.json();
-          cryptoSyms.forEach(function(s){
-            var id = PF_ID_MAP[s.toLowerCase()];
-            if(d[id]) wlCache[s] = {price:d[id].eur, chg:d[id].eur_24h_change||0, cur:'EUR'};
-          });
-        }
-      }catch(e){}
-    }
-    for(var i=0;i<otherSyms.length;i++){
-      var sym = otherSyms[i]; var loaded = false;
-      var proxies = [
-        'https://corsproxy.io/?'+encodeURIComponent('https://query2.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d'),
-        'https://api.allorigins.win/raw?url='+encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d'),
-        'https://thingproxy.freeboard.io/fetch/https://query2.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=5d'
-      ];
-      for(var j=0;j<proxies.length&&!loaded;j++){
-        try{
-          var res = await fetch(proxies[j],{signal:AbortSignal.timeout(6000)});
-          if(res.ok){
-            var dd = await res.json();
-            var meta = dd&&dd.chart&&dd.chart.result&&dd.chart.result[0]&&dd.chart.result[0].meta;
-            if(meta){
-              var px = meta.regularMarketPrice||meta.previousClose;
-              var pv = meta.previousClose||px;
-              if(px){ wlCache[sym]={price:px,chg:pv&&pv!==px?((px-pv)/pv)*100:0,cur:meta.currency||'USD'}; loaded=true; }
-            }
-          }
-        }catch(e){}
-      }
-    }
-    if(typeof homeRender==='function'){ var hm=document.getElementById('module-home'); if(hm&&hm.style.display!=='none') homeRender(); }
+    await Promise.all(wl.map(function(sym){
+      var type=(window.PF_ID_MAP&&PF_ID_MAP[String(sym).toLowerCase()])?'crypto':null;
+      return window.pfGetQuote(sym,type).catch(function(){return null;});
+    }));
+    if(typeof homeRender==='function'){var hm=document.getElementById('module-home');if(hm&&hm.style.display!=='none')homeRender();}
+    if(typeof wlRender==='function')wlRender();
   };
-
   window.wlRender = function(){
     var el = document.getElementById('home-watchlist-inner');
     if(!el) return;
     var wl = getWL();
     if(!wl.length){ el.innerHTML=''; return; }
     var html = '<div style="font-family:Fraunces,serif;font-size:.88rem;font-weight:600;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;opacity:.7;">👁 Watchlist</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">';
+      + '<div class="wl-chip-row">';
     wl.forEach(function(sym){
-      var c = wlCache[sym] || (typeof pfCache!=='undefined' ? pfCache[sym] : null);
-      var priceStr = c ? (c.cur==='EUR' ? fmt(c.price) : (c.price<0.01?c.price.toFixed(6):c.price<1?c.price.toFixed(4):c.price.toFixed(2))+' '+c.cur) : '…';
+      var c = wlCache[sym] || (typeof pfCache!=='undefined' ? pfCache[sym] : null) || (typeof pfQuoteCached==='function' ? pfQuoteCached(sym) : null);
+      var priceStr = c ? pfDisplayMoney(c.price,c.cur||'EUR') : '…';
       var chgStr   = c ? ((c.chg>=0?'+':'')+c.chg.toFixed(2)+'%') : '';
       var chgColor = !c ? 'var(--text3)' : (c.chg>=0?'var(--green)':'var(--red)');
-      html += '<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;">'
-        + '<div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;">'+sym+'</div>'
-        + '<div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;">'+priceStr+'</div>'
-        + '<div style="font-size:11px;color:'+chgColor+';margin-top:1px;">'+chgStr+'</div>'
-        + '</div>';
+      html += '<button type="button" onclick="pfOpenChartBySymbol(\''+sym+'\')" class="wl-chip" style="text-align:left;box-sizing:border-box;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:5px 7px;color:var(--text);cursor:pointer;">'
+        + '<div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.3px;">'+sym+'</div>'
+        + '<div style="font-size:11px;font-weight:700;color:var(--text);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+priceStr+'</div>'
+        + '<div style="font-size:9px;color:'+chgColor+';margin-top:1px;">'+chgStr+'</div>'
+        + '</button>';
     });
     html += '</div>';
     el.innerHTML = html;
   };
 
+  // V43.03: Watchlist-Kurse direkt beim App-Start laden; Cache sofort im Dashboard nutzen.
+  // V43.04: Dashboard-Schnellzugriff per Drag-and-Drop sortierbar.
+  // So erscheinen beim ersten Öffnen keine Platzhalter, bis ein Modulwechsel neu rendert.
   setTimeout(function(){
     if(getWL().length) wlFetch();
-  }, 2500);
+  }, 150);
 
 })();
 
@@ -17904,13 +18826,15 @@ window.pfRender=function(){
     var c=pfCache[p.symbol]||null;
     var curPrice=c?c.price:null,chg=c?c.chg:0,cur=c?c.cur:'EUR';
     var invested=p.amount*p.buyPrice;
-    var curVal=curPrice!==null?p.amount*curPrice:null;
-    var pl=curVal!==null?curVal-invested:null;
+    var curVal=curPrice!==null?pfConvertCurrency(p.amount*curPrice,cur,pfDisplayCurrency):null;
+    var investedDisplay=pfConvertCurrency(invested,'EUR',pfDisplayCurrency);
+    var pl=curVal!==null?curVal-investedDisplay:null;
     var plPct=invested>0&&pl!==null?(pl/invested)*100:null;
-    if(curVal!==null) totalVal+=curVal; totalInv+=invested;
-    var priceStr=curPrice!==null?(curPrice<0.01?curPrice.toFixed(6):curPrice<1?curPrice.toFixed(4):curPrice.toFixed(2))+' '+cur:'lädt…';
+    if(curVal!==null) totalVal+=curVal; totalInv+=investedDisplay;
+    var priceStr=curPrice!==null?pfDisplayMoney(curPrice,cur):'lädt…';
+    var quoteStatus=curPrice!==null?'<div style="font-size:9px;color:var(--text3);margin-top:2px;">'+pfEsc(pfQuoteAgeLabel(c))+'</div>':'';
     var chgStr=chg?'<span style="font-size:11px;padding:2px 7px;border-radius:10px;background:'+(chg>=0?'var(--green-light)':'var(--red-light)')+';color:'+(chg>=0?'var(--green)':'var(--red)')+'">'+(chg>=0?'▲':'▼')+' '+Math.abs(chg).toFixed(2)+'%</span>':'';
-    var valStr=curVal!==null?fmt(curVal):'—';
+    var valStr=curVal!==null?pfMoney(curVal,pfDisplayCurrency):'—';
     var amtStr=p.amount<0.0001?p.amount.toFixed(8):p.amount<1?p.amount.toFixed(4):p.amount%1===0?p.amount:p.amount.toFixed(2);
     var plStr=pl!==null?'<span style="font-weight:700;color:'+(pl>=0?'var(--green)':'var(--red)')+'">'+(pl>=0?'+':'')+fmt(pl)+'</span> <span style="font-size:11px;color:var(--text3);">('+( plPct>=0?'+':'')+plPct.toFixed(1)+'%)</span>':'<span style="color:var(--text3);font-size:12px;">Kurs lädt…</span>';
     var col=typeColors[p.type]||'#888';
@@ -17919,14 +18843,14 @@ window.pfRender=function(){
       +'<div style="width:44px;height:44px;border-radius:50%;background:'+col+'20;border:2px solid '+col+'50;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">'+(typeIcons[p.type]||'📈')+'</div>'
       +'<div style="flex:1;min-width:0;">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:10px;">'
-      +'<div><div style="font-family:\'Fraunces\',serif;font-weight:700;font-size:16px;color:var(--text);">'+esc(p.name)+'</div>'
+      +'<div><button type="button" onclick="pfOpenChartBySymbol(\''+p.symbol+'\')" style="display:block;padding:0;border:0;background:none;text-align:left;font-family:\'Fraunces\',serif;font-weight:700;font-size:16px;color:var(--text);cursor:pointer;">'+esc(p.name)+' ↗</button>'
       +'<div style="font-size:11px;color:var(--text3);font-family:\'DM Mono\',monospace;">'+p.symbol+'</div></div>'
       +'<div style="text-align:right;flex-shrink:0;"><div style="font-weight:700;font-size:17px;color:var(--text);font-family:\'DM Mono\',monospace;">'+valStr+'</div>'+chgStr+'</div></div>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:10px;">'
       +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Anzahl</div><div style="font-size:12px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+amtStr+'</div></div>'
-      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Kaufpreis</div><div style="font-size:12px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+fmt(p.buyPrice)+'</div></div>'
-      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Investiert</div><div style="font-size:12px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+fmt(invested)+'</div></div>'
-      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Kurs</div><div style="font-size:11px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+priceStr+'</div></div>'
+      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Kaufpreis</div><div style="font-size:12px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+pfDisplayMoney(p.buyPrice,'EUR')+'</div></div>'
+      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Investiert</div><div style="font-size:12px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+pfDisplayMoney(invested,'EUR')+'</div></div>'
+      +'<div style="background:var(--surface2);border-radius:7px;padding:6px 8px;"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Kurs</div><div style="font-size:11px;font-weight:600;font-family:\'DM Mono\',monospace;color:var(--text);">'+priceStr+'</div>'+quoteStatus+'</div>'
       +'</div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);">'
       +'<div>'+plStr+'</div>'
@@ -17942,7 +18866,7 @@ window.pfRender=function(){
     var isOpen=collapsed[type]!==true;
     var ic=typeIcons[type],col=typeColors[type],lbl=typeLabels[type],cnt=groups[type].length;
     var gVal=0,gInv=0;
-    groups[type].forEach(function(p){var c=pfCache[p.symbol];if(c&&c.price)gVal+=p.amount*c.price;gInv+=p.amount*p.buyPrice;});
+    groups[type].forEach(function(p){var c=pfCache[p.symbol];if(c&&c.price)gVal+=pfConvertCurrency(p.amount*c.price,c.cur||'EUR',pfDisplayCurrency);gInv+=pfConvertCurrency(p.amount*p.buyPrice,'EUR',pfDisplayCurrency);});
     var gPL=gVal-gInv;
     var gPLStr=gVal>0?'<span style="font-size:12px;font-weight:600;color:'+(gPL>=0?'var(--green)':'var(--red)')+';">'+(gPL>=0?'+':'')+fmt(gPL)+'</span>':'';
     html+='<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">'
@@ -17962,10 +18886,10 @@ window.pfRender=function(){
   if(sumEl&&positions.length){
     sumEl.style.display='block';
     var totalPL=totalVal-totalInv,totalPLPct=totalInv>0?(totalPL/totalInv)*100:0;
-    document.getElementById('pf-total-value').textContent=totalVal>0?fmt(totalVal):'Lädt…';
-    document.getElementById('pf-total-invested').textContent=fmt(totalInv);
+    document.getElementById('pf-total-value').textContent=totalVal>0?pfMoney(totalVal,pfDisplayCurrency):'Lädt…';
+    document.getElementById('pf-total-invested').textContent=pfMoney(totalInv,pfDisplayCurrency);
     var plEl=document.getElementById('pf-pl-value'),plPEl=document.getElementById('pf-pl-pct'),plCard=document.getElementById('pf-pl-card');
-    if(plEl) plEl.textContent=totalVal>0?(totalPL>=0?'+':'')+fmt(totalPL):'—';
+    if(plEl) plEl.textContent=totalVal>0?(totalPL>=0?'+':'')+pfMoney(totalPL,pfDisplayCurrency):'—';
     if(plPEl) plPEl.textContent=totalVal>0?(totalPLPct>=0?'+':'')+totalPLPct.toFixed(1)+'% gesamt':'—';
     if(plCard) plCard.className='stat-card '+(totalPL>=0?'green':'red');
   }
@@ -18755,6 +19679,10 @@ function obScrollExpandedCard(card){
     if(e.defaultPrevented) return;
     const control=e.target.closest('button,[role="button"],summary,[aria-expanded],.acc-header');
     if(!control) return;
+    // Ansichtswechsel und Öffnen einer neuen Notiz dürfen keinen globalen Smart-Scroll auslösen.
+    if(control.closest('#module-notizen') || control.closest('#note-modal')){
+      lastUserAction=0; pending.clear(); clearTimeout(timer); return;
+    }
     lastUserAction=Date.now(); pending.clear();
     clearTimeout(timer);
     // Native <details> emits toggle after click; observe its next frame.
@@ -18785,3 +19713,52 @@ function obScrollExpandedCard(card){
 })();
 
 </script>
+
+<style id="onebook-v4332-note-modal-scroll">
+#note-modal{overscroll-behavior:contain;touch-action:pan-y}#note-modal-inner{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}#module-notizen .note-card{ -webkit-tap-highlight-color:transparent }#module-notizen .note-card [role=button]{touch-action:manipulation}
+
+/* V43.45 – Fälligkeiten passend zum tatsächlich verwendeten Nacht-Farbschema.
+   Das OneBook-Preset „Nacht“ verwendet body.theme-night (nicht body.dark-mode). */
+body.theme-night .fz-check.urgent,
+html[data-onebook-theme="modern"] body.theme-night .fz-check.urgent,
+body.dark-mode .fz-check.urgent {
+  background:#351820 !important;
+  border:1.5px solid #d36a7d !important;
+  color:#f6dce1 !important;
+}
+body.theme-night .fz-check.urgent .fz-check-label,
+html[data-onebook-theme="modern"] body.theme-night .fz-check.urgent .fz-check-label,
+body.dark-mode .fz-check.urgent .fz-check-label { color:#d8a4ad !important; }
+body.theme-night .fz-check.urgent .fz-check-date,
+html[data-onebook-theme="modern"] body.theme-night .fz-check.urgent .fz-check-date,
+body.dark-mode .fz-check.urgent .fz-check-date { color:#ff9aaa !important; }
+body.theme-night .fz-check.urgent div[style*="font-size:11px"],
+html[data-onebook-theme="modern"] body.theme-night .fz-check.urgent div[style*="font-size:11px"],
+body.dark-mode .fz-check.urgent div[style*="font-size:11px"] { color:#ffb0bc !important; }
+body.theme-night #fz-warn-banner > div,
+html[data-onebook-theme="modern"] body.theme-night #fz-warn-banner > div,
+body.dark-mode #fz-warn-banner > div { background:#351820 !important; border:1.5px solid #d36a7d !important; }
+body.theme-night #fz-warn-banner > div div,
+html[data-onebook-theme="modern"] body.theme-night #fz-warn-banner > div div,
+body.dark-mode #fz-warn-banner > div div { color:#ff9aaa !important; }
+
+
+/* V43.45 – Fahrzeug-Fälligkeiten: Modern ist ein eigenes HTML-Theme,
+   daher darf die Statusfarbe nicht von body.theme-night abhängen. */
+html[data-onebook-theme="modern"] .fz-check.urgent,
+body.theme-night .fz-check.urgent {
+  background:#3a202b !important;
+  border:1.5px solid #ff7189 !important;
+  color:#f8e6eb !important;
+}
+html[data-onebook-theme="modern"] .fz-check.urgent .fz-check-label,
+body.theme-night .fz-check.urgent .fz-check-label { color:#c9b8c2 !important; }
+html[data-onebook-theme="modern"] .fz-check.urgent .fz-check-date,
+body.theme-night .fz-check.urgent .fz-check-date { color:#ff9aaa !important; }
+html[data-onebook-theme="modern"] .fz-check.urgent div[style*="font-size:11px"],
+body.theme-night .fz-check.urgent div[style*="font-size:11px"] { color:#ffb0bc !important; }
+html[data-onebook-theme="modern"] #fz-warn-banner > div,
+body.theme-night #fz-warn-banner > div { background:#3a202b !important; border:1.5px solid #ff7189 !important; }
+html[data-onebook-theme="modern"] #fz-warn-banner > div div,
+body.theme-night #fz-warn-banner > div div { color:#ff9aaa !important; }
+</style>
