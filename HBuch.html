@@ -3266,7 +3266,7 @@ body { scroll-padding-bottom: 24px; }
   <div id="note-shared-info" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--blue-light);border-radius:var(--radius-sm);font-size:12px;color:var(--blue);">
     🌐 Geteilte Notizen sind für alle sichtbar die mit demselben Firebase-Projekt verbunden sind.
   </div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
+  <div id="note-color-scope-wrap" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
     <label for="note-color-scope" style="font-size:12px;color:var(--text2);font-weight:600;">🎨 Farbwirkung</label>
     <select id="note-color-scope" onchange="noteSetColorScope(this.value)" aria-label="Farbwirkung der Notizen" style="flex:1;min-width:190px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 10px;color:var(--text);font:inherit;font-size:12px;">
       <option value="all">Gesamtes Notizblatt einfärben</option>
@@ -3275,7 +3275,7 @@ body { scroll-padding-bottom: 24px; }
   </div>
   <div id="note-onedrive-backup" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
     <div style="flex:1;min-width:170px;"><div style="font-size:13px;font-weight:700;color:var(--text);">☁️ OneDrive-Notizsicherung</div><div id="note-onedrive-status" style="font-size:11px;color:var(--text2);margin-top:3px;">Notizen zusätzlich in OneDrive sichern.</div></div>
-    <button id="note-onedrive-backup-btn" type="button" class="btn btn-cancel btn-sm" onclick="noteBackupAllToOneDrive()">☁️ Alle Notizen sichern</button>
+    <button id="note-onedrive-backup-btn" type="button" class="btn btn-cancel btn-sm" onclick="noteBackupAllToOneDrive()">☁️ Notizen jetzt sichern</button>
   </div>
 
   <!-- Neue / bearbeitete Notiz -->
@@ -11312,7 +11312,10 @@ body {
 </style>
 
 
-</body></html>`;
+</body>
+
+
+</html>`;
 
   const w = window.open('','_blank');
   w.document.write(html);
@@ -15607,7 +15610,49 @@ function quickAddSave() {
    const buckets=new Map();for(const [field,items] of arrays){for(const item of items){const period=recordDate(item)||'Ohne_Datum';if(!buckets.has(period))buckets.set(period,{});if(!buckets.get(period)[field])buckets.get(period)[field]=[];buckets.get(period)[field].push(item);}}
    for(const [period,part] of [...buckets.entries()].sort((a,b)=>a[0].localeCompare(b[0])))out.push({period,payload:Array.isArray(payload)?part['Einträge']:part});return out;
  }
- async function saveMonthlyBuckets(moduleFolder,k,payload,when,fileStamp){let written=0;for(const entry of monthlyParts(k,payload)){const info=monthLabel(entry.period);const year=info?info.year:'Ohne_Datum';const month=info?info.month+' '+info.name:'Einträge ohne Datum';const yearId=await folder(moduleFolder,year);const monthId=await folder(yearId,month);const safePeriod=entry.period.replace(/[^0-9A-Za-z_-]/g,'_');const env={format:'OneBook-Month-v2',module:k,period:entry.period,label:LABELS[k]||k,createdAt:new Date().toISOString(),payload:entry.payload};const json=pretty(env);await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.json',json,'application/json;charset=utf-8');await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.html',makeReadableHtml((LABELS[k]||k)+' – '+(info?info.name+' '+info.year:'ohne Datum'),'Monats-/Eintragsübersicht · '+entry.period,entry.payload,when),'text/html;charset=utf-8');written++;}return written;}
+ function monthArchiveHtml(moduleKey,period,content,when){
+   const info=monthLabel(period),title=(moduleKey==='eigen'?'Eigene Ausgaben':(LABELS[moduleKey]||moduleKey))+' – '+(info?info.name+' '+info.year:period);
+   const sections=moduleKey==='eigen'
+     ? '<section><h2>Ausgaben</h2>'+readableValue(content.ausgaben||{})+'</section><section><h2>Einnahmen</h2>'+readableValue(content.einnahmen||{})+'</section>'
+     : '<section><h2>Einträge</h2>'+readableValue(content)+'</section>';
+   const data=JSON.stringify({format:'OneBook-MonthArchive-v3',module:moduleKey,period,payload:content,updatedAt:new Date().toISOString()}).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+   return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>*{box-sizing:border-box}body{font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;width:100%;max-width:980px;margin:0 auto;padding:24px 18px 48px;color:#24242b;background:#fff;overflow-wrap:anywhere}h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 10px;padding-bottom:7px;border-bottom:1px solid #d9dee7}.meta{font-size:12px;color:#687080;margin-bottom:22px}.items{display:block;width:100%}.item{display:block;width:100%;max-width:100%;min-width:0;border:1px solid #e1e5eb;border-radius:10px;padding:12px;margin:10px 0;break-inside:avoid}.item h3{font-size:14px;margin:0 0 8px}dl{display:block;width:100%;margin:8px 0 14px}dt{font-weight:700;color:#586273;margin-top:8px;overflow-wrap:anywhere}dd{display:block;width:100%;margin:0 0 8px;white-space:normal;overflow-wrap:anywhere;word-break:normal}pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6f8;padding:12px;border-radius:8px}.muted{color:#69717d;font-size:12px}@media(min-width:700px){dl{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:4px 14px}dt{margin:0}dd{margin:0}}</style></head><body><h1>'+esc(title)+'</h1><div class="meta">OneBook · '+esc(when)+' · Monatsarchiv · Änderungen werden in dieser Datei zusammengeführt</div>'+sections+'<script type="application/json" id="onebook-restore-data">'+data+'<\\/script></body></html>';
+ }
+ async function deleteFolderFilesRecursive(folderId){for(const item of await children(folderId)){if(item.folder)await deleteFolderTree(item.id);else await deleteDriveItem(item.id);}}
+ async function deleteFolderTree(folderId){await deleteFolderFilesRecursive(folderId);await deleteDriveItem(folderId);}
+ async function saveMonthlyBuckets(moduleFolder,k,payload,when,fileStamp){
+   if(k!=='eigen'&&k!=='haushalt'){
+     let written=0;for(const entry of monthlyParts(k,payload)){const info=monthLabel(entry.period);const year=info?info.year:'Ohne_Datum';const month=info?info.month+' '+info.name:'Einträge ohne Datum';const yearId=await folder(moduleFolder,year);const monthId=await folder(yearId,month);const safePeriod=entry.period.replace(/[^0-9A-Za-z_-]/g,'_');const env={format:'OneBook-Month-v2',module:k,period:entry.period,label:LABELS[k]||k,createdAt:new Date().toISOString(),payload:entry.payload};const json=pretty(env);await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.json',json,'application/json;charset=utf-8');await putFile(monthId,'OneBook_'+k+'_'+safePeriod+'.html',makeReadableHtml((LABELS[k]||k)+' – '+(info?info.name+' '+info.year:'ohne Datum'),'Monats-/Eintragsübersicht · '+entry.period,entry.payload,when),'text/html;charset=utf-8');written++;}return written;
+   }
+   // Finanzarchive: genau eine HTML-Datei je Monat. Die JSON-Wiederherstellungsdaten
+   // liegen eingebettet in derselben Datei; Einnahmen werden mit den eigenen Ausgaben geführt.
+   const buckets=new Map();
+   const addParts=(parts,kind)=>{for(const entry of parts){const period=/^\d{4}-\d{2}$/.test(entry.period)?entry.period:(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'));let year=period.slice(0,4);if(!buckets.has(year))buckets.set(year,new Map());const months=buckets.get(year);if(!months.has(period.slice(5,7)))months.set(period.slice(5,7),kind==='income'?{ausgaben:{},einnahmen:entry.payload}:{ausgaben:entry.payload,einnahmen:{}});else{const cur=months.get(period.slice(5,7));cur[kind==='income'?'einnahmen':'ausgaben']=entry.payload;}}};
+   if(k==='eigen'){
+     addParts(monthlyParts('eigen',payload),'expense');
+     addParts(monthlyParts('einnahmenList',modulePayload('einnahmenList')),'income');
+   }else addParts(monthlyParts(k,payload),'expense');
+   const nowYear=String(new Date().getFullYear());if(!buckets.has(nowYear))buckets.set(nowYear,new Map());
+   // Auch bereits vorhandene Jahre berücksichtigen: Wird der letzte Eintrag eines
+   // Jahres gelöscht, werden die zwölf Monatsdateien mit leerem Inhalt aktualisiert.
+   for(const existing of await children(moduleFolder)){if(existing.folder&&/^\d{4}$/.test(existing.name)&&!buckets.has(existing.name))buckets.set(existing.name,new Map());}
+   let written=0;
+   for(const year of [...buckets.keys()].sort()){
+     const yearId=await folder(moduleFolder,year),months=buckets.get(year);
+     for(let m=1;m<=12;m++){
+       const mm=String(m).padStart(2,'0'),period=year+'-'+mm,info=monthLabel(period);
+       const content=months.get(mm)||(k==='eigen'?{ausgaben:{},einnahmen:{}}:{});
+       await putFile(yearId,mm+'_'+info.name+'.html',monthArchiveHtml(k,period,content,when),'text/html;charset=utf-8');written++;
+     }
+     // Nach erfolgreichem Schreiben der 12 Monatsdateien alte JSON/HTML-Dubletten
+     // sowie frühere Unterordner dieses Finanzjahres entfernen.
+     for(const item of await children(yearId)){if(item.folder)await deleteFolderTree(item.id);else if(item.name!==undefined&&!/^\d{2}_.+\.html$/i.test(item.name))await deleteDriveItem(item.id);}
+   }
+   // Alte Einzeldateien für diese Finanzmodule sind durch die Monatsarchive ersetzt.
+   const oldRecords=(await children(moduleFolder)).find(x=>x.folder&&x.name==='Einzelne_Datensaetze');if(oldRecords)await deleteFolderTree(oldRecords.id);
+   for(const item of await children(moduleFolder)){if(!item.folder&&/^OneBook_(eigen|haushalt)_Aktuell\.(json|html)$/i.test(item.name))await deleteDriveItem(item.id);}
+   return written;
+ }
  function modulePayload(k){if(typeof fbLocalPayload==='function')return fbLocalPayload(k);const sk=MOD_STATE_KEYS[k];return sk?state[sk]:null;}
  function slugName(value){return String(value||'Ohne_Titel').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^[_ .]+|[_ .]+$/g,'').replace(/_+/g,'_').slice(0,55)||'Ohne_Titel';}
  function noteRecordHtml(note,scope,when){
@@ -15615,29 +15660,42 @@ function quickAddSave() {
    const items=Array.isArray(note.items)?note.items:[];
    const content=note.type==='list'?'<ul>'+items.map(x=>'<li'+(x.done?' style="text-decoration:line-through;color:#777"':'')+'>'+esc(x.text||'')+'</li>').join('')+'</ul>':body.split(/\r?\n/).map(esc).join('<br>');
    const imgs=(Array.isArray(note.images)?note.images:[]).filter(x=>typeof x==='string'&&x.startsWith('data:image/')).map((x,i)=>'<img alt="Notizbild '+(i+1)+'" src="'+x+'" style="display:block;max-width:100%;height:auto;margin:12px 0">').join('');
-   return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>body{font:16px/1.65 system-ui;max-width:850px;margin:28px auto;padding:0 18px;color:#24242b;background:#fff}h1{font-size:25px}.meta{color:#687080;font-size:12px;border-top:1px solid #ddd;margin-top:24px;padding-top:10px}li{margin:7px 0}</style></head><body><h1>'+esc(title)+'</h1><main>'+content+imgs+'</main><div class="meta">OneBook · '+(scope==='shared'?'Geteilte Notiz':'Private Notiz')+' · Geändert: '+esc(note.updatedAt||note.createdAt||when)+' · ID: '+esc(note.id||'')+'</div></body></html>';
+   // JSON wird in derselben HTML-Datei eingebettet: eine Datei pro Notiz,
+   // aber weiterhin maschinenlesbar und wiederherstellbar.
+   const data=JSON.stringify({format:'OneBook-Note-v3',scope,note}).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+   return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>body{font:16px/1.65 system-ui;max-width:850px;margin:28px auto;padding:0 18px;color:#24242b;background:#fff}h1{font-size:25px}.meta{color:#687080;font-size:12px;border-top:1px solid #ddd;margin-top:24px;padding-top:10px}li{margin:7px 0}img{max-width:100%;height:auto}</style></head><body><h1>'+esc(title)+'</h1><main>'+content+imgs+'</main><div class="meta">OneBook · '+(scope==='shared'?'Geteilte Notiz':'Private Notiz')+' · Geändert: '+esc(note.updatedAt||note.createdAt||when)+' · ID: '+esc(note.id||'')+'</div><script type="application/json" id="onebook-note-data">'+data+'<\/script></body></html>';
  }
+ function noteFileName(note,scope){
+   const rawId=note.id!=null&&String(note.id).trim()?String(note.id):('legacy_'+scope+'_'+slugName(note.title)+'_'+String(note.createdAt||note.updatedAt||'unbekannt'));
+   const id=rawId.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,90);
+   return (scope==='shared'?'Geteilt_':'Privat_')+slugName(note.title)+'__'+id+'.html';
+ }
+ async function deleteDriveItem(id){return graphRetry('/me/drive/items/'+encodeURIComponent(id),{method:'DELETE'});}
  async function backupIndividualNotes(rootId,when){
    const notesFolder=await folder(rootId,'Notizen');
    const individualFolder=await folder(notesFolder,'Einzelnotizen');
+   const legacyRoot=await children(notesFolder);
    const all=[...(Array.isArray(state.notes)?state.notes:[]).map(n=>({note:n,scope:'private'})),...(Array.isArray(state.sharedNotes)?state.sharedNotes:[]).map(n=>({note:n,scope:'shared'}))];
-   let done=0;
-   for(const {note,scope} of all){
-     const rawId=note.id!=null&&String(note.id).trim()?String(note.id):('legacy_'+scope+'_'+slugName(note.title)+'_'+String(note.createdAt||note.updatedAt||done));
-     const id=rawId.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,90);
-     const name=(scope==='shared'?'Geteilt_':'Privat_')+slugName(note.title)+'__'+id;
-     const envelope={format:'OneBook-Note-v2',scope,createdAt:new Date().toISOString(),note};
-     await putFile(individualFolder,name+'.json',pretty(envelope),'application/json;charset=utf-8');
-     await putFile(individualFolder,name+'.html',noteRecordHtml(note,scope,when),'text/html;charset=utf-8');
-     done++;
-   }
-   const index={format:'OneBook-Notes-Index-v2',filenameScheme:'Scope_Titel__StabileID',createdAt:new Date().toISOString(),count:done,items:all.map(({note,scope})=>({id:note.id||null,title:note.title||'Ohne Titel',scope,updatedAt:note.updatedAt||note.createdAt||null}))};
-   await putFile(notesFolder,'Notizen_Index_Aktuell.json',pretty(index),'application/json;charset=utf-8');
-   const rows=index.items.map(x=>'<li><strong>'+esc(x.title)+'</strong> · '+(x.scope==='shared'?'Geteilt':'Privat')+' · '+esc(x.updatedAt||'Kein Änderungsdatum')+'</li>').join('');
-   await putFile(notesFolder,'Notizen_Uebersicht_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px/1.6 system-ui;max-width:850px;margin:28px auto;padding:0 18px"><h1>OneBook – Notizen</h1><p>'+done+' Notizen · '+esc(when)+'</p><ul>'+rows+'</ul><p>Jede Notiz liegt im Unterordner Einzelnotizen als HTML und JSON. Der Dateiname enthält Titel und stabile ID.</p></body></html>','text/html;charset=utf-8');
-   return done;
+   const desired=new Map();
+   for(const entry of all){const name=noteFileName(entry.note,entry.scope);desired.set(name,entry);}
+   // Vorhandene Notizdateien werden anhand des stabilen Dateinamens abgeglichen.
+   // Umbenannte und gelöschte Notizen verschwinden damit direkt aus diesem Archivordner.
+   const existing=await children(individualFolder);
+   const stale=existing.filter(item=>!item.folder&&!desired.has(item.name));
+   const entries=[...desired.entries()];let cursor=0;const workers=Array.from({length:Math.min(4,entries.length)},async()=>{
+     while(cursor<entries.length){const i=cursor++, [name,{note,scope}]=entries[i];
+       await putFile(individualFolder,name,noteRecordHtml(note,scope,when),'text/html;charset=utf-8');
+     }
+   });
+   await Promise.all(workers);
+   // Erst nach erfolgreichem Upload entfernen: Bei Uploadfehlern bleibt der alte Stand erhalten.
+   for(const item of stale)await deleteDriveItem(item.id);
+   for(const item of legacyRoot){if(!item.folder&&(/^(privat|geteilt)_/i.test(item.name)||/^Notizen_(Uebersicht|Index)_Aktuell\./i.test(item.name))){await deleteDriveItem(item.id);}}
+   // Alte doppelte Modul-Gesamtdateien werden entfernt; der neue Standard ist eine Datei je Notiz.
+   for(const oldFolderName of ['Notizen – privat','Notizen – geteilt']){const oldFolder=(await children(rootId)).find(x=>x.folder&&x.name===oldFolderName);if(oldFolder){for(const item of await children(oldFolder.id)){if(!item.folder&&/^OneBook_(notizen|sharedNotes)_Aktuell\.(json|html)$/i.test(item.name))await deleteDriveItem(item.id);}}}
+   return entries.length;
  }
- window.oneBookBackupNotesToOneDrive=async function(){return doBackup(['notizen','sharedNotes'],false,true);};
+ window.oneBookBackupNotesToOneDrive=async function(){const b=el('note-onedrive-backup-btn'),st=el('note-onedrive-status'),before=lastRun;if(b){b.disabled=true;b.textContent='⏳ Sicherung läuft …';}if(st)st.textContent='Notizen werden mit OneDrive abgeglichen …';try{await doBackup(['notizen','sharedNotes'],false,true);if(st)st.textContent=lastRun!==before?'✓ Notizen erfolgreich in OneDrive abgeglichen.':'⚠️ Sicherung nicht bestätigt – bitte Status der Notfallsicherung prüfen.';}catch(e){if(st)st.textContent='Sicherung fehlgeschlagen: '+(e.message||'Unbekannter Fehler');if(typeof showToast==='function')showToast('Notizsicherung fehlgeschlagen: '+(e.message||''),'red');throw e;}finally{if(b){b.disabled=false;b.textContent='☁️ Notizen jetzt sichern';}}};
  function recordLabel(obj,fallback){if(!obj||typeof obj!=='object')return fallback;return String(obj.title||obj.name||obj.what||obj.beschreibung||obj.description||obj.bezeichnung||obj.text||obj.label||fallback||'Eintrag').slice(0,90);}
  function recordMonth(obj){return recordDate(obj)||'Ohne_Datum';}
  function recordId(obj,path,index){let id=obj&&obj.id!=null?String(obj.id):obj&&obj._id!=null?String(obj._id):null;if(!id)return null;return id.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,100)||null;}
@@ -15685,10 +15743,10 @@ function quickAddSave() {
    return {count:indexItems.length,uploaded:updates.length,unchanged,withoutStableId:stats.withoutStableId};
  }
  async function doBackup(keys,full,notesOnly=false){if(busy)return;busy=true;folderCache.clear();const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.65',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
-    for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};const json=pretty(envelope);await putFile(fid,'OneBook_'+k+'_Aktuell.json',json,'application/json;charset=utf-8');await putFile(fid,'OneBook_'+k+'_Aktuell.html',makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when),'text/html;charset=utf-8');const monthly=(k==='notizen'||k==='sharedNotes')?0:await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='notizen'||k==='sharedNotes')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when);manifest.modules.push({key:k,label,status:'gesichert',jsonBytes:new Blob([json]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId});completed++;}
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.67',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+    for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebettetem JSON'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};const json=pretty(envelope);if(k!=='eigen'&&k!=='haushalt'){await putFile(fid,'OneBook_'+k+'_Aktuell.json',json,'application/json;charset=utf-8');await putFile(fid,'OneBook_'+k+'_Aktuell.html',makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when),'text/html;charset=utf-8');}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when);manifest.modules.push({key:k,label,status:'gesichert',jsonBytes:new Blob([json]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.65',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.67',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
     manifest.completedModules=completed;manifest.result='success';await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.json':'Modulprotokoll_Aktuell.json',pretty(manifest),'application/json;charset=utf-8');await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>OneBook – Sicherungsprotokoll</h1><p>'+esc(when)+'</p><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>','text/html;charset=utf-8');
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');}
@@ -15697,7 +15755,7 @@ function quickAddSave() {
 
  function allKeys(){return Object.keys(MOD_STATE_KEYS).filter(k=>k!=='urlaub');}
  window.oneBookBackupAllToOneDrive=()=>doBackup(allKeys(),true);
- function scheduleModule(k){if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}if(!LABELS[k])return;if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
+ function scheduleModule(k){if(k==='einnahmenList')k='eigen';if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}if(!LABELS[k])return;if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
  window.oneBookScheduleOneDriveBackup=scheduleModule;
  function flushPendingModules(){if(!pendingModules.size)return;if(busy){timer=setTimeout(flushPendingModules,3000);return;}const keys=[...pendingModules];pendingModules.clear();doBackup(keys,false).finally(()=>{if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}});}
  function showPanel(){const p=el('ob-fullbackup-panel'),b=el('ob-fullbackup-launcher');if(p)p.style.display='block';if(b)b.style.display='none';}
@@ -15716,7 +15774,7 @@ function quickAddSave() {
    else if(localStorage.getItem('ob_fullbackup_panel_dismissed_v1'))hidePanel();
  }
  window.oneBookHideBackupPanel=hidePanel;
- if(typeof window.save==='function'){const original=window.save;window.save=function(modKey){const r=original.apply(this,arguments);if(modKey)scheduleModule(modKey);return r;};}
+ if(typeof window.save==='function'){const original=window.save;window.save=function(modKey){const r=original.apply(this,arguments);if(modKey)scheduleModule(modKey==='notizen'&&noteMode==='geteilt'?'sharedNotes':modKey);return r;};}
  if(typeof window.odSignIn==='function'){const old=window.odSignIn;window.odSignIn=async function(){const r=await old.apply(this,arguments);setStatus('OneDrive verbunden. Du kannst jetzt alle Module sichern.',true);return r;};}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
@@ -19815,3 +19873,20 @@ body.theme-night #fz-warn-banner > div { background:#3a202b !important; border:1
 html[data-onebook-theme="modern"] #fz-warn-banner > div div,
 body.theme-night #fz-warn-banner > div div { color:#ff9aaa !important; }
 </style>
+
+<script id="onebook-v4366-notes-live-sync-ui">
+(()=>{
+ const wrap=()=>document.getElementById('note-color-scope-wrap');
+ function showColorSetting(show){const w=wrap();if(w)w.style.display=show?'flex':'none';}
+ const oldNew=window.noteNew,oldEdit=window.noteEdit,oldCancel=window.noteCancel;
+ window.noteNew=function(){showColorSetting(true);return oldNew&&oldNew.apply(this,arguments);};
+ window.noteEdit=function(){showColorSetting(true);return oldEdit&&oldEdit.apply(this,arguments);};
+ window.noteCancel=function(){const r=oldCancel&&oldCancel.apply(this,arguments);showColorSetting(false);return r;};
+ // noteSave is wrapped after all composer/checklist enhancements have installed.
+ const oldSave=window.noteSave;
+ window.noteSave=function(){const r=oldSave&&oldSave.apply(this,arguments);showColorSetting(false);return r;};
+ // The save() wrapper routes shared notes to their own module key. This also
+ // covers checklist toggles and modal quick-edits, not only the main editor.
+ showColorSetting(false);
+})();
+</script>
