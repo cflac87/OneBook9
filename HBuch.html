@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.86 Einheitliches, responsives OneDrive-Sicherungsarchiv">
+<meta name="onebook-release" content="V43.93 Geschützter Notfall-Import mit Cloud-Schreibsperre">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF · V42.33</title>
+<title>OneBook by CF · V43.93</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -4290,6 +4290,7 @@ body { scroll-padding-bottom: 24px; }
             <div style="margin-top:14px;text-align:right;padding:0 18px 14px;">
               <span style="font-size:11px;color:var(--text3);display:block;margin-bottom:8px;">Die Datenschutz-Zuordnung ist fest hinterlegt.</span>
               <button class="btn btn-sm" style="background:var(--green-light);color:var(--green);border:1.5px solid var(--green);margin-top:8px;width:100%;" onclick="fbForceSync()">☁️ Ausstehende Änderungen synchronisieren</button>
+              <button class="btn btn-sm btn-cancel" style="margin-top:6px;width:100%;" onclick="oneBookDiscardRestoreAndUseCloud()">↩️ Wiederherstellung verwerfen und Cloud-Stand übernehmen</button>
               
             </div>
           </div>
@@ -4413,21 +4414,22 @@ body { scroll-padding-bottom: 24px; }
 
     <!-- EXPORT TAB -->
     <div class="export-body" id="epanel-export">
-      <div class="export-info">Vollbackup: OneBook-Daten und sämtliche LocalStorage-Einstellungen. Die Datei kann persönliche Daten und Firebase-Projektkonfiguration enthalten – sicher aufbewahren und nicht weitergeben.</div>
+      <div class="export-info">Vollbackup: OneBook-Daten und unterstützte LocalStorage-Einstellungen. Die Dokumentenverwaltung ist bewusst ausgeschlossen. Die Datei kann persönliche Daten und Firebase-Projektkonfiguration enthalten – sicher aufbewahren und nicht weitergeben. Beim Speichern wird zusätzlich versucht, eine Kopie in OneDrive abzulegen, sofern ein Microsoft-Konto verbunden ist.</div>
       <div class="export-stats" id="export-stats-row"></div>
       <textarea class="export-textarea" id="export-code" readonly onclick="this.select()"></textarea>
+      <div id="export-onedrive-status" role="status" style="font-size:12px;line-height:1.45;margin:0 0 10px;color:var(--text2)">Beim Speichern wird der Export zusätzlich in OneDrive abgelegt, falls verbunden.</div>
       <div class="export-actions">
         <button class="btn btn-primary" onclick="exportCopy()">📋 Kopieren</button>
-        <button class="btn btn-cancel" onclick="exportDownload()">💾 Als Datei speichern</button>
+        <button class="btn btn-cancel" id="export-download-btn" onclick="exportDownload()">💾 Auf Handy + OneDrive speichern</button>
         <button class="btn btn-cancel" onclick="exportPDF()">🖨️ Monat als PDF</button>
       </div>
     </div>
 
     <!-- IMPORT TAB -->
     <div class="export-body" id="epanel-import" style="display:none">
-      <div class="export-warn">⚠️ <span>Beim Importieren werden <strong>alle aktuellen Daten überschrieben</strong>. Exportiere zuerst deine Daten als Backup!</span></div>
+      <div class="export-warn">⚠️ <span>Die im Backup enthaltenen OneBook-Daten werden wiederhergestellt. Dokumentenverwaltung sowie aktuelle Cloud-Anmeldungen und Sicherungswarteschlangen bleiben unangetastet. Erstelle vorher trotzdem eine Sicherheitskopie!</span></div>
       <div class="export-success" id="import-success">✓ Daten erfolgreich importiert! Seite wird neu geladen…</div>
-      <div class="export-info">Wähle ein OneBook-Vollbackup (.json) oder füge den Backup-Code ein. Die Wiederherstellung spielt die im Backup enthaltenen lokalen Daten und Einstellungen ein. Andere Browserdaten bleiben unangetastet.</div>
+      <div class="export-info">Wähle ein OneBook-Vollbackup (.json) oder füge den Backup-Code ein. Die Wiederherstellung spielt die im Backup enthaltenen lokalen Daten und Einstellungen ein. Dokumentenverwaltung sowie aktuelle Firebase-/OneDrive-Verbindungs- und Sicherungszustände werden nicht aus dem Backup zurückgesetzt.</div>
       <textarea class="export-textarea" id="import-code" placeholder="Export-Code hier einfügen …" style="height:180px;"></textarea>
       <div class="export-actions">
         <button class="btn btn-primary" onclick="importFromText()">⬇ Importieren</button>
@@ -4507,6 +4509,24 @@ body { scroll-padding-bottom: 24px; }
 <script>
 // ==================== CORE ====================
 const SK = 'haushaltsbuch_v2';
+// Wird nach einem lokalen Backup-Import gesetzt: Cloud-Snapshots dürfen den
+// gerade wiederhergestellten Stand nicht ungefragt überschreiben.
+const ONEBOOK_RESTORE_PENDING_KEY = 'ob_restore_pending_cloud_confirmation_v1';
+const ONEBOOK_RESTORE_META_KEY = 'ob_restore_cloud_confirmation_meta_v1';
+const ONEBOOK_RESTORE_SYNCED_KEY = 'ob_restore_synced_modules_v1';
+// Cloud-Schreibzugriffe bleiben nach einem Restore gesperrt. Nur fbForceSync darf
+// die Sperre während eines ausdrücklich bestätigten Abgleichs temporär öffnen.
+let oneBookRestoreCloudApproval = new Set();
+let oneBookRestoreActiveToken = null;
+let oneBookRestoreImportLock = false;
+function oneBookRestoreIsPending(){return oneBookRestoreImportLock||localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1';}
+function oneBookRestoreSyncedModules(){try{const a=JSON.parse(localStorage.getItem(ONEBOOK_RESTORE_SYNCED_KEY)||'[]');return new Set(Array.isArray(a)?a.filter(x=>typeof x==='string'):[]);}catch(e){return new Set();}}
+function oneBookRestoreCanWrite(modKey,token){
+  if(!oneBookRestoreIsPending()) return true;
+  if(oneBookRestoreImportLock) return !!modKey && !!token && token===oneBookRestoreActiveToken && oneBookRestoreCloudApproval.has(modKey);
+  if(modKey && oneBookRestoreSyncedModules().has(modKey)) return true;
+  return !!modKey && !!token && token===oneBookRestoreActiveToken && oneBookRestoreCloudApproval.has(modKey);
+}
 let state = (() => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch(e) { return {}; } })();
 let _oneBookBackupObservedSlices = null;
 let _oneBookBackupApplyingRemote = false;
@@ -4568,7 +4588,7 @@ function tombstoneAdd(id) {
   Object.keys(state.deletedIds).forEach(k => { if(state.deletedIds[k] < cutoff) delete state.deletedIds[k]; });
   _saveLocal();
   // In Firebase shared/deletedIds schreiben
-  if(fbDB) {
+  if(fbDB && !oneBookRestoreCanWrite()) {
     fbDB.doc('shared/deletedIds').set(state.deletedIds).catch(e => console.warn('Tombstone write error:', e));
   }
 }
@@ -6453,13 +6473,60 @@ function showToast(msg,type='') {
 }
 
 // ==================== EXPORT / IMPORT ====================
-function oneBookStorageSnapshot() {
+// Das manuelle Notfallbackup enthält Nutzdaten und OneBook-Einstellungen,
+// aber weder Dokumentenverwaltung noch flüchtige Cloud-/Anmeldesitzungen.
+const ONEBOOK_DOCUMENT_STORAGE_KEYS = new Set(['ob_doc_storage_provider_v1','ob_doc_page_size']);
+function oneBookIsDocumentStorageKey(key) {
+  return ONEBOOK_DOCUMENT_STORAGE_KEYS.has(key) || String(key||'').startsWith('ob_doc_');
+}
+function oneBookIsBackupServiceKey(key) {
+  const k=String(key||'');
+  // Diese Werte beschreiben Warteschlangen, Fingerprints, Upload-Baselines,
+  // Microsoft-Anmeldesitzungen oder technische Sicherungs-Caches. Sie sind
+  // keine Nutzdaten und dürfen beim Wiederherstellen den aktuellen Sync-Stand
+  // nicht durch einen alten Stand aus der Exportdatei ersetzen.
+  return k.startsWith('ob_onedrive_') || k.startsWith('ob_backup_') || k.startsWith('ob_restore_') ||
+    k.startsWith('ob_full_onedrive_backup_') || k.startsWith('msal.');
+}
+function oneBookStorageSnapshot(options={}) {
   const snapshot = {};
   for(let i=0;i<localStorage.length;i++) {
     const key = localStorage.key(i);
-    if(key !== null) snapshot[key] = localStorage.getItem(key);
+    if(key === null) continue;
+    if(options.excludeDocuments && oneBookIsDocumentStorageKey(key)) continue;
+    if(options.excludeBackupService && oneBookIsBackupServiceKey(key)) continue;
+    snapshot[key] = localStorage.getItem(key);
+  }
+  // Dokumenten-Metadaten liegen zusätzlich im zentralen State. Für das
+  // lokale Backup wird ausschließlich diese Eigenschaft herausgenommen.
+  if(options.excludeDocuments && snapshot[SK]) {
+    try { const core=JSON.parse(snapshot[SK]); if(core && typeof core==='object' && !Array.isArray(core)) { delete core.documents; snapshot[SK]=JSON.stringify(core); } } catch(_) {}
   }
   return snapshot;
+}
+function oneBookBackupChecksum(payload) {
+  // Prüfsumme gegen versehentliche Beschädigung/abgeschnittene Exportdateien;
+  // keine kryptografische Signatur und kein Manipulationsschutz.
+  const copy={...payload}; delete copy._integrity;
+  const str=JSON.stringify(copy); let h1=0x811c9dc5, h2=0x9e3779b9;
+  for(let i=0;i<str.length;i++) { const c=str.charCodeAt(i); h1=Math.imul(h1^c,0x01000193)>>>0; h2=Math.imul(h2^(c+i),0x85ebca6b)>>>0; }
+  return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+function oneBookBuildManualBackup() {
+  const storage=oneBookStorageSnapshot({excludeDocuments:true,excludeBackupService:true});
+  const error=_validateBackupStorage(storage);
+  if(error) throw new Error('Das lokale Backup konnte nicht erstellt werden: '+error);
+  const stateObj=JSON.parse(storage[SK]||'{}');
+  const mediaCount=(JSON.stringify(stateObj).match(/data:(?:image|application)\//g)||[]).length;
+  const backup={
+    _format:'onebook-full-backup',_version:3,_appVersion:'V43.93',
+    _excluded:['Dokumentenverwaltung einschließlich Metadaten, OCR-Daten, lokalen Dokumentdateien und Dokumenten-IndexedDB','flüchtige OneDrive-Sicherungswarteschlangen, Fingerprints und Baselines','Microsoft-Anmeldesitzung (MSAL)'],
+    _exported:new Date().toISOString(),
+    _contents:{localStorageKeys:Object.keys(storage).length,stateSections:Object.keys(stateObj).length,mediaReferences:mediaCount},
+    localStorage:storage
+  };
+  backup._integrity={algorithm:'onebook-checksum-v1',value:oneBookBackupChecksum(backup)};
+  return backup;
 }
 
 function openExport() {
@@ -6475,17 +6542,9 @@ function openExport() {
     + ((state.eb_months||{})[k]?.expenses?.length||0)
     + ((state.kb_months||{})[k]?.expenses?.length||0),0)
     + trips.reduce((sum,t)=>sum+(t.expenses?.length||0),0);
-  const storage = oneBookStorageSnapshot();
-  const stateObj = (()=>{try{return JSON.parse(storage[SK]||'{}')}catch(e){return state}})();
-  const mediaCount = (JSON.stringify(stateObj).match(/data:(?:image|application)\//g)||[]).length;
-  const backup = {
-    _format: 'onebook-full-backup',
-    _version: 3,
-    _appVersion: 'V42.33',
-    _exported: new Date().toISOString(),
-    _contents: {localStorageKeys:Object.keys(storage).length, modules:Object.keys(stateObj).length, mediaReferences:mediaCount},
-    localStorage: storage
-  };
+  const backup = oneBookBuildManualBackup();
+  const storage=backup.localStorage;
+  const stateObj=JSON.parse(storage[SK]||'{}');
   document.getElementById('export-stats-row').innerHTML = `
     <div class="export-stat"><div class="val">${allMonthKeys.length}</div><div class="lbl">Monate</div></div>
     <div class="export-stat"><div class="val">${totalExpenses}</div><div class="lbl">Ausgaben</div></div>
@@ -6513,23 +6572,64 @@ function exportSwitchTab(tab) {
 
 function exportCopy() {
   const ta = document.getElementById('export-code');
+  try { ta.value=JSON.stringify(oneBookBuildManualBackup()); } catch(e) { showToast('Backup konnte nicht erstellt werden: '+(e.message||''),'red'); return; }
   ta.select();
   try { navigator.clipboard.writeText(ta.value).then(()=>showToast('📋 Vollbackup kopiert','green')); }
   catch(e) { document.execCommand('copy'); showToast('📋 Kopiert','green'); }
 }
 
-function exportDownload() {
-  const data = document.getElementById('export-code').value;
-  if(!data) { showToast('Bitte zuerst das Vollbackup erstellen','red'); return; }
-  const date = new Date().toISOString().slice(0,10);
-  const blob = new Blob([data], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `OneBook_Vollbackup_${date}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-  showToast('💾 OneBook-Vollbackup wird gespeichert','green');
+async function exportDownload() {
+  const status=document.getElementById('export-onedrive-status');
+  const button=document.getElementById('export-download-btn');
+  if(button){button.disabled=true;button.textContent='⏳ Backup wird geprüft …';}
+  try {
+    // Snapshot erst beim tatsächlichen Speichern erzeugen, damit Änderungen
+    // seit dem Öffnen des Exportfensters sicher enthalten sind.
+    const backup=oneBookBuildManualBackup();
+    const data=JSON.stringify(backup);
+    // Unmittelbare Rückprüfung vor dem Download.
+    const parsed=JSON.parse(data);
+    const integrityError=_validateBackupIntegrity(parsed);
+    const storageError=_validateBackupStorage(parsed.localStorage);
+    if(integrityError||storageError) throw new Error(integrityError||storageError);
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,'0');
+    const stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'_'+pad(now.getHours())+'-'+pad(now.getMinutes())+'-'+pad(now.getSeconds())+'-'+String(now.getMilliseconds()).padStart(3,'0');
+    const filename=`OneBook_Vollbackup_${stamp}.json`;
+    const textarea=document.getElementById('export-code'); if(textarea)textarea.value=data;
+    const blob=new Blob([data],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    if(status)status.textContent='✓ Backup geprüft. Der Download auf dein Gerät wurde gestartet. OneDrive-Kopie wird geprüft …';
+    if(button)button.textContent='⏳ OneDrive-Kopie …';
+    try {
+      if(typeof window.oneBookUploadManualExportToOneDrive!=='function') {
+        if(status)status.textContent='✓ Lokaler Download gestartet. OneDrive-Upload ist in dieser Sitzung nicht verfügbar.';
+        showToast('💾 Lokaler Export gestartet. OneDrive derzeit nicht verfügbar.','');
+        return;
+      }
+      const result=await window.oneBookUploadManualExportToOneDrive(data,filename);
+      if(result&&result.uploaded) {
+        if(status)status.textContent='✓ Backup geprüft; Download gestartet und zusätzlich in OneDrive gespeichert: Sicherung/Manuelle_Exporte/'+filename;
+        showToast('✓ Vollbackup geprüft und auf Handy sowie OneDrive abgelegt.','green');
+      } else {
+        if(status)status.textContent='✓ Lokaler Download gestartet. OneDrive ist nicht verbunden; es wurde keine Cloud-Kopie erstellt.';
+        showToast('💾 Lokaler Export gestartet. OneDrive nicht verbunden.','');
+      }
+    } catch(e) {
+      console.error('OneBook manueller Export zu OneDrive:',e);
+      if(status)status.textContent='✓ Lokaler Download gestartet. OneDrive-Kopie fehlgeschlagen: '+(e.message||'Unbekannter Fehler')+'. Du kannst den Export erneut speichern.';
+      showToast('Lokaler Export gestartet; OneDrive-Upload fehlgeschlagen.','red');
+    }
+  } catch(e) {
+    console.error('OneBook Backup-Export:',e);
+    if(status)status.textContent='✕ Backup konnte nicht erstellt/geprüft werden: '+(e.message||'Unbekannter Fehler');
+    showToast('Backup konnte nicht sicher erstellt werden: '+(e.message||''),'red');
+  } finally {
+    if(button){button.disabled=false;button.textContent='💾 Auf Handy + OneDrive speichern';}
+  }
 }
 
 function importFromText() {
@@ -6555,7 +6655,8 @@ function _downloadEmergencyBackup(snapshot) {
     const payload = {
       _format:'onebook-pre-restore-safety',
       _version:1,
-      _appVersion:'V41.41',
+      _appVersion:'V43.93',
+      _excluded:['Dokumentenverwaltung'],
       _exported:new Date().toISOString(),
       _contents:{localStorageKeys:Object.keys(snapshot||{}).length},
       localStorage:snapshot
@@ -6568,6 +6669,12 @@ function _downloadEmergencyBackup(snapshot) {
     setTimeout(()=>URL.revokeObjectURL(url),2000);
     return true;
   } catch(e) { console.warn('Sicherheitsbackup konnte nicht automatisch heruntergeladen werden',e); return false; }
+}
+
+function _validateBackupIntegrity(parsed) {
+  if(!parsed || !parsed._integrity) return ''; // ältere V43.87/V43.88-Backups bleiben importierbar
+  if(parsed._integrity.algorithm!=='onebook-checksum-v1' || typeof parsed._integrity.value!=='string') return 'Die Prüfinformation des Backups ist unbekannt oder ungültig.';
+  return oneBookBackupChecksum(parsed)===parsed._integrity.value ? '' : 'Die Backup-Datei ist beschädigt oder unvollständig (Prüfsumme stimmt nicht).';
 }
 
 function _validateBackupStorage(storage) {
@@ -6611,13 +6718,15 @@ function _restoreStorageSafely(target) {
   }
 }
 
-function doImport(raw) {
+async function doImport(raw) {
   let parsed;
   try { parsed = JSON.parse(raw); }
   catch(e) { showModal({icon:'❌',title:'Ungültiges Backup',msg:'Die Datei ist kein gültiges JSON. Deine bestehenden Daten wurden nicht verändert.',cancelText:''}); return; }
   if(!parsed || typeof parsed!=='object' || Array.isArray(parsed)) {
     showModal({icon:'❌',title:'Ungültige Daten',msg:'Die Datei enthält keine erkennbaren OneBook-Daten.',cancelText:''}); return;
   }
+  const integrityError=_validateBackupIntegrity(parsed);
+  if(integrityError) { showModal({icon:'❌',title:'Backup-Prüfung fehlgeschlagen',msg:integrityError+' Deine bestehenden Daten wurden nicht verändert.',cancelText:''}); return; }
   const isFull=parsed._format==='onebook-full-backup' && Number(parsed._version)>=3;
   const isSafety=parsed._format==='onebook-pre-restore-safety' && Number(parsed._version)>=1;
   const isLegacy=parsed._version===2 || Object.prototype.hasOwnProperty.call(parsed,'hb_months') || Object.prototype.hasOwnProperty.call(parsed,'eb_months');
@@ -6636,22 +6745,52 @@ function doImport(raw) {
     }
     target={[SK]:JSON.stringify(data)};
   }
+  // Dokumentenverwaltung bleibt beim Import vollständig unangetastet: aktuelle
+  // Dokumenten-Metadaten werden aus dem bestehenden lokalen State übernommen.
+  // Dokumentenspezifische LocalStorage-Schlüssel werden nie aus dem Backup importiert.
+  if(target && Object.prototype.hasOwnProperty.call(target,SK)) {
+    try {
+      const incoming=JSON.parse(target[SK]);
+      const current=JSON.parse(localStorage.getItem(SK)||'{}');
+      if(incoming && typeof incoming==='object' && !Array.isArray(incoming)) {
+        if(Object.prototype.hasOwnProperty.call(current,'documents')) incoming.documents=current.documents;
+        else delete incoming.documents;
+        target[SK]=JSON.stringify(incoming);
+      }
+    } catch(e) { showModal({icon:'❌',title:'Backup nicht verwendbar',msg:'Die Daten konnten vor dem Import nicht sicher geprüft werden. Es wurde nichts verändert.',cancelText:''}); return; }
+  }
+  if(target) {
+    Object.keys(target).forEach(key=>{if(oneBookIsDocumentStorageKey(key)||oneBookIsBackupServiceKey(key)) delete target[key];});
+    // Herkunftsdatum und Importzeit werden gemeinsam mit dem Schutzmarker
+    // gespeichert, damit der spätere Cloud-Abgleich transparent bestätigt wird.
+    target[ONEBOOK_RESTORE_META_KEY]=JSON.stringify({exported:parsed._exported||null,importedAt:new Date().toISOString()});
+    // Der Schutzmarker wird atomar mit den Backup-Daten geschrieben und bei
+    // einem Fehler zusammen mit dem übrigen Zustand zurückgerollt.
+    target[ONEBOOK_RESTORE_PENDING_KEY]='1';
+  }
+
   showModal({
     icon:'⚠️',
     title:isSafety?'Sicherheitskopie wiederherstellen?':(isFull?'Vollbackup wiederherstellen?':'Altes Datenbackup importieren?'),
     msg:`${isSafety?'Automatische Sicherheitskopie':isFull?'Vollbackup':'Älteres Datenbackup'}${parsed._exported?' vom '+new Date(parsed._exported).toLocaleString('de-DE'):''}: ${Object.keys(target).length} Speicher-Schlüssel werden wiederhergestellt. Vorher wird eine neue Sicherheitskopie erstellt. Firebase-Cloud-Daten werden nicht gelöscht oder direkt zurückgespielt.`,
     confirmText:'Wiederherstellen',cancelText:'Abbrechen',danger:true
-  }).then(ok=>{
+  }).then(async ok=>{
     if(!ok) return;
-    const before=oneBookStorageSnapshot();
-    if(!_downloadEmergencyBackup(before)) {
-      showModal({icon:'⚠️',title:'Sicherheitskopie nicht erstellt',msg:'Der Download der Sicherheitskopie konnte nicht gestartet werden. Bitte zuerst manuell ein Vollbackup speichern und erneut versuchen.',cancelText:''}); return;
+    // Laufende/zeitversetzte Cloud-Schreibvorgänge vor dem lokalen Restore auslaufen lassen.
+    oneBookRestoreImportLock=true;
+    try {
+      if(typeof fbWriteTimers!=='undefined') Object.keys(fbWriteTimers).forEach(k=>{clearTimeout(fbWriteTimers[k]);delete fbWriteTimers[k];});
+      if(typeof fbWriteInFlight!=='undefined') await Promise.allSettled(Object.values(fbWriteInFlight));
+    } catch(e) { console.warn('OneBook: laufende Cloud-Schreibvorgänge konnten nicht vollständig abgewartet werden:',e); }
+    if(!_downloadEmergencyBackup(oneBookStorageSnapshot({excludeDocuments:true,excludeBackupService:true}))) {
+      oneBookRestoreImportLock=false; showModal({icon:'⚠️',title:'Sicherheitskopie nicht erstellt',msg:'Der Download der Sicherheitskopie konnte nicht gestartet werden. Bitte zuerst manuell ein Vollbackup speichern und erneut versuchen.',cancelText:''}); return;
     }
     const result=_restoreStorageSafely(target);
     if(!result.ok) {
-      showModal({icon:'❌',title:'Wiederherstellung fehlgeschlagen',msg:result.rollbackOk?'Der Import wurde abgebrochen. Der vorherige lokale Zustand wurde wiederhergestellt.':'Der Import und die automatische Rücksicherung konnten nicht vollständig bestätigt werden. Schließe OneBook nicht und bewahre die Sicherheitskopie auf.',cancelText:''});
+      oneBookRestoreImportLock=false; showModal({icon:'❌',title:'Wiederherstellung fehlgeschlagen',msg:result.rollbackOk?'Der Import wurde abgebrochen. Der vorherige lokale Zustand wurde wiederhergestellt.':'Der Import und die automatische Rücksicherung konnten nicht vollständig bestätigt werden. Schließe OneBook nicht und bewahre die Sicherheitskopie auf.',cancelText:''});
       return;
     }
+    oneBookRestoreImportLock=false;
     document.getElementById('import-success').style.display='block';
     showToast(isSafety?'✓ Sicherheitskopie wiederhergestellt':(isFull?'✓ Vollbackup wiederhergestellt':'✓ Datenbackup importiert'),'green');
     setTimeout(()=>location.reload(),1800);
@@ -6804,11 +6943,12 @@ function updateSyncStatusBanner() {
     const readyCount = (typeof fbSyncReady!=='undefined') ? fbSyncReady.size : 0;
     const totalCount = (typeof MOD_STATE_KEYS!=='undefined') ? Object.keys(MOD_STATE_KEYS).length : 0;
     const dirtyCount = (typeof fbDirtyModules!=='undefined') ? fbDirtyModules.size : 0;
+    const restorePending = localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1';
     const loading = totalCount && readyCount < totalCount;
     icon.textContent = fbLastError ? '⚠️' : (loading ? '🔄' : (dirtyCount ? '🟠' : '✅'));
-    title.textContent = fbLastError ? 'Sync-Fehler' : (loading ? 'Cloud-Daten werden geladen…' : (dirtyCount ? 'Änderungen noch nicht bestätigt' : 'Sync aktiv'));
+    title.textContent = restorePending ? 'Lokale Wiederherstellung – Cloud pausiert' : (fbLastError ? 'Sync-Fehler' : (loading ? 'Cloud-Daten werden geladen…' : (dirtyCount ? 'Änderungen noch nicht bestätigt' : 'Sync aktiv')));
     const baseStatus = `Verbunden als „${cfg.username}" · ${cfg.firebaseConfig?.projectId||''}`;
-    sub.textContent = fbLastError || (baseStatus + (loading ? ` · ${readyCount}/${totalCount} Bereiche geladen` : '') + (dirtyCount ? ` · ${dirtyCount} Bereich(e) warten auf Prüfung/Synchronisierung` : ' · Cloud-Verbindung bereit'));
+    sub.textContent = restorePending ? (baseStatus + ' · Lokales Backup geschützt. Erst nach bewusster manueller Synchronisierung wird dieser Stand in die Cloud geschrieben.') : (fbLastError || (baseStatus + (loading ? ` · ${readyCount}/${totalCount} Bereiche geladen` : '') + (dirtyCount ? ` · ${dirtyCount} Bereich(e) warten auf Prüfung/Synchronisierung` : ' · Cloud-Verbindung bereit')));
   } else if(fbDB && !cfg.username) {
     banner.className = 'sync-banner sync-banner-err';
     icon.textContent = '⚠️';
@@ -6884,7 +7024,7 @@ const MOD_STATE_KEYS = {
 // ==================== DATENAENDERUNGSPROTOKOLL ====================
 const AUDIT_KEY='ob_data_change_log_v1';
 const AUDIT_MAX=300;
-const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',documents:'Dokumentenverwaltung',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',tagebuch:'Tageslogbuch (privat)',sparziel:'Sparziele'};
+const AUDIT_LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaub:'Urlaub',urlaubShared:'Urlaub (geteilt)',urlaubPrivat:'Urlaub (privat)',einkauf:'Einkauf',sharedNotes:'Geteilte Notizen',todo:'To-do',notizen:'Notizen',documents:'Dokumentenverwaltung',vertraege:'Verträge (privat)',vertraegeShared:'Verträge (geteilt)',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto (privat)',spkShared:'Sparkonto (geteilt)',kalender:'Kalender',tagebuch:'Tageslogbuch (privat)',sparziel:'Sparziele'};
 let auditBaselines={};
 function auditRead(){try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]').filter(x=>x&&x.id)}catch(e){return []}}
 function auditWrite(list){try{localStorage.setItem(AUDIT_KEY,JSON.stringify(list.slice(0,AUDIT_MAX)));return true}catch(e){console.warn('Audit-Protokoll konnte nicht gespeichert werden',e);return false}}
@@ -6900,8 +7040,8 @@ function auditShort(v){if(v===undefined)return '—';let t;try{t=typeof v==='str
 const AUDIT_DEVICE_KEY='ob_audit_device_id_v1';
 function auditDeviceId(){let id=localStorage.getItem(AUDIT_DEVICE_KEY);if(!id){id='dev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);try{localStorage.setItem(AUDIT_DEVICE_KEY,id)}catch(e){}}return id}
 function auditCloudCollection(){const username=String(cfg.username||'').trim().replace(/\//g,'_');if(!fbDB||!username)return null;return fbDB.collection('users').doc(username+'_auditLog').collection('events')}
-function auditCloudWrite(event){const col=auditCloudCollection();if(!col)return Promise.resolve(false);return col.doc(event.id).set(event).then(()=>true).catch(err=>{console.warn('OneBook Audit-Cloudspeicherung fehlgeschlagen:',err);fbLastError=err?.message||String(err);updateSyncStatusBanner();return false})}
-function auditCloudFlush(){const col=auditCloudCollection();if(!col)return;const list=auditRead();list.forEach(e=>{if(!e.cloudSynced)auditCloudWrite(e).then(ok=>{if(ok){let latest=auditRead();let item=latest.find(x=>x.id===e.id);if(item){item.cloudSynced=true;auditWrite(latest)}}})})}
+function auditCloudWrite(event){if(!oneBookRestoreCanWrite())return Promise.resolve(false);const col=auditCloudCollection();if(!col)return Promise.resolve(false);return col.doc(event.id).set(event).then(()=>true).catch(err=>{console.warn('OneBook Audit-Cloudspeicherung fehlgeschlagen:',err);fbLastError=err?.message||String(err);updateSyncStatusBanner();return false})}
+function auditCloudFlush(){if(!oneBookRestoreCanWrite())return;const col=auditCloudCollection();if(!col)return;const list=auditRead();list.forEach(e=>{if(!e.cloudSynced)auditCloudWrite(e).then(ok=>{if(ok){let latest=auditRead();let item=latest.find(x=>x.id===e.id);if(item){item.cloudSynced=true;auditWrite(latest)}}})})}
 function auditCloudListen(){const col=auditCloudCollection();if(!col)return;const unsub=col.orderBy('ts','desc').limit(AUDIT_MAX).onSnapshot(snap=>{let remote=[];snap.forEach(doc=>{const d=doc.data();if(d&&d.id)remote.push(d)});const merged=new Map(auditRead().map(e=>[e.id,e]));remote.forEach(e=>merged.set(e.id,{...merged.get(e.id),...e,cloudSynced:true}));const all=[...merged.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,AUDIT_MAX);auditWrite(all);if(document.getElementById('audit-list'))auditRender()},err=>{console.warn('OneBook Audit-Listener fehlgeschlagen:',err);fbLastError=err?.message||String(err);updateSyncStatusBanner()});fbUnsubscribes.push(unsub);auditCloudFlush()}
 function auditRecord(modKey){if(!MOD_STATE_KEYS[modKey])return;let payload;try{payload=fbLocalPayload(modKey)}catch(e){return}let current=auditClone(payload),previous=auditBaselines[modKey];if(previous===undefined){auditBaselines[modKey]=current;return}let changes=auditDiff(previous,current);auditBaselines[modKey]=current;if(!changes.length)return;
   let type='updated';if(changes.length&&changes.every(x=>x.oldValue==='—'))type='created';else if(changes.length&&changes.every(x=>x.newValue==='—'))type='deleted';
@@ -7187,6 +7327,8 @@ function startFirebaseListeners() {
   fbSyncReady = new Set();
   if(!fbDB || !cfg.username) { updateSyncStatusBanner(); return; }
   updateSyncStatusBanner();
+  const restorePending = localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1';
+  if(restorePending) console.warn('OneBook: lokales Backup wurde wiederhergestellt. Cloud-Daten bleiben bis zur bewussten manuellen Synchronisierung unangetastet.');
   Object.keys(MOD_STATE_KEYS).forEach(modKey=>{
     let path;
     try { path=getFirebasePath(modKey); } catch(e) { console.warn(e); return; }
@@ -7195,6 +7337,7 @@ function startFirebaseListeners() {
       const firstSnapshot = !fbSyncReady.has(modKey);
       if(!snap.exists) {
         fbSyncReady.add(modKey);
+        if(localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1') { if(!['urlaub','documents'].includes(modKey)) fbDirtyModules.add(modKey); updateSyncStatusBanner(); return; }
         _oneBookBackupMaybeFinalizeFirebaseBaseline();
         if(['todo','fahrzeuge','vertraege','vertraegeShared'].includes(modKey)) setTimeout(obTryStartRemindersAfterData,0);
         const wasEditedBeforeLoad = fbPendingWrites.has(modKey);
@@ -7220,6 +7363,12 @@ function startFirebaseListeners() {
         return;
       }
       const remoteData=snap.data()||{};
+      if(localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1') {
+        fbSyncReady.add(modKey); if(!['urlaub','documents'].includes(modKey)) fbDirtyModules.add(modKey);
+        _oneBookBackupMaybeFinalizeFirebaseBaseline(); updateSyncStatusBanner();
+        console.info('OneBook: Cloud-Snapshot für',modKey,'nach Backup-Wiederherstellung bewusst nicht übernommen.');
+        return;
+      }
       if(modKey==='tagebuch'&&remoteData._journalSharded===true){
         const chunkIds=Array.isArray(remoteData.journalChunks)?remoteData.journalChunks:[];
         Promise.all(chunkIds.map(id=>fbDB.doc('users/'+String(id)).get())).then(snaps=>{
@@ -7341,18 +7490,126 @@ function ghostFix() {
   }
 }
 
-function fbForceSync() {
+function oneBookRestoreChooseModules(candidates, labels, defaultSelected, missingSet, emptySet) {
+  return new Promise(resolve => {
+    const old=document.getElementById('ob-restore-module-picker'); if(old)old.remove();
+    const overlay=document.createElement('div'); overlay.id='ob-restore-module-picker';
+    overlay.style.cssText='position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const panel=document.createElement('div'); panel.style.cssText='width:min(520px,100%);max-height:85vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:16px;padding:18px;box-shadow:0 15px 50px rgba(0,0,0,.35);';
+    const title=document.createElement('h3');title.textContent='Module für Cloud-Abgleich auswählen';title.style.margin='0 0 8px';panel.appendChild(title);
+    const note=document.createElement('p');note.textContent='Leere Module sind standardmäßig abgewählt. Fehlende Module können nicht übertragen werden. Nur ausgewählte Module werden geschrieben; alle anderen Cloud-Daten bleiben unverändert.';note.style.cssText='font-size:13px;line-height:1.45;color:var(--text2);margin:0 0 12px';panel.appendChild(note);
+    const list=document.createElement('div');list.style.cssText='display:grid;gap:7px';
+    candidates.forEach(k=>{const row=document.createElement('label');row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:9px;border:1px solid var(--border,#ddd);border-radius:9px;font-size:13px;';const cb=document.createElement('input');cb.type='checkbox';cb.value=k;cb.checked=defaultSelected.has(k);cb.disabled=missingSet.has(k);cb.style.marginTop='3px';const txt=document.createElement('span');txt.textContent=(labels[k]||k)+(missingSet.has(k)?' · fehlt im lokalen Backup – gesperrt':emptySet.has(k)?' · leer – bitte bewusst auswählen':'');row.append(cb,txt);list.appendChild(row);});panel.appendChild(list);
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px';
+    const cancel=document.createElement('button');cancel.textContent='Abbrechen';cancel.className='btn btn-cancel';
+    const go=document.createElement('button');go.textContent='Ausgewählte Module übertragen';go.className='btn btn-primary';
+    const finish=value=>{overlay.remove();resolve(value)};cancel.onclick=()=>finish(null);go.onclick=()=>{const selected=[...list.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);if(!selected.length){alert('Bitte mindestens ein Modul auswählen.');return;}finish(selected)};
+    actions.append(cancel,go);panel.appendChild(actions);overlay.appendChild(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)finish(null)});document.body.appendChild(overlay);
+  });
+}
+
+async function fbForceSync() {
   if(!fbDB) { showToast('Nicht verbunden mit Firebase','red'); return; }
   if(!cfg.username) { showToast('Bitte zuerst Namen eintragen','red'); return; }
   const allKeys=Object.keys(MOD_STATE_KEYS);
-  if(fbSyncReady.size < allKeys.length) { showToast('Bitte warten: OneBook lädt noch Cloud-Daten. Noch nichts erzwingen.','red'); return; }
-  const keys=[...fbDirtyModules];
+  const syncableKeys=allKeys.filter(k=>!['urlaub','documents'].includes(k));
+  if(syncableKeys.some(k=>!fbSyncReady.has(k))) { showToast('Bitte warten: OneBook lädt noch Cloud-Daten. Noch nichts erzwingen.','red'); return; }
+  const restorePending=localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1';
+  let keys=restorePending ? [...syncableKeys] : [...fbDirtyModules].filter(k=>!['urlaub','documents'].includes(k));
   if(!keys.length) { showToast('☁️ Alles aktuell – keine zusätzlichen Schreibvorgänge nötig.','green'); return; }
-  Promise.all(keys.map(k=>fbSaveModule(k))).then(results=>{
-    const ok=results.filter(Boolean).length;
-    if(ok===keys.length) keys.forEach(k=>fbDirtyModules.delete(k));
-    showToast(`☁️ ${ok} von ${keys.length} geänderten Bereichen synchronisiert`,ok===keys.length?'green':'red');
-  });
+
+  let restoreMissing=new Set();
+  if(restorePending) {
+    let meta={}; try{meta=JSON.parse(localStorage.getItem(ONEBOOK_RESTORE_META_KEY)||'{}')||{};}catch(e){}
+    const exported=meta.exported?new Date(meta.exported):null;
+    const backupDate=exported&&!Number.isNaN(exported.getTime())?exported.toLocaleString('de-DE'):'Im Backup nicht hinterlegt';
+    const labels=typeof AUDIT_LABELS!=='undefined'?AUDIT_LABELS:{};
+    const sharedKeys=new Set(['haushalt','kindergeld','einkauf','sharedNotes','vertraegeShared','fahrzeuge','spkShared','urlaubShared']);
+    const empty=new Set(), missing=restoreMissing;
+    const meaningful=v=>{if(v==null)return false;if(Array.isArray(v))return v.length>0;if(typeof v==='object')return Object.keys(v).some(k=>!['_lastModified','_modified','_ts'].includes(k)&&meaningful(v[k]));return String(v).length>0;};
+    keys.forEach(k=>{const storageKey=MOD_STATE_KEYS[k];if(storageKey==='trips'&&['urlaubShared','urlaubPrivat'].includes(k))return;if(!Object.prototype.hasOwnProperty.call(state,storageKey)){missing.add(k);return;}let payload;try{payload=fbLocalPayload(k)}catch(e){payload=null;}if(!meaningful(payload))empty.add(k);});
+    const defaults=new Set(keys.filter(k=>!empty.has(k)&&!missing.has(k)));
+    const chosen=await oneBookRestoreChooseModules(keys,labels,defaults,missing,empty);
+    if(!chosen)return;
+    keys=chosen;
+    const shared=keys.filter(k=>sharedKeys.has(k));
+    const approved=await showModal({icon:'⚠️',title:'Ausgewählte Module wirklich übertragen?',msg:'Backup-Datum: '+backupDate+'\n\nAusgewählte Module: '+keys.map(k=>labels[k]||k).join(', ')+'\n\nDavon geteilt: '+(shared.length?shared.map(k=>labels[k]||k).join(', '):'Keine')+'\n\nNeuere Cloud-Daten auf anderen Geräten können für diese Module überschrieben werden. Nicht ausgewählte, leere oder fehlende Module bleiben unangetastet.',confirmText:'Auswahl übertragen',cancelText:'Abbrechen',danger:true});
+    if(!approved)return;
+  }
+
+  let results=[];
+  try {
+    const restoreToken=restorePending?{}:null;
+    if(restorePending){oneBookRestoreCloudApproval=new Set(keys);oneBookRestoreActiveToken=restoreToken;}
+    results=await Promise.all(keys.map(k=>fbSaveModule(k,restoreToken)));
+  } finally { oneBookRestoreCloudApproval=new Set();oneBookRestoreActiveToken=null; }
+  const ok=results.filter(Boolean).length;
+  if(restorePending) {
+    // Auch bei Teilfehlern nur die tatsächlich bestätigten Writes als erledigt markieren.
+    const succeeded=keys.filter((k,i)=>results[i]===true);
+    succeeded.forEach(k=>fbDirtyModules.delete(k));
+    let previously=[];try{previously=JSON.parse(localStorage.getItem(ONEBOOK_RESTORE_SYNCED_KEY)||'[]')}catch(e){}
+    const completed=new Set([...previously,...succeeded]);
+    localStorage.setItem(ONEBOOK_RESTORE_SYNCED_KEY,JSON.stringify([...completed]));
+    const required=syncableKeys.filter(k=>!restoreMissing.has(k));
+    if(required.every(k=>completed.has(k))){
+      localStorage.removeItem(ONEBOOK_RESTORE_PENDING_KEY);localStorage.removeItem(ONEBOOK_RESTORE_META_KEY);localStorage.removeItem(ONEBOOK_RESTORE_SYNCED_KEY);
+      showToast('✓ Alle verfügbaren Module abgeglichen. OneDrive-Sicherung wird wieder freigegeben.','green');
+      if(typeof window.oneBookFlushPendingOneDrive==='function')setTimeout(()=>window.oneBookFlushPendingOneDrive(),500);
+    } else {
+      showToast(`☁️ ${ok} von ${keys.length} ausgewählten Bereichen bestätigt. Nicht ausgewählte oder fehlgeschlagene Bereiche bleiben geschützt.`,ok===keys.length?'green':'red');
+    }
+    updateSyncStatusBanner(); return;
+  }
+  if(ok===keys.length) keys.forEach(k=>fbDirtyModules.delete(k));
+  showToast(`☁️ ${ok} von ${keys.length} Bereichen synchronisiert`,ok===keys.length?'green':'red');
+}
+
+async function oneBookDiscardRestoreAndUseCloud(){
+  if(localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)!=='1'){showToast('Keine geschützte Wiederherstellung aktiv.','');return;}
+  if(!fbDB||!cfg.username){showToast('Cloud-Stand kann nicht übernommen werden: Firebase ist nicht verbunden. Lokale Daten bleiben geschützt.','red');return;}
+  const syncableKeys=Object.keys(MOD_STATE_KEYS).filter(k=>!['urlaub','documents'].includes(k));
+  if(syncableKeys.some(k=>!fbSyncReady.has(k))){showToast('Cloud-Daten sind noch nicht vollständig geladen. Bitte warten; es wurde nichts verändert.','red');return;}
+  const ok=await showModal({icon:'↩️',title:'Wiederherstellung verwerfen?',msg:'Vorher wird eine lokale Sicherheitskopie heruntergeladen. Danach werden nur tatsächlich vorhandene Cloud-Stände der synchronisierten Module übernommen. Module ohne Cloud-Dokument sowie Dokumentenverwaltung und lokale Zusatzdaten bleiben erhalten. Bei einem Lesefehler wird nichts umgestellt.',confirmText:'Cloud-Stand sicher übernehmen',cancelText:'Abbrechen',danger:true});
+  if(!ok)return;
+  if(!_downloadEmergencyBackup(oneBookStorageSnapshot({excludeDocuments:true,excludeBackupService:true}))){showToast('Sicherheitskopie konnte nicht gestartet werden. Es wurde nichts verändert.','red');return;}
+  let staged=[];
+  try{
+    // Erst alle benötigten Cloud-Snapshots lesen. Vor Abschluss dieser Phase wird kein lokaler State verändert.
+    for(const modKey of syncableKeys){
+      const path=getFirebasePath(modKey);
+      const snap=await fbDB.doc(path).get();
+      if(!snap){throw new Error('Kein lesbarer Snapshot für '+modKey);}
+      if(!snap.exists){staged.push({modKey,exists:false});continue;}
+      let remoteData=snap.data()||{};
+      if(modKey==='tagebuch'&&remoteData._journalSharded===true){
+        const ids=Array.isArray(remoteData.journalChunks)?remoteData.journalChunks:[];
+        const parts=await Promise.all(ids.map(id=>fbDB.doc('users/'+String(id)).get()));
+        const entries=[];
+        parts.forEach((part,i)=>{if(!part||!part.exists)throw new Error('Logbuch-Cloudpartition fehlt: '+ids[i]);const d=part.data()||{};if(!Array.isArray(d.entries))throw new Error('Ungültige Logbuch-Cloudpartition: '+ids[i]);entries.push(...d.entries);});
+        remoteData={...remoteData,tagebuch:entries};
+      }
+      staged.push({modKey,exists:true,remoteData,remoteTs:Number(remoteData._lastModified||remoteData._ts||0)});
+    }
+  }catch(e){
+    console.error('OneBook: Cloud-Wiederherstellung konnte nicht vollständig gelesen werden:',e);
+    showToast('Cloud-Daten konnten nicht vollständig gelesen werden. Lokale Daten und Schutz bleiben unverändert.','red');return;
+  }
+  try{
+    oneBookRestoreImportLock=true;
+    staged.forEach(item=>{if(item.exists)fbApplyRemoteModule(item.modKey,item.remoteData,item.remoteTs);});
+    if(!_saveLocal())throw new Error('Lokaler Cloud-Stand konnte nicht gespeichert werden.');
+    localStorage.removeItem(ONEBOOK_RESTORE_PENDING_KEY);localStorage.removeItem(ONEBOOK_RESTORE_META_KEY);localStorage.removeItem(ONEBOOK_RESTORE_SYNCED_KEY);
+    oneBookRestoreImportLock=false;
+    updateSyncStatusBanner();
+    showToast('✓ Vorhandene Cloud-Stände übernommen. Lokale Zusatzdaten und nicht vorhandene Cloud-Module blieben erhalten.','green');
+    if(typeof window.oneBookFlushPendingOneDrive==='function')setTimeout(()=>window.oneBookFlushPendingOneDrive(),500);
+    setTimeout(()=>location.reload(),900);
+  }catch(e){
+    oneBookRestoreImportLock=false;
+    console.error('OneBook: Cloud-Stand konnte lokal nicht übernommen werden:',e);
+    showToast('Übernahme fehlgeschlagen. Der Wiederherstellungsschutz bleibt aktiv; bitte Sicherheitskopie behalten.','red');
+  }
 }
 
 function deepCleanAllMonths() {
@@ -7408,6 +7665,7 @@ function deepCleanAllMonths() {
 }
 
 function fbResetModule() {
+  if(!oneBookRestoreCanWrite()){showToast('Cloud ist nach einer Wiederherstellung bis zur ausdrücklichen Synchronisierung gesperrt.','red');return;}
   if(!fbDB) { showToast('Nicht verbunden mit Firebase','red'); return; }
   const modKey = document.getElementById('reset-module-select')?.value;
   if(!modKey) return;
@@ -7440,6 +7698,8 @@ const fbDirtyModules = new Set();
 function fbQueueSaveModule(modKey) {
   if(!fbDB || !(modKey in MOD_STATE_KEYS)) return;
   fbDirtyModules.add(modKey);
+  // Während einer ausstehenden Wiederherstellung nur lokal vormerken, niemals hochladen.
+  if(!oneBookRestoreCanWrite(modKey)){clearTimeout(fbWriteTimers[modKey]);delete fbWriteTimers[modKey];updateSyncStatusBanner();return;}
   clearTimeout(fbWriteTimers[modKey]);
   fbWriteTimers[modKey] = setTimeout(() => {
     delete fbWriteTimers[modKey];
@@ -7485,7 +7745,8 @@ function fbPayloadDepth(value, depth=0, seen=new WeakSet()) {
 function fbJournalStamp(item){return Date.parse(item?.updatedAt||item?.createdAt||0)||Number(item?.updatedAt||item?.createdAt)||0;}
 function fbJournalYear(item){const key=typeof journalEntryDateKey==='function'?journalEntryDateKey(item):String(item?.dateKey||'');const m=/^(\d{4})-/.exec(key);return m?m[1]:'undated';}
 function fbJournalByteLength(value){return new TextEncoder().encode(JSON.stringify(value)).length;}
-async function fbSaveJournalModule(){
+async function fbSaveJournalModule(restoreToken=null){
+  if(!oneBookRestoreCanWrite('tagebuch',restoreToken))return false;
   if(!fbDB||!cfg.username||!fbSyncReady.has('tagebuch'))return false;
   const rootPath=getFirebasePath('tagebuch'),username=String(cfg.username).trim().replace(/\//g,'_');
   const deleted=[...new Set((Array.isArray(state._journalDeletedIds)?state._journalDeletedIds:[]).map(String))].sort();
@@ -7530,10 +7791,11 @@ async function fbSaveJournalModule(){
   fbLastError='';updateSyncStatusBanner();return true;
 }
 
-function fbSaveModule(modKey) {
+function fbSaveModule(modKey,restoreToken=null) {
+  if(!oneBookRestoreCanWrite(modKey,restoreToken)){if(modKey in MOD_STATE_KEYS)fbDirtyModules.add(modKey);updateSyncStatusBanner();return Promise.resolve(false);}
   if(modKey==='urlaub') return Promise.resolve(false); // Legacy-Dokument ausschließlich lesen, niemals überschreiben
   if(!fbDB || !cfg.username || !(modKey in MOD_STATE_KEYS)) return Promise.resolve(false);
-  if(modKey==='tagebuch')return fbSaveJournalModule().catch(e=>{fbLastError=e?.message||String(e);console.error('Firebase write error (tagebuch):',e);updateSyncStatusBanner();showToast('Logbuch-Synchronisierung fehlgeschlagen: '+fbLastError,'red');return false;});
+  if(modKey==='tagebuch')return fbSaveJournalModule(restoreToken).catch(e=>{fbLastError=e?.message||String(e);console.error('Firebase write error (tagebuch):',e);updateSyncStatusBanner();showToast('Logbuch-Synchronisierung fehlgeschlagen: '+fbLastError,'red');return false;});
   if(!fbSyncReady.has(modKey)) { fbPendingWrites.add(modKey); return Promise.resolve(false); }
   let path;
   try { path=getFirebasePath(modKey); } catch(e) { console.warn(e); return Promise.resolve(false); }
@@ -9448,7 +9710,7 @@ function weatherSavedPlaces(){try{const a=JSON.parse(localStorage.getItem(HOME_W
 let weatherPlacesSyncReady=false,weatherPlacesApplyingRemote=false,weatherPlacesWriteTimer=null;
 function weatherPlacesCloudPath(){const u=String(cfg.username||'').trim().replace(/\//g,'_');return fbDB&&u?'users/'+u+'_weatherPlaces':null;}
 function weatherSavePlacesLocal(a){try{localStorage.setItem(HOME_WEATHER_PLACES_KEY,JSON.stringify((Array.isArray(a)?a:[]).slice(0,12)));}catch(e){}}
-function weatherPlacesCloudWrite(a){const path=weatherPlacesCloudPath();if(!path||!weatherPlacesSyncReady||weatherPlacesApplyingRemote)return;const places=(Array.isArray(a)?a:[]).slice(0,12);fbDB.doc(path).set({places,_lastModified:Date.now()}).catch(e=>console.warn('Wetterorte konnten nicht synchronisiert werden:',e));}
+function weatherPlacesCloudWrite(a){if(!oneBookRestoreCanWrite())return;const path=weatherPlacesCloudPath();if(!path||!weatherPlacesSyncReady||weatherPlacesApplyingRemote)return;const places=(Array.isArray(a)?a:[]).slice(0,12);fbDB.doc(path).set({places,_lastModified:Date.now()}).catch(e=>console.warn('Wetterorte konnten nicht synchronisiert werden:',e));}
 function weatherSavePlaces(a){weatherSavePlacesLocal(a);if(!weatherPlacesApplyingRemote){clearTimeout(weatherPlacesWriteTimer);weatherPlacesWriteTimer=setTimeout(()=>weatherPlacesCloudWrite(a),250);}}
 function weatherEscape(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function weatherCountryCode(loc){return String(loc?.country_code||'').toUpperCase();}
@@ -15967,6 +16229,7 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  function moduleFingerprint(k){let payload;if(k==='notizen'||k==='sharedNotes')payload={notes:Array.isArray(state.notes)?state.notes:[],sharedNotes:Array.isArray(state.sharedNotes)?state.sharedNotes:[]};else if(k==='eigen')payload={ausgaben:modulePayload('eigen'),einnahmen:modulePayload('einnahmenList')};else payload=modulePayload(k);return hashText(JSON.stringify(payload));}
  function prunePendingModules(){const known=readModuleFingerprints();let removed=0;for(const k of [...pendingModules]){const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;const current=moduleFingerprint(k==='sharedNotes'?'notizen':k);if(known[fpKey]&&known[fpKey]===current){pendingModules.delete(k);removed++;}}if(removed)persistPendingModules();return removed;}
  async function doBackup(keys,full,notesOnly=false,source='auto'){
+   if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Vorgemerkte Änderungen bleiben erhalten.');return false;}
    // Automatische Läufe werden lokal vorgefiltert: Bei unverändertem Inhalt erfolgt
    // überhaupt kein Graph-Aufruf. Die Vollsicherung umgeht diesen Schnellpfad.
    if(!full){
@@ -15978,10 +16241,10 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
      if(!keys.length){setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);return true;}
    }
    if(busy)return false;busy=true;window.__oneBookForceFullBackup=!!full;const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.86',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.92',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebetteten strukturierten Daten'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};if(k!=='eigen'&&k!=='haushalt'){const moduleHtml=makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when);await putFileIfChanged('module|'+k,fid,'OneBook_'+k+'_Aktuell.html',embedData(moduleHtml,envelope),'text/html;charset=utf-8',!!full,payload);for(const old of await children(fid)){if(!old.folder&&old.name==='OneBook_'+k+'_Aktuell.json')await deleteDriveItem(old.id);}}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when,!!full);const localDocuments=k==='documents'?await backupLocalDocumentFiles(rootId,!!full):null;if(localDocuments)manifest.localDocumentFiles=localDocuments;manifest.modules.push({key:k,label,status:'gesichert',dataBytes:new Blob([JSON.stringify(envelope)]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,localDocumentFiles:localDocuments?.count||0,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;writeModuleFingerprint('__notes__',moduleFingerprint('notizen'));}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.86',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.92',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
     manifest.completedModules=completed;manifest.result='success';const logHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Sicherungsprotokoll</title><style>'+ARCHIVE_CSS+'</style></head><body><h1>OneBook – Sicherungsprotokoll</h1><div class="meta">'+esc(when)+'</div><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>';await putFileIfChanged('protocol|'+(full?'full':'auto'),rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html',embedData(logHtml,manifest),'text/html;charset=utf-8',!!full,full?{modules:manifest.modules,fullSnapshot:manifest.fullSnapshot,result:manifest.result}:{modules:manifest.modules.map(m=>({key:m.key,status:m.status,individualRecords:m.individualRecords,recordsWithoutStableId:m.recordsWithoutStableId})),result:manifest.result});if(full){for(const old of await children(rootId)){if(!old.folder&&old.name==='Modulprotokoll_Aktuell.json')await deleteDriveItem(old.id);}}
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}if(full){setBackupTime('ob_onedrive_last_manual_full_v1',lastRun);setBackupTime('ob_onedrive_initial_full_done_v1','1');setBackupTime(backupBaselineKey(),'1');pendingModules.clear();persistPendingModules();}else if(source==='auto'){setBackupTime('ob_onedrive_last_auto_incremental_v1',lastRun);}updateBackupTimes();setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(source!=='auto'&&typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);return true;
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');return false;}
@@ -15989,8 +16252,27 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  }
 
  function allKeys(){return Object.keys(MOD_STATE_KEYS).filter(k=>k!=='urlaub');}
- window.oneBookBackupAllToOneDrive=()=>doBackup(allKeys(),true);
+ window.oneBookBackupAllToOneDrive=()=>{if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){setStatus('⏸ Vollsicherung während der Wiederherstellung gesperrt.');return Promise.resolve(false);}return doBackup(allKeys(),true);};
+ // Zusätzliche Kopie des manuellen lokalen Vollbackups. Dieser Upload ist
+ // bewusst getrennt von der OneDrive-Modul-/Vollsicherung: Er verändert weder
+ // deren Baseline noch Fingerprints oder die automatische Sicherungswarteschlange.
+ window.oneBookUploadManualExportToOneDrive=async function(jsonText,filename){
+   if(typeof jsonText!=='string'||!jsonText.trim())throw new Error('Die Exportdatei ist leer.');
+   if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];
+   if(!odAccount){
+     if(!odClientId())return {uploaded:false,reason:'not-connected'};
+     try{const app=await odInit();odAccount=app.getAllAccounts()[0]||null;}catch(e){return {uploaded:false,reason:'not-connected',error:e};}
+   }
+   if(!odAccount)return {uploaded:false,reason:'not-connected'};
+   const appRoot=await graphRetry('/me/drive/special/approot');
+   const backupRoot=await folder(appRoot.id,ROOT);
+   const manualFolder=await folder(backupRoot,'Manuelle_Exporte');
+   const safeName=String(filename||('OneBook_Vollbackup_'+stamp()+'.json')).replace(/[\\/:*?"<>|]/g,'_');
+   await putFile(manualFolder,safeName,jsonText,'application/json');
+   return {uploaded:true,filename:safeName,folder:'Sicherung/Manuelle_Exporte'};
+ };
  function scheduleModule(k){
+   if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){if(LABELS[k]){pendingModules.add(k);persistPendingModules();}setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Änderungen bleiben vorgemerkt.');return;}
    if(k==='einnahmenList')k='eigen';
    if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}
    if(!LABELS[k]){console.warn('OneBook OneDrive: unbekannter Modulschlüssel',k);return;}
@@ -16010,6 +16292,7 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  // ist bereits persistiert und wird beim nächsten App-Start erneut abgearbeitet.
  setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(odAccount&&pendingModules.size&&hasAccountFullBaseline())window.oneBookFlushPendingOneDrive();},1800);
  async function flushPendingModules(){
+   if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){clearTimeout(timer);setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Änderungen bleiben vorgemerkt.');return;}
    if(!pendingModules.size)return;
    if(typeof fbDB!=='undefined'&&fbDB&&typeof fbSyncReady!=='undefined'&&fbSyncReady.size<Object.keys(MOD_STATE_KEYS).length){clearTimeout(timer);timer=setTimeout(flushPendingModules,1500);return;}
    prunePendingModules();
