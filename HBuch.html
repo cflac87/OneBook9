@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.64 OneDrive-Status aus echter Dokumentenverwaltungssitzung">
+<meta name="onebook-release" content="V43.77 OneDrive-Verbindungsinformationen mit Konto- und Drive-ID">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3087,6 +3087,21 @@ body { scroll-padding-bottom: 24px; }
         <button class="btn btn-sm btn-cancel" onclick="docExportIndex()">⬇️ Metadaten sichern</button>
         <button class="btn btn-sm btn-cancel" onclick="odSignOut()">Abmelden</button>
       </div>
+      <div id="od-connection-details" style="display:none;margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);">
+        <div style="font-weight:700;margin-bottom:8px;">🔎 Verbindungsinformationen</div>
+        <div style="display:grid;grid-template-columns:minmax(105px,auto) minmax(0,1fr);gap:6px 10px;font-size:12px;line-height:1.45;">
+          <span class="doc-subtle">Microsoft-Konto</span><strong id="od-info-account" style="overflow-wrap:anywhere;font-weight:600;">Wird geladen …</strong>
+          <span class="doc-subtle">Konto-ID</span><code id="od-info-user-id" style="overflow-wrap:anywhere;white-space:normal;">—</code>
+          <span class="doc-subtle">OneDrive-ID</span><code id="od-info-drive-id" style="overflow-wrap:anywhere;white-space:normal;">—</code>
+          <span class="doc-subtle">Speichertyp</span><span id="od-info-drive-type">—</span>
+          <span class="doc-subtle">Zuletzt geprüft</span><span id="od-info-checked">Noch nicht geprüft</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-cancel btn-sm" onclick="odRefreshConnectionInfo(true)">↻ Verbindung testen</button>
+          <span id="od-info-result" class="doc-subtle" role="status" aria-live="polite"></span>
+        </div>
+        <div class="doc-subtle" style="font-size:11px;line-height:1.4;margin-top:8px;">Die IDs dienen zur eindeutigen Zuordnung des verbundenen Microsoft-Kontos und des OneDrive-Speichers. Zugriffstoken oder geheime Anmeldedaten werden nicht angezeigt.</div>
+      </div>
     </details>
     </div>
   </details>
@@ -3273,9 +3288,9 @@ body { scroll-padding-bottom: 24px; }
       <option value="overview">Nur Notizübersicht einfärben</option>
     </select>
   </div>
-  <div id="note-onedrive-backup" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
-    <div style="flex:1;min-width:170px;"><div style="font-size:13px;font-weight:700;color:var(--text);">☁️ OneDrive-Notizsicherung</div><div id="note-onedrive-status" style="font-size:11px;color:var(--text2);margin-top:3px;">Notizen zusätzlich in OneDrive sichern.</div></div>
+  <div id="note-onedrive-backup" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex-wrap:wrap;margin:0 0 14px;width:100%;box-sizing:border-box;">
     <button id="note-onedrive-backup-btn" type="button" class="btn btn-cancel btn-sm" onclick="noteBackupAllToOneDrive()">☁️ Notizen jetzt sichern</button>
+    <span id="note-onedrive-status" role="status" aria-live="polite" style="font-size:10px;color:var(--text3);text-align:left;max-width:250px;">Notizen zusätzlich in OneDrive sichern.</span>
   </div>
 
   <!-- Neue / bearbeitete Notiz -->
@@ -3354,7 +3369,13 @@ body { scroll-padding-bottom: 24px; }
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
     <div><h2 style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--accent);margin:0;">📓 Tageslogbuch</h2>
       <div style="font-size:12px;color:var(--text3);margin-top:3px;">Gedanken, Termine und Erlebnisse schnell festhalten.</div></div>
-    <button class="btn btn-primary btn-sm" onclick="journalFocus()">＋ Eintrag</button>
+    <div style="display:flex;flex:1 1 100%;width:100%;min-width:0;box-sizing:border-box;flex-direction:column;align-items:stretch;gap:4px;">
+      <div style="display:flex;width:100%;box-sizing:border-box;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+        <button class="btn btn-cancel btn-sm" id="journal-onedrive-backup-btn" type="button" onclick="oneBookBackupJournalToOneDrive()">☁️ Tagebuch jetzt sichern</button>
+        <button class="btn btn-primary" onclick="journalFocus()" style="font-size:15px;padding:11px 20px;min-height:44px;min-width:112px;">＋ Eintrag</button>
+      </div>
+      <span id="journal-onedrive-status" role="status" aria-live="polite" style="font-size:10px;color:var(--text3);text-align:left;max-width:250px;">Tagebucheinträge zusätzlich in OneDrive sichern.</span>
+    </div>
   </div>
   <div class="card" style="padding:13px;margin-bottom:14px;">
     <div style="font-size:12px;color:var(--text2);margin-bottom:7px;font-weight:600;" id="journal-compose-label">Was möchtest du festhalten?</div>
@@ -4487,8 +4508,9 @@ body { scroll-padding-bottom: 24px; }
 // ==================== CORE ====================
 const SK = 'haushaltsbuch_v2';
 let state = (() => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch(e) { return {}; } })();
+let _oneBookBackupObservedSlices = null;
 function _saveLocal() {
-  try { localStorage.setItem(SK, JSON.stringify(state)); return true; }
+  try { localStorage.setItem(SK, JSON.stringify(state)); if(_oneBookBackupObserverReady) _oneBookObserveModuleChanges(); return true; }
   catch(err) {
     console.error('OneBook: lokales Speichern fehlgeschlagen', err);
     if(err && (err.name==='QuotaExceededError' || err.code===22)) {
@@ -4497,6 +4519,40 @@ function _saveLocal() {
     return false;
   }
 }
+
+// V43.76: Änderungen werden auch dann erkannt, wenn ein Modul _saveLocal()
+// direkt verwendet und save(modKey) umgeht. Verglichen werden ausschließlich
+// fachliche Modul-Daten, nicht UI-/Sync-Metadaten.
+const _oneBookBackupStateGroups = {
+  haushalt:['hb_months'], eigen:['eb_months'], kindergeld:['kb_months'],
+  schulden:['debts'], urlaubShared:['trips'], urlaubPrivat:['trips'], einkauf:['einkauf'], todo:['todos2'],
+  notizen:['notes'], sharedNotes:['sharedNotes'], documents:['documents'],
+  vertraege:['vertraege'], vertraegeShared:['vertraegeShared'],
+  fahrzeuge:['fahrzeuge'], immobilien:['immobilien'], inventar:['inventar'],
+  fixkosten:['fixkosten'], einnahmenList:['einnahmenList'], portfolio:['portfolio'],
+  spkPrivat:['spkPrivat'], spkShared:['spkShared'], kalender:['kalender'],
+  tagebuch:['tagebuch','_journalDeletedIds'],
+  sparziel:['sparziele','sparplan','sparEntries','sparToepfe']
+};
+function _oneBookBackupSlice(keys){const o={};keys.forEach(k=>o[k]=state[k]===undefined?null:state[k]);try{return JSON.stringify(o)}catch(e){return '__serialize_error__'}}
+function _oneBookObserveModuleChanges(){
+  if(!_oneBookBackupObservedSlices){_oneBookBackupObservedSlices={};Object.keys(_oneBookBackupStateGroups).forEach(k=>_oneBookBackupObservedSlices[k]=_oneBookBackupSlice(_oneBookBackupStateGroups[k]));return;}
+  Object.keys(_oneBookBackupStateGroups).forEach(k=>{
+    const next=_oneBookBackupSlice(_oneBookBackupStateGroups[k]);
+    if(next!==_oneBookBackupObservedSlices[k]){
+      _oneBookBackupObservedSlices[k]=next;
+      if(typeof window!=='undefined'&&typeof window.oneBookScheduleOneDriveBackup==='function'){
+        if(k==='notizen'){window.oneBookScheduleOneDriveBackup('notizen');window.oneBookScheduleOneDriveBackup('sharedNotes');}
+        else if(k==='urlaub'){window.oneBookScheduleOneDriveBackup('urlaubShared');window.oneBookScheduleOneDriveBackup('urlaubPrivat');}
+        else window.oneBookScheduleOneDriveBackup(k);
+      }
+    }
+  });
+}
+// Startzustand einmalig festhalten, damit App-Initialisierung keinen Komplettupload auslöst.
+_oneBookBackupObservedSlices={};
+Object.keys(_oneBookBackupStateGroups).forEach(k=>_oneBookBackupObservedSlices[k]=_oneBookBackupSlice(_oneBookBackupStateGroups[k]));
+_oneBookBackupObserverReady=true;
 
 // ==================== TOMBSTONE (gelöschte IDs merken) ====================
 function tombstoneAdd(id) {
@@ -4686,7 +4742,21 @@ function restoreCollapseStates() {
 
 function save(modKey) {
   if(modKey) auditRecord(modKey);
-  _saveLocal();
+  // OneDrive wird unabhängig von Firebase direkt nach erfolgreichem lokalem
+  // Speichern vorgemerkt. Dadurch funktionieren auch reine Offline-/Lokalsaves.
+  const localSaved = _saveLocal() !== false;
+  if(localSaved && modKey && typeof window.oneBookScheduleOneDriveBackup === 'function') {
+    if(modKey === 'urlaub') {
+      window.oneBookScheduleOneDriveBackup('urlaubShared');
+      window.oneBookScheduleOneDriveBackup('urlaubPrivat');
+    } else if(modKey === 'notizen') {
+      // Die Notizroutine schreibt private und geteilte Notizen gemeinsam ab.
+      window.oneBookScheduleOneDriveBackup('notizen');
+      window.oneBookScheduleOneDriveBackup('sharedNotes');
+    } else {
+      window.oneBookScheduleOneDriveBackup(modKey);
+    }
+  }
   if(!fbDB) return;
   if(modKey==='urlaub'){fbQueueSaveModule('urlaubShared');fbQueueSaveModule('urlaubPrivat');return;}
   if(!modKey) {
@@ -13961,7 +14031,41 @@ function odSaveClientId(){const v=(document.getElementById('od-client-id')?.valu
 // MSAL Browser v2.35.0: Microsoft-hosted CDN supports v2 builds; v3+ is not hosted there.
 async function odLoadMsal(){if(window.msal)return window.msal;if(!window.__odMsalPromise){window.__odMsalPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js';s.onload=()=>resolve(window.msal);s.onerror=()=>reject(new Error('Microsoft-Anmeldemodul konnte nicht geladen werden. Internetverbindung prüfen.'));document.head.appendChild(s)})}return window.__odMsalPromise}
 async function odInit(){const clientId=odClientId();if(!clientId)throw new Error('Bitte zuerst die Microsoft Client-ID speichern.');const m=await odLoadMsal();if(!odMsal){odMsal=new m.PublicClientApplication({auth:{clientId,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});await odMsal.initialize();const accts=odMsal.getAllAccounts();odAccount=accts[0]||null;}return odMsal}
-async function odSignIn(){try{if(!odClientId())odSaveClientId();const app=await odInit();const r=await app.loginPopup({scopes:['User.Read','Files.ReadWrite.AppFolder']});odAccount=r.account;await odEnsureFolder();await odRefresh();showToast('OneDrive erfolgreich verbunden.','green');}catch(e){console.error('OneDrive login',e);showToast('OneDrive-Anmeldung: '+(e.message||'Fehler'),'red')}docRenderStatus()}
+let odConnectionInfoBusy=false;
+async function odRefreshConnectionInfo(force=false){
+ const box=document.getElementById('od-connection-details');
+ const result=document.getElementById('od-info-result');
+ if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];
+ if(!odAccount){if(box)box.style.display='none';return false;}
+ if(odConnectionInfoBusy)return false;
+ odConnectionInfoBusy=true;
+ if(box)box.style.display='block';
+ if(result)result.textContent='Verbindung wird geprüft …';
+ try{
+   const [me,drive]=await Promise.all([
+     odGraph('/me?$select=id,displayName,userPrincipalName,mail'),
+     odGraph('/me/drive?$select=id,driveType,owner,quota,webUrl')
+   ]);
+   const account=me.userPrincipalName||me.mail||odAccount.username||'Microsoft-Konto';
+   const values={
+     'od-info-account':account,
+     'od-info-user-id':me.id||'Nicht verfügbar',
+     'od-info-drive-id':drive.id||'Nicht verfügbar',
+     'od-info-drive-type':drive.driveType||'Nicht angegeben',
+     'od-info-checked':new Date().toLocaleString('de-DE')
+   };
+   Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+   if(result)result.textContent='✓ Microsoft Graph erreichbar';
+   try{localStorage.setItem('ob_onedrive_connection_info_v1',JSON.stringify({account,userId:me.id||'',driveId:drive.id||'',driveType:drive.driveType||'',checkedAt:new Date().toISOString()}));}catch(_){}
+   return true;
+ }catch(e){
+   if(result)result.textContent='✕ Prüfung fehlgeschlagen: '+(e.message||'Unbekannter Fehler');
+   const checked=document.getElementById('od-info-checked');if(checked)checked.textContent='Prüfung fehlgeschlagen';
+   console.warn('OneDrive-Verbindungsprüfung:',e);
+   return false;
+ }finally{odConnectionInfoBusy=false;}
+}
+async function odSignIn(){try{if(!odClientId())odSaveClientId();const app=await odInit();const r=await app.loginPopup({scopes:['User.Read','Files.ReadWrite.AppFolder']});odAccount=r.account;await odEnsureFolder();await odRefresh();await odRefreshConnectionInfo(true);showToast('OneDrive erfolgreich verbunden.','green');if(typeof window.oneBookFlushPendingOneDrive==='function')window.oneBookFlushPendingOneDrive();}catch(e){console.error('OneDrive login',e);showToast('OneDrive-Anmeldung: '+(e.message||'Fehler'),'red')}docRenderStatus()}
 async function odToken(){const app=await odInit();if(!odAccount)odAccount=app.getAllAccounts()[0]||null;if(!odAccount)throw new Error('Bitte zuerst bei Microsoft anmelden.');try{return (await app.acquireTokenSilent({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}catch(e){return (await app.acquireTokenPopup({scopes:['User.Read','Files.ReadWrite.AppFolder'],account:odAccount})).accessToken}}
 async function odGraph(path,opts={}){const token=await odToken();const r=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{Authorization:'Bearer '+token,...(opts.headers||{})}});if(!r.ok){let msg='Microsoft Graph Fehler '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}const err=new Error(msg);err.status=r.status;throw err}if(r.status===204)return null;return r.json()}
 async function odEnsureFolder(){let root=await odGraph('/me/drive/special/approot');const r=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+root.id+'/children',{headers:{Authorization:'Bearer '+await odToken()}});if(!r.ok)throw new Error('OneDrive-App-Ordner konnte nicht gelesen werden.');const j=await r.json();let folder=(j.value||[]).find(x=>x.name==='Dokumente'&&x.folder);if(!folder)folder=await odGraph('/me/drive/items/'+root.id+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Dokumente',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});odFolderId=folder.id;return folder.id}
@@ -14447,9 +14551,9 @@ function docExportIndex(){
   try{const data={format:'OneBook-Dokumentenindex',version:1,exportedAt:new Date().toISOString(),documents:docItems().map(d=>({id:d.id,driveItemId:d.driveItemId,name:d.name,webUrl:d.webUrl,size:d.size,category:d.category,folderPath:d.folderPath||'',tags:d.tags||[],note:d.note||'',documentDate:d.documentDate||'',expiryDate:d.expiryDate||'',favorite:!!d.favorite,ocrText:docGetOcr(d),createdAt:d.createdAt,modifiedAt:d.modifiedAt,source:d.source||'onedrive'}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='OneBook_Dokumentenindex_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast('Dokumentenindex exportiert. Die Originaldateien bleiben in OneDrive.','green');}catch(e){showToast('Export fehlgeschlagen: '+e.message,'red')}
 }
 async function odDeleteDocument(id){const d=docItems().find(x=>x.id===id);if(!d)return;const ok=await mConfirm('Dokument löschen?',`„${d.name}“ wird in den OneDrive-Papierkorb verschoben (nicht endgültig aus OneDrive entfernt). Wiederherstellung erfolgt über den Papierkorb in OneDrive; OneBook zeigt diesen Papierkorb nicht selbst an.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});try{localStorage.removeItem(docOcrKey(d.driveItemId||d.id))}catch(e){}state.documents=docItems().filter(x=>x.id!==id);save('documents');docRender();showToast('In den OneDrive-Papierkorb verschoben. Bei Bedarf dort wiederherstellen.','green')}catch(e){showToast(e.message,'red')}}
-async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
-async function odSignOut(){try{if(odMsal)await odMsal.logoutPopup({account:odAccount});odAccount=null;odFolderId=null;docRenderStatus();if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();showToast('OneDrive getrennt.','green')}catch(e){showToast(e.message,'red')}}
-function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions'),quick=document.getElementById('od-quick-refresh');if(!status)return;const connected=!!odAccount;status.textContent=connected?'● Verbunden mit '+(odAccount.username||'Microsoft-Konto'):'○ Noch nicht verbunden';status.style.color=connected?'#15803d':'var(--text2)';status.style.background=connected?'rgba(34,197,94,.14)':'var(--surface2)';status.style.borderColor=connected?'rgba(34,197,94,.4)':'var(--border)';status.title=connected?'OneDrive ist verbunden. Dateien liegen in Apps/OneBook/Dokumente.':'Anmeldung mit deinem privaten Microsoft-Konto erforderlich.';const compact=document.getElementById('od-compact-state');if(compact){compact.textContent=connected?'● Verbunden':'Nicht verbunden';compact.style.color=connected?'#22c55e':'var(--text3)';compact.style.fontWeight=connected?'700':'400';}if(quick)quick.style.display=connected?'inline-flex':'none';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId();if(typeof window.oneBookUpdateCloudStatus==='function')window.oneBookUpdateCloudStatus()}
+async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();await odRefreshConnectionInfo(false);if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
+async function odSignOut(){try{if(odMsal)await odMsal.logoutPopup({account:odAccount});odAccount=null;odFolderId=null;const info=document.getElementById('od-connection-details');if(info)info.style.display='none';docRenderStatus();if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();showToast('OneDrive getrennt.','green')}catch(e){showToast(e.message,'red')}}
+function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions'),quick=document.getElementById('od-quick-refresh');if(!status)return;const connected=!!odAccount;status.textContent=connected?'● Verbunden mit '+(odAccount.username||'Microsoft-Konto'):'○ Noch nicht verbunden';status.style.color=connected?'#15803d':'var(--text2)';status.style.background=connected?'rgba(34,197,94,.14)':'var(--surface2)';status.style.borderColor=connected?'rgba(34,197,94,.4)':'var(--border)';status.title=connected?'OneDrive ist verbunden. Dateien liegen in Apps/OneBook/Dokumente.':'Anmeldung mit deinem privaten Microsoft-Konto erforderlich.';const compact=document.getElementById('od-compact-state');if(compact){compact.textContent=connected?'● Verbunden':'Nicht verbunden';compact.style.color=connected?'#22c55e':'var(--text3)';compact.style.fontWeight=connected?'700':'400';}if(quick)quick.style.display=connected?'inline-flex':'none';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId();const info=document.getElementById('od-connection-details');if(info)info.style.display=connected?'block':'none';if(connected&&document.getElementById('od-info-drive-id')?.textContent==='—')setTimeout(()=>odRefreshConnectionInfo(false),150);if(typeof window.oneBookUpdateCloudStatus==='function')window.oneBookUpdateCloudStatus()}
 let docCurrentFolder='',docCurrentPage=1,docPageSize=25;
 try{docPageSize=Math.max(1,Math.min(200,parseInt(localStorage.getItem('ob_doc_page_size')||'25',10)||25));}catch(e){}
 function docFolderPath(d){return String(d.folderPath||'').replace(/^\/+|\/+$/g,'');}
@@ -15582,7 +15686,8 @@ function quickAddSave() {
 (()=>{
  'use strict';
  const LABELS={haushalt:'Haushalt',eigen:'Eigene Ausgaben',kindergeld:'Kindergeld',schulden:'Schulden',urlaubShared:'Urlaub – geteilt',urlaubPrivat:'Urlaub – privat',einkauf:'Einkauf',sharedNotes:'Notizen – geteilt',todo:'Aufgaben',notizen:'Notizen – privat',documents:'Dokumentenverwaltung',vertraege:'Verträge – privat',vertraegeShared:'Verträge – geteilt',fahrzeuge:'Fahrzeuge',immobilien:'Immobilien',inventar:'Inventar',fixkosten:'Fixkosten',einnahmenList:'Einnahmen',portfolio:'Portfolio',spkPrivat:'Sparkonto – privat',spkShared:'Sparkonto – geteilt',kalender:'Kalender',tagebuch:'Tageslogbuch',sparziel:'Sparziele'};
- const ROOT='Sicherung'; let busy=false,timer=null,lastRun=''; const pendingModules=new Set(); const folderCache=new Map();
+ const ROOT='Sicherung'; const PENDING_KEY='ob_onedrive_pending_modules_v1'; let busy=false,timer=null,lastRun=''; const pendingModules=new Set((()=>{try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]').filter(k=>!!LABELS[k]);}catch(_){return [];}})()); const folderCache=new Map();
+ function persistPendingModules(){try{localStorage.setItem(PENDING_KEY,JSON.stringify([...pendingModules]));}catch(e){console.warn('OneDrive-Warteschlange konnte nicht lokal gespeichert werden:',e);}}
  const el=(id)=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0')+'-'+String(d.getSeconds()).padStart(2,'0')};
@@ -15696,6 +15801,7 @@ function quickAddSave() {
    return entries.length;
  }
  window.oneBookBackupNotesToOneDrive=async function(){const b=el('note-onedrive-backup-btn'),st=el('note-onedrive-status'),before=lastRun;if(b){b.disabled=true;b.textContent='⏳ Sicherung läuft …';}if(st)st.textContent='Notizen werden mit OneDrive abgeglichen …';try{await doBackup(['notizen','sharedNotes'],false,true);if(st)st.textContent=lastRun!==before?'✓ Notizen erfolgreich in OneDrive abgeglichen.':'⚠️ Sicherung nicht bestätigt – bitte Status der Notfallsicherung prüfen.';}catch(e){if(st)st.textContent='Sicherung fehlgeschlagen: '+(e.message||'Unbekannter Fehler');if(typeof showToast==='function')showToast('Notizsicherung fehlgeschlagen: '+(e.message||''),'red');throw e;}finally{if(b){b.disabled=false;b.textContent='☁️ Notizen jetzt sichern';}}};
+ window.oneBookBackupJournalToOneDrive=async function(){const b=el('journal-onedrive-backup-btn'),st=el('journal-onedrive-status'),before=lastRun;if(b){b.disabled=true;b.textContent='⏳ Sicherung läuft …';}if(st)st.textContent='Tagebuch wird mit OneDrive abgeglichen …';try{if(busy){if(st)st.textContent='Eine andere OneDrive-Sicherung läuft bereits. Bitte anschließend erneut versuchen.';if(typeof showToast==='function')showToast('OneDrive-Sicherung läuft bereits.','');return;}await doBackup(['tagebuch'],false);if(st)st.textContent=lastRun!==before?'✓ Tagebuch erfolgreich in OneDrive abgeglichen.':'⚠️ Sicherung nicht bestätigt. Bitte OneDrive-Verbindung und Sicherungsstatus prüfen.';}catch(e){if(st)st.textContent='Sicherung fehlgeschlagen: '+(e.message||'Unbekannter Fehler');if(typeof showToast==='function')showToast('Tagebuchsicherung fehlgeschlagen: '+(e.message||''),'red');}finally{if(b){b.disabled=false;b.textContent='☁️ Tagebuch jetzt sichern';}}};
  function recordLabel(obj,fallback){if(!obj||typeof obj!=='object')return fallback;return String(obj.title||obj.name||obj.what||obj.beschreibung||obj.description||obj.bezeichnung||obj.text||obj.label||fallback||'Eintrag').slice(0,90);}
  function recordMonth(obj){return recordDate(obj)||'Ohne_Datum';}
  function recordId(obj,path,index){let id=obj&&obj.id!=null?String(obj.id):obj&&obj._id!=null?String(obj._id):null;if(!id)return null;return id.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,100)||null;}
@@ -15713,12 +15819,12 @@ function quickAddSave() {
  function writeBackupHashes(value){try{localStorage.setItem('ob_backup_record_hashes_v1',JSON.stringify(value));}catch(e){console.warn('Sicherungs-Cache konnte nicht gespeichert werden:',e);}}
  async function backupModuleRecords(moduleFolder,moduleKey,payload,when){
    const root=await folder(moduleFolder,'Einzelne_Datensaetze');const records=[],stats={withoutStableId:0};collectStableRecords(payload,'Datensaetze',records,stats);
-   const indexItems=[],hashes=readBackupHashes(),updates=[];let unchanged=0,finished=0;
+   const indexItems=[],hashes=readBackupHashes(),updates=[],desiredByFolder=new Map();let unchanged=0,finished=0;
    // Resolve folders once per distinct path/month before uploading; never perform a folder scan per record.
    for(const entry of records){
      const pathParts=entry.path.split('/').filter(Boolean).map(slugName);let target=root;for(const part of pathParts)target=await folder(target,part);
      const info=monthLabel(entry.period);if(info){target=await folder(target,info.year);target=await folder(target,info.month+' '+info.name);}else if(entry.period==='Ohne_Datum')target=await folder(target,'Ohne_Datum');
-     const fileBase=slugName(entry.label)+'__'+entry.id;const envelope={format:'OneBook-Record-v1',module:moduleKey,recordId:entry.id,recordPath:entry.path,period:entry.period,record:entry.record};
+     const fileBase=slugName(entry.label)+'__'+entry.id;if(!desiredByFolder.has(target))desiredByFolder.set(target,new Set());desiredByFolder.get(target).add(fileBase+'.json');desiredByFolder.get(target).add(fileBase+'.html');const envelope={format:'OneBook-Record-v1',module:moduleKey,recordId:entry.id,recordPath:entry.path,period:entry.period,record:entry.record};
      const json=pretty(envelope);let hash;
      // A deterministic content fingerprint prevents unchanged records being uploaded again.
      hash=hashText(json);
@@ -15735,29 +15841,60 @@ function quickAddSave() {
      hashes[entry.hashKey]=entry.hash;finished++;
      if(finished%10===0||finished===updates.length)setStatus((finished+unchanged)+'/'+records.length+' Einträge · '+(LABELS[moduleKey]||moduleKey)+' ('+finished+' geändert, '+unchanged+' unverändert)');
    });
+   // Veraltete Einzeldateien (gelöschte oder umbenannte Datensätze) erst
+   // nach erfolgreichen Uploads entfernen. Die Indexdateien bleiben erhalten.
+   async function pruneStaleRecordFiles(folderId){
+     for(const item of await children(folderId)){
+       if(item.folder){await pruneStaleRecordFiles(item.id);continue;}
+       if(item.name==='Index_Aktuell.json'||item.name==='Index_Aktuell.html')continue;
+       const desired=desiredByFolder.get(folderId);
+       if(!desired||!desired.has(item.name))await deleteDriveItem(item.id);
+     }
+   }
+   await pruneStaleRecordFiles(root);
    writeBackupHashes(hashes);
-   const index={format:'OneBook-Record-Index-v2',module:moduleKey,updatedAt:new Date().toISOString(),count:indexItems.length,uploadedThisRun:updates.length,unchanged,records:indexItems,recordsWithoutStableId:stats.withoutStableId,note:'Unveränderte Einträge werden nicht erneut übertragen. Nicht mehr vorhandene Einträge werden nicht automatisch gelöscht.'};
+   const index={format:'OneBook-Record-Index-v2',module:moduleKey,updatedAt:new Date().toISOString(),count:indexItems.length,uploadedThisRun:updates.length,unchanged,records:indexItems,recordsWithoutStableId:stats.withoutStableId,note:'Unveränderte Einträge werden nicht erneut übertragen. Nicht mehr vorhandene Einträge werden nach erfolgreichem Upload aus dem Einzeldatei-Archiv entfernt.'};
    await putFile(root,'Index_Aktuell.json',pretty(index),'application/json;charset=utf-8');
    const rows=indexItems.map(x=>'<li>'+esc(x.title)+' · '+esc(x.period)+' · '+esc(x.id)+'</li>').join('');
-   await putFile(root,'Index_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px/1.6 system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>'+esc(LABELS[moduleKey]||moduleKey)+' – Einzeldatensätze</h1><p>'+indexItems.length+' Datensätze · '+updates.length+' neu/geändert übertragen · '+unchanged+' unverändert übersprungen · '+stats.withoutStableId+' ohne stabile ID.</p><ul>'+rows+'</ul><p>HTML dient zum Lesen, JSON zur strukturierten Wiederherstellung. Unveränderte Dateien werden nicht erneut hochgeladen.</p></body></html>','text/html;charset=utf-8');
+   await putFile(root,'Index_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px/1.6 system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>'+esc(LABELS[moduleKey]||moduleKey)+' – Einzeldatensätze</h1><p>'+indexItems.length+' Datensätze · '+updates.length+' neu/geändert übertragen · '+unchanged+' unverändert übersprungen · '+stats.withoutStableId+' ohne stabile ID.</p><ul>'+rows+'</ul><p>HTML dient zum Lesen, JSON zur strukturierten Wiederherstellung. Unveränderte Dateien werden nicht erneut hochgeladen. Gelöschte oder umbenannte Datensätze werden nach erfolgreichem Upload aus diesem Archiv entfernt.</p></body></html>','text/html;charset=utf-8');
    return {count:indexItems.length,uploaded:updates.length,unchanged,withoutStableId:stats.withoutStableId};
  }
- async function doBackup(keys,full,notesOnly=false){if(busy)return;busy=true;folderCache.clear();const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.67',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+ async function doBackup(keys,full,notesOnly=false){if(busy)return false;busy=true;folderCache.clear();const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.77',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. JSON enthält strukturierte Daten; HTML ist lesbar. Dokumentdateien und Anhänge, deren Binärdaten nicht im App-State liegen, sind noch nicht Bestandteil dieser Datensicherung. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebettetem JSON'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};const json=pretty(envelope);if(k!=='eigen'&&k!=='haushalt'){await putFile(fid,'OneBook_'+k+'_Aktuell.json',json,'application/json;charset=utf-8');await putFile(fid,'OneBook_'+k+'_Aktuell.html',makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when),'text/html;charset=utf-8');}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when);manifest.modules.push({key:k,label,status:'gesichert',jsonBytes:new Blob([json]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.67',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.77',state:JSON.parse(JSON.stringify(state))};const fullJson=pretty(snapshot);await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.json',fullJson,'application/json;charset=utf-8');const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Monatsdateien liegen in den jeweiligen Modulordnern und werden bei späteren Sicherungen aktualisiert.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul><p>Die vollständige strukturierte Sicherung befindet sich in der gleichnamigen JSON-Datei.</p>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;max-width:800px;margin:30px auto;padding:0 18px">'+summary+'</body></html>','text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.json';}
     manifest.completedModules=completed;manifest.result='success';await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.json':'Modulprotokoll_Aktuell.json',pretty(manifest),'application/json;charset=utf-8');await putFile(rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:15px system-ui;max-width:900px;margin:28px auto;padding:0 18px"><h1>OneBook – Sicherungsprotokoll</h1><p>'+esc(when)+'</p><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>','text/html;charset=utf-8');
-    lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);
-   }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');}
+    lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);return true;
+   }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');return false;}
    finally{busy=false;if(btn){btn.disabled=false;btn.textContent='☁️ Alle Module jetzt sichern';}if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}}
  }
 
  function allKeys(){return Object.keys(MOD_STATE_KEYS).filter(k=>k!=='urlaub');}
  window.oneBookBackupAllToOneDrive=()=>doBackup(allKeys(),true);
- function scheduleModule(k){if(k==='einnahmenList')k='eigen';if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}if(!LABELS[k])return;if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount)return;pendingModules.add(k);clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);}
+ function scheduleModule(k){
+   if(k==='einnahmenList')k='eigen';
+   if(k==='urlaub'){scheduleModule('urlaubShared');scheduleModule('urlaubPrivat');return;}
+   if(!LABELS[k]){console.warn('OneBook OneDrive: unbekannter Modulschlüssel',k);return;}
+   if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];
+   // Änderungen niemals verwerfen, nur weil OneDrive gerade nicht angemeldet ist.
+   pendingModules.add(k);persistPendingModules();
+   if(!odAccount){setStatus('Änderung vorgemerkt · bitte OneDrive verbinden, um die Sicherung hochzuladen.');return;}
+   clearTimeout(timer);timer=setTimeout(flushPendingModules,5000);
+ }
  window.oneBookScheduleOneDriveBackup=scheduleModule;
- function flushPendingModules(){if(!pendingModules.size)return;if(busy){timer=setTimeout(flushPendingModules,3000);return;}const keys=[...pendingModules];pendingModules.clear();doBackup(keys,false).finally(()=>{if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,3000);}});}
+ window.oneBookFlushPendingOneDrive=()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(odAccount&&pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,500);}};
+ setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(odAccount&&pendingModules.size)window.oneBookFlushPendingOneDrive();},1800);
+ async function flushPendingModules(){
+   if(!pendingModules.size)return;
+   if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];
+   if(!odAccount){setStatus('OneDrive nicht verbunden · '+pendingModules.size+' Änderung(en) vorgemerkt.');return;}
+   if(busy){timer=setTimeout(flushPendingModules,3000);return;}
+   const keys=[...pendingModules];pendingModules.clear();persistPendingModules();
+   const ok=await doBackup(keys,false);
+   if(!ok){keys.forEach(k=>pendingModules.add(k));persistPendingModules();setStatus('OneDrive-Sicherung fehlgeschlagen · '+pendingModules.size+' Änderung(en) bleiben vorgemerkt und werden erneut versucht.');}
+   persistPendingModules();if(pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,ok?3000:30000);}
+ }
  function showPanel(){const p=el('ob-fullbackup-panel'),b=el('ob-fullbackup-launcher');if(p)p.style.display='block';if(b)b.style.display='none';}
  function hidePanel(){const p=el('ob-fullbackup-panel'),b=el('ob-fullbackup-launcher');if(p)p.style.display='none';if(b)b.style.display='flex';try{localStorage.setItem('ob_fullbackup_panel_dismissed_v1','1')}catch(_){}}
  function updateLauncherConnectionStatus(){const b=el('ob-fullbackup-launcher');const connected=(typeof odAccount!=='undefined'&&!!odAccount)||(typeof odMsal!=='undefined'&&!!odMsal&&typeof odMsal.getAllAccounts==='function'&&odMsal.getAllAccounts().length>0);const dot=el('ob-onedrive-status-dot');const label=connected?'OneDrive-Konto angemeldet':'OneDrive nicht angemeldet';if(b){b.title=label+' · Notfallsicherung öffnen';b.setAttribute('aria-label',label+'. OneDrive-Notfallsicherung öffnen');}if(dot){dot.style.background=connected?'#22c55e':'#ef4444';dot.title=label;}}
@@ -19625,10 +19762,17 @@ function journalRender(){
   journalRenderWeek();list.innerHTML='';const empty=document.getElementById('journal-empty');if(empty){empty.style.display=items.length?'none':'block';empty.textContent=q?'Keine passenden Einträge gefunden.':(journalViewMode==='all'?'Noch keine Einträge. Halte deinen ersten Gedanken fest. ✨':'Für diesen Tag gibt es noch keine Einträge.');}let previousDay='';
   items.forEach(item=>{const dt=new Date(item.createdAt||Date.now()),dayKey=journalEntryDateKey(item);if(dayKey!==previousDay){const heading=document.createElement('div');heading.style.cssText='font-size:12px;font-weight:700;color:var(--accent);margin:16px 2px 7px;';const headingDate=journalParseKey(dayKey)||dt;heading.textContent=headingDate.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});list.appendChild(heading);previousDay=dayKey;}const card=document.createElement('div');card.className='card';card.dataset.journalId=String(item.id);card.style.cssText='padding:12px 13px;margin-bottom:8px;';const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;';const time=document.createElement('span');time.style.cssText='font-size:10px;color:var(--text3);font-family:"DM Mono",monospace;';const wasEdited=!!(item.updatedAt&&item.createdAt&&Math.abs(new Date(item.updatedAt).getTime()-new Date(item.createdAt).getTime())>1000);time.textContent=dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+(wasEdited?' · bearbeitet':'');const actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;';const edit=document.createElement('button');edit.className='btn btn-cancel btn-sm';edit.textContent='Bearbeiten';edit.onclick=()=>journalEdit(item.id);const del=document.createElement('button');del.className='btn btn-cancel btn-sm';del.textContent='Löschen';del.onclick=()=>journalDelete(item.id);actions.append(edit,del);top.append(time,actions);const body=document.createElement('div');body.style.cssText='font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;';body.textContent=item.text||'';card.append(top,body);list.appendChild(card);});
 }
-(function journalInit(){journalItems();const saveButton=document.getElementById('journal-save-button');if(saveButton&&!saveButton.dataset.journalBound){saveButton.dataset.journalBound='1';saveButton.addEventListener('click',()=>journalSave());}const input=document.getElementById('journal-date');let saved='';try{saved=localStorage.getItem(JOURNAL_DATE_KEY)||'';}catch(e){}journalCurrentDate=journalParseKey(saved)?saved:journalTodayKey();if(input)input.value=journalCurrentDate;const entryDate=document.getElementById('journal-entry-date');if(entryDate)entryDate.value=journalCurrentDate;
+(function journalInit(){journalItems();const saveButton=document.getElementById('journal-save-button');if(saveButton&&!saveButton.dataset.journalBound){saveButton.dataset.journalBound='1';saveButton.addEventListener('click',()=>journalSave());}const input=document.getElementById('journal-date');/* Beim vollständigen App-Neustart immer mit dem heutigen Tag beginnen; die zuletzt im Kalender gewählte Vergangenheit bleibt nicht als Schreibdatum hängen. */journalCurrentDate=journalTodayKey();try{localStorage.setItem(JOURNAL_DATE_KEY,journalCurrentDate);}catch(e){}if(input)input.value=journalCurrentDate;journalCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);const entryDate=document.getElementById('journal-entry-date');if(entryDate)entryDate.value=journalCurrentDate;
   // Explicit listeners avoid depending on inline-handler behavior in installed PWAs.
   const nav=document.getElementById('journal-navigation');if(nav&&!nav.dataset.journalBound){nav.dataset.journalBound='1';nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const label=b.getAttribute('aria-label')||'';if(label==='Vorheriger Tag'){e.preventDefault();journalStepDay(-1);}else if(label==='Nächster Tag'){e.preventDefault();journalStepDay(1);}else if(label==='Kalender öffnen'){e.preventDefault();journalToggleCalendar();}else if(b.textContent.trim()==='Heute'&&b.parentElement===nav.firstElementChild){e.preventDefault();journalGoToday();}});}
-  const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}const calendarGrid=document.getElementById('journal-calendar-grid');let calendarTouch=null,suppressCalendarClick=false;if(calendarGrid){calendarGrid.style.touchAction='pan-y';calendarGrid.addEventListener('touchstart',e=>{const t=e.touches?.[0];calendarTouch=t?{x:t.clientX,y:t.clientY}:null;},{passive:true});calendarGrid.addEventListener('touchend',e=>{if(!calendarTouch)return;const t=e.changedTouches?.[0],dx=t?t.clientX-calendarTouch.x:0,dy=t?t.clientY-calendarTouch.y:0;calendarTouch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){suppressCalendarClick=true;journalCalendarStep(dx<0?1:-1);setTimeout(()=>{suppressCalendarClick=false;},350);e.preventDefault();}},{passive:false});calendarGrid.addEventListener('click',e=>{if(suppressCalendarClick){e.preventDefault();e.stopPropagation();}},{capture:true});}journalRender();})();
+  const strip=document.getElementById('journal-week-strip');let touchX=null;if(strip){strip.addEventListener('touchstart',e=>{touchX=e.touches?.[0]?.clientX??null;},{passive:true});strip.addEventListener('touchend',e=>{if(touchX===null)return;const end=e.changedTouches?.[0]?.clientX??touchX,delta=end-touchX;touchX=null;if(Math.abs(delta)>55){const d=journalParseKey(journalSelectedDate());d.setDate(d.getDate()+(delta<0?7:-7));journalSetSelectedDate(journalDayKey(d));}},{passive:true});}const calendarGrid=document.getElementById('journal-calendar-grid');let calendarTouch=null,suppressCalendarClick=false;if(calendarGrid){calendarGrid.style.touchAction='pan-y';calendarGrid.addEventListener('touchstart',e=>{const t=e.touches?.[0];calendarTouch=t?{x:t.clientX,y:t.clientY}:null;},{passive:true});calendarGrid.addEventListener('touchend',e=>{if(!calendarTouch)return;const t=e.changedTouches?.[0],dx=t?t.clientX-calendarTouch.x:0,dy=t?t.clientY-calendarTouch.y:0;calendarTouch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){suppressCalendarClick=true;journalCalendarStep(dx<0?1:-1);setTimeout(()=>{suppressCalendarClick=false;},350);e.preventDefault();}},{passive:false});calendarGrid.addEventListener('click',e=>{if(suppressCalendarClick){e.preventDefault();e.stopPropagation();}},{capture:true});}
+  // PWAs koennen beim Wiederoeffnen aus dem Hintergrund weiterlaufen, ohne
+  // journalInit erneut auszufuehren. Bei echter Rueckkehr wird deshalb auch
+  // die Kalenderauswahl (nicht nur das Eingabedatum) auf heute gesetzt.
+  const journalResetToTodayOnResume=()=>{const today=journalTodayKey();journalCurrentDate=today;try{localStorage.setItem(JOURNAL_DATE_KEY,today);}catch(e){}const input=document.getElementById('journal-date');if(input)input.value=today;const entry=document.getElementById('journal-entry-date');if(entry&&!journalEditingId)entry.value=today;const d=journalParseKey(today);journalCalendarMonth=new Date(d.getFullYear(),d.getMonth(),1);journalShowAll=false;journalViewMode='day';journalRender();};
+  window.addEventListener('pageshow',()=>{journalResetToTodayOnResume();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')journalResetToTodayOnResume();});
+  journalRender();})();
 
 // V42.31 – Dokumentenverwaltung: klare Reihenfolge und kompakte Verwaltung.
 (function oneBookDocumentLayoutV4231(){
