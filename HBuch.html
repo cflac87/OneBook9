@@ -20538,3 +20538,87 @@ body.theme-night #fz-warn-banner > div div { color:#ff9aaa !important; }
  showColorSetting(false);
 })();
 </script>
+
+<!-- OneBook V43.103: temporäre Fenster haben Vorrang vor Hintergrund-Modulen -->
+<script id="onebook-transient-back-v43103">
+(function(){
+  if(window.__oneBookTransientBackV43103) return;
+  window.__oneBookTransientBackV43103 = true;
+  const entries = [
+    {id:'ob-search-overlay', close:()=>{ if(typeof window.obSearchClose==='function') window.obSearchClose(); }},
+    {id:'ob-weather-modal', close:()=>{ if(typeof window.closeWeatherForecast==='function') window.closeWeatherForecast(); }},
+    {id:'ob-fullbackup-panel', close:()=>{ if(typeof window.oneBookHideBackupPanel==='function') window.oneBookHideBackupPanel(); }},
+    {id:'pf-chart-modal', close:()=>{ if(typeof window.pfCloseChart==='function') window.pfCloseChart(); }},
+    {id:'ob-dashboard-reminder-overlay', close:(el)=>{
+      if(typeof el.__obCloseFromBack==='function') el.__obCloseFromBack();
+      else { const x=el.querySelector('.ob-dr-close'); if(x) x.click(); else el.remove(); }
+    }}
+  ];
+  const isVisible = el => {
+    if(!el || !el.isConnected) return false;
+    const cs=getComputedStyle(el);
+    if(cs.display==='none' || cs.visibility==='hidden' || Number(cs.opacity)===0) return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0;
+  };
+  const findOpen = () => {
+    for(const item of entries){ const el=document.getElementById(item.id); if(isVisible(el)) return {item,el}; }
+    return null;
+  };
+  let activeId=null;
+  let closingFromPop=null;
+  let ignorePopAfterX=false;
+  let syncing=false;
+  function currentModuleState(){
+    let mod='home';
+    try{ if(typeof getCurrentTabId==='function') mod=getCurrentTabId()||'home'; }catch(_){}
+    return {mod};
+  }
+  function onMutations(){
+    if(syncing) return;
+    const open=findOpen();
+    if(open){
+      if(activeId===open.item.id) return;
+      activeId=open.item.id;
+      // Meldungen besitzen bereits einen eigenen Verlaufseintrag aus ihrer
+      // bestehenden Öffnungsfunktion. Diesen nicht doppelt anlegen.
+      if(open.item.id==='ob-dashboard-reminder-overlay' && history.state?.obDashboardReminders) return;
+      try{history.pushState({...currentModuleState(),obTransientOverlay:open.item.id},'',location.href);}catch(_){}
+      return;
+    }
+    if(!activeId) return;
+    const closedId=activeId; activeId=null;
+    if(closingFromPop===closedId){ closingFromPop=null; return; }
+    // X/Schließen wurde verwendet: den zum Fenster gehörenden Verlaufsschritt
+    // entfernen, ohne den darunterliegenden Modul-Eintrag auszulösen.
+    if(history.state?.obTransientOverlay===closedId){
+      ignorePopAfterX=true;
+      try{history.back();}catch(_){ignorePopAfterX=false;}
+    }
+  }
+  const observer=new MutationObserver(onMutations);
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
+  // Capture läuft vor dem vorhandenen OneBook-Modul-popstate-Handler. Damit
+  // bekommt das sichtbare Fenster die Geste, bevor das Hintergrundmodul reagiert.
+  window.addEventListener('popstate',function(e){
+    if(ignorePopAfterX){ ignorePopAfterX=false; e.stopImmediatePropagation(); return; }
+    const open=findOpen();
+    if(!open) return;
+    e.stopImmediatePropagation();
+    closingFromPop=open.item.id;
+    activeId=open.item.id;
+    try{ open.item.close(open.el); }
+    catch(err){ console.error('OneBook: Fenster konnte per Zurück-Geste nicht geschlossen werden:',err); }
+    // Falls ein Close-Handler synchron schließt, Observer-Nachlauf abwarten.
+    queueMicrotask(()=>{
+      if(!isVisible(open.el) && closingFromPop===open.item.id){
+        closingFromPop=null; activeId=null;
+      }
+    });
+  },true);
+  // Beim Laden bereits vorhandene/geöffnete Fenster nicht als neu öffnen.
+  const initiallyOpen=findOpen();
+  if(initiallyOpen) activeId=initiallyOpen.item.id;
+})();
+</script>
+
