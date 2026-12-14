@@ -4531,7 +4531,19 @@ let state = (() => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } 
 let _oneBookBackupObservedSlices = null;
 let _oneBookBackupApplyingRemote = false;
 let _oneBookBackupFirebaseBaselineReady = false;
-function _oneBookBackupMaybeFinalizeFirebaseBaseline(){try{if(!_oneBookBackupFirebaseBaselineReady&&typeof fbDB!=='undefined'&&fbDB&&typeof fbSyncReady!=='undefined'&&fbSyncReady.size>=Object.keys(MOD_STATE_KEYS).length){_oneBookBackupRefreshObservedSlices();_oneBookBackupFirebaseBaselineReady=true;}}catch(_){}}
+function _oneBookBackupMaybeFinalizeFirebaseBaseline(){try{
+ if(_oneBookBackupFirebaseBaselineReady||typeof fbDB==='undefined'||!fbDB||typeof fbSyncReady==='undefined'||fbSyncReady.size<Object.keys(MOD_STATE_KEYS).length)return;
+ if(window.__oneBookFirebaseBaselineFinalizeScheduled)return;
+ window.__oneBookFirebaseBaselineFinalizeScheduled=true;
+ setTimeout(()=>{
+   try{
+     if(fbSyncReady.size<Object.keys(MOD_STATE_KEYS).length){window.__oneBookFirebaseBaselineFinalizeScheduled=false;return;}
+     _oneBookBackupRefreshObservedSlices();
+     _oneBookBackupFirebaseBaselineReady=true;
+     if(typeof window.oneBookReconcileFirebaseInitialBackup==='function')window.oneBookReconcileFirebaseInitialBackup();
+   }catch(e){console.warn('OneBook: Firebase-/OneDrive-Startabgleich fehlgeschlagen; vorhandene Aufträge bleiben erhalten.',e);}
+ },0);
+ }catch(_){}}
 function _oneBookBackupFirebaseReady(){try{return typeof fbDB==='undefined'||!fbDB||typeof fbSyncReady==='undefined'||fbSyncReady.size>=Object.keys(MOD_STATE_KEYS).length;}catch(_){return true;}}
 function _oneBookBackupRefreshObservedSlices(){try{if(typeof _oneBookBackupStateGroups==='undefined')return;_oneBookBackupObservedSlices={};Object.keys(_oneBookBackupStateGroups).forEach(k=>_oneBookBackupObservedSlices[k]=_oneBookBackupSlice(_oneBookBackupStateGroups[k]));}catch(e){console.warn('OneBook Backup-Baseline konnte nicht aktualisiert werden:',e);}}
 function _saveLocal() {
@@ -7281,6 +7293,7 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
 }
 
 function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
+  const isInitialFirebaseSnapshot=!fbSyncReady.has(modKey);
   const localTs=Number((state._syncMeta&&state._syncMeta[modKey]) ||
     (modKey==='kalender'?state._kalenderTs:modKey==='sparziel'?state._sparzielTs:modKey==='spkPrivat'?state._spkPrivatTs:modKey==='spkShared'?state._spkSharedTs:0) ||
     (state[MOD_STATE_KEYS[modKey]] && state[MOD_STATE_KEYS[modKey]]._lastModified) || 0);
@@ -7303,7 +7316,7 @@ function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
     fbSyncReady.add('inventar');
     _oneBookBackupMaybeFinalizeFirebaseBaseline();
     if(typeof invRender==='function') invRender();
-    if(changed) {
+    if(changed && !isInitialFirebaseSnapshot) {
       fbQueueSaveModule('inventar');
       // Eingehende Firebase-Änderungen müssen auch in die OneDrive-Warteschlange.
       // Ohne OneDrive-Konto bleibt der Auftrag lokal vorgemerkt.
@@ -7337,7 +7350,7 @@ function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
   try {
     const changedForBackup=backupKeys.some(k=>Object.prototype.hasOwnProperty.call(backupBefore,k) &&
       backupBefore[k]!==_oneBookBackupSlice(_oneBookBackupStateGroups[k]));
-    if(changedForBackup && typeof window!=='undefined' && typeof window.oneBookScheduleOneDriveBackup==='function') {
+    if(changedForBackup && !isInitialFirebaseSnapshot && typeof window!=='undefined' && typeof window.oneBookScheduleOneDriveBackup==='function') {
       if(modKey==='urlaub') {
         window.oneBookScheduleOneDriveBackup('urlaubShared');
         window.oneBookScheduleOneDriveBackup('urlaubPrivat');
@@ -14853,7 +14866,7 @@ function docExportIndex(){
   try{const data={format:'OneBook-Dokumentenindex',version:1,exportedAt:new Date().toISOString(),documents:docItems().map(d=>({id:d.id,driveItemId:d.driveItemId,name:d.name,webUrl:d.webUrl,size:d.size,category:d.category,folderPath:d.folderPath||'',tags:d.tags||[],note:d.note||'',documentDate:d.documentDate||'',expiryDate:d.expiryDate||'',favorite:!!d.favorite,ocrText:docGetOcr(d),createdAt:d.createdAt,modifiedAt:d.modifiedAt,source:d.source||'onedrive'}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='OneBook_Dokumentenindex_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast('Dokumentenindex exportiert. Die Originaldateien bleiben in OneDrive.','green');}catch(e){showToast('Export fehlgeschlagen: '+e.message,'red')}
 }
 async function odDeleteDocument(id){const d=docItems().find(x=>x.id===id);if(!d)return;const ok=await mConfirm('Dokument löschen?',`„${d.name}“ wird in den OneDrive-Papierkorb verschoben (nicht endgültig aus OneDrive entfernt). Wiederherstellung erfolgt über den Papierkorb in OneDrive; OneBook zeigt diesen Papierkorb nicht selbst an.`);if(!ok)return;try{await odGraph('/me/drive/items/'+d.driveItemId,{method:'DELETE'});try{localStorage.removeItem(docOcrKey(d.driveItemId||d.id))}catch(e){}state.documents=docItems().filter(x=>x.id!==id);save('documents');docRender();showToast('In den OneDrive-Papierkorb verschoben. Bei Bedarf dort wiederherstellen.','green')}catch(e){showToast(e.message,'red')}}
-async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();await odRefreshConnectionInfo(false);if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();if(typeof window.oneBookRefreshBackupStatus==='function')window.oneBookRefreshBackupStatus();if(typeof window.oneBookFlushPendingOneDrive==='function'&&typeof window.oneBookCanAutoBackup==='function'&&window.oneBookCanAutoBackup())setTimeout(()=>{if(typeof window.oneBookFlushPendingOneDrive==='function')window.oneBookFlushPendingOneDrive();},2500);}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
+async function odRestoreSession(){try{if(!odClientId())return;const app=await odInit();const accounts=app.getAllAccounts();if(accounts.length){odAccount=accounts[0];docRenderStatus();await odRefreshConnectionInfo(false);if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();if(typeof window.oneBookRefreshBackupStatus==='function')window.oneBookRefreshBackupStatus();if(typeof window.oneBookReconcileFirebaseInitialBackup==='function'&&typeof _oneBookBackupFirebaseBaselineReady!=='undefined'&&_oneBookBackupFirebaseBaselineReady)setTimeout(()=>{try{window.oneBookReconcileFirebaseInitialBackup();}catch(e){console.warn('OneBook: erneuter Startabgleich nach OneDrive-Anmeldung fehlgeschlagen:',e);}},0);if(typeof window.oneBookFlushPendingOneDrive==='function'&&typeof window.oneBookCanAutoBackup==='function'&&window.oneBookCanAutoBackup())setTimeout(()=>{if(typeof window.oneBookFlushPendingOneDrive==='function')window.oneBookFlushPendingOneDrive();},2500);}}catch(e){console.warn('OneDrive-Sitzung konnte nicht wiederhergestellt werden:',e)}}
 async function odSignOut(){try{if(odMsal)await odMsal.logoutPopup({account:odAccount});odAccount=null;odFolderId=null;const info=document.getElementById('od-connection-details');if(info)info.style.display='none';docRenderStatus();if(typeof updateLauncherConnectionStatus==='function')updateLauncherConnectionStatus();showToast('OneDrive getrennt.','green')}catch(e){showToast(e.message,'red')}}
 function docRenderStatus(){const status=document.getElementById('od-status'),cfg=document.getElementById('od-config-area'),actions=document.getElementById('od-connected-actions'),quick=document.getElementById('od-quick-refresh');if(!status)return;const connected=!!odAccount;status.textContent=connected?'● Verbunden mit '+(odAccount.username||'Microsoft-Konto'):'○ Noch nicht verbunden';status.style.color=connected?'#15803d':'var(--text2)';status.style.background=connected?'rgba(34,197,94,.14)':'var(--surface2)';status.style.borderColor=connected?'rgba(34,197,94,.4)':'var(--border)';status.title=connected?'OneDrive ist verbunden. Dateien liegen in Apps/OneBook/Dokumente.':'Anmeldung mit deinem privaten Microsoft-Konto erforderlich.';const compact=document.getElementById('od-compact-state');if(compact){compact.textContent=connected?'● Verbunden':'Nicht verbunden';compact.style.color=connected?'#22c55e':'var(--text3)';compact.style.fontWeight=connected?'700':'400';}if(quick)quick.style.display=connected?'inline-flex':'none';cfg.style.display=connected?'none':'block';actions.style.display=connected?'flex':'none';const input=document.getElementById('od-client-id');if(input&&!input.value)input.value=odClientId();const info=document.getElementById('od-connection-details');if(info)info.style.display=connected?'block':'none';if(connected&&document.getElementById('od-info-drive-id')?.textContent==='—')setTimeout(()=>odRefreshConnectionInfo(false),150);if(typeof window.oneBookUpdateCloudStatus==='function')window.oneBookUpdateCloudStatus()}
 let docCurrentFolder='',docCurrentPage=1,docPageSize=25;
@@ -16255,24 +16268,20 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  }
  function readModuleFingerprints(){try{return JSON.parse(localStorage.getItem('ob_onedrive_module_fingerprints_v1')||'{}')}catch(_){return {};}}
  function writeModuleFingerprint(key,value){try{const all=readModuleFingerprints();all[key]=value;localStorage.setItem('ob_onedrive_module_fingerprints_v1',JSON.stringify(all));}catch(e){console.warn('OneDrive-Modulindex konnte nicht gespeichert werden:',e);}}
- function moduleFingerprint(k){let payload;if(k==='notizen'||k==='sharedNotes')payload={notes:Array.isArray(state.notes)?state.notes:[],sharedNotes:Array.isArray(state.sharedNotes)?state.sharedNotes:[]};else if(k==='eigen')payload={ausgaben:modulePayload('eigen'),einnahmen:modulePayload('einnahmenList')};else payload=modulePayload(k);return hashText(JSON.stringify(payload));}
- function prunePendingModules(){const known=readModuleFingerprints();let removed=0;for(const k of [...pendingModules]){const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;const current=moduleFingerprint(k==='sharedNotes'?'notizen':k);if(known[fpKey]&&known[fpKey]===current){pendingModules.delete(k);removed++;}}if(removed)persistPendingModules();return removed;}
- // V43.97: Nach dem Firebase-Startabgleich die alte Warteschlange vollständig
- // gegen den zuletzt erfolgreich gesicherten Stand neu aufbauen. So werden
- // alte Start-/Snapshot-Aufträge entfernt, aber echte, noch nicht gesicherte
- // Änderungen (auch von anderen Geräten) bleiben erhalten.
- function reconcilePendingAfterCloudLoad(){
-   if(!hasAccountFullBaseline())return;
-   const known=readModuleFingerprints();
-   for(const k of [...pendingModules]){
-     const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;
-     const fpModule=(k==='sharedNotes')?'notizen':k;
-     try{if(known[fpKey] && known[fpKey]===moduleFingerprint(fpModule))pendingModules.delete(k);}
-     catch(e){console.warn('OneBook: Startabgleich für',k,'übersprungen; Auftrag bleibt erhalten.',e);}
-   }
-   persistPendingModules();
-   return pendingModules.size;
+ function oneBookCanonicalJSON(value){
+   if(value===null||typeof value!=='object')return JSON.stringify(value);
+   if(Array.isArray(value))return '['+value.map(v=>oneBookCanonicalJSON(v)??'null').join(',')+']';
+   // Zeitstempel sind Synchronisations-/Transportmetadaten und keine fachliche Änderung.
+   // Sie dürfen einen OneDrive-Fingerprint nicht bei jedem Cloud-Echo verändern.
+   const ignoredKeys=new Set(['_lastModified','_modified']);
+   return '{'+Object.keys(value).sort().filter(k=>!ignoredKeys.has(k)&&typeof value[k]!=='undefined'&&typeof value[k]!=='function').map(k=>JSON.stringify(k)+':'+oneBookCanonicalJSON(value[k])).join(',')+'}';
  }
+ function moduleFingerprintPayload(k){if(k==='notizen'||k==='sharedNotes')return {notes:Array.isArray(state.notes)?state.notes:[],sharedNotes:Array.isArray(state.sharedNotes)?state.sharedNotes:[]};if(k==='eigen')return {ausgaben:modulePayload('eigen'),einnahmen:modulePayload('einnahmenList')};return modulePayload(k);}
+ function moduleFingerprint(k){return hashText(oneBookCanonicalJSON(moduleFingerprintPayload(k)));}
+ // Legacy fingerprint check is retained only for safe one-time migration: if
+ // old order-sensitive hash matches, rewrite it in canonical form without upload.
+ function migrateLegacyFingerprint(k){const all=readModuleFingerprints(),key=(k==='notizen'||k==='sharedNotes')?'__notes__':k;if(!all[key])return false;const legacy=hashText(JSON.stringify(moduleFingerprintPayload(k==='sharedNotes'?'notizen':k)));if(all[key]===legacy){all[key]=moduleFingerprint(k==='sharedNotes'?'notizen':k);try{localStorage.setItem('ob_onedrive_module_fingerprints_v1',JSON.stringify(all));return true;}catch(_){}}return false;}
+ function prunePendingModules(){const known=readModuleFingerprints();let removed=0;for(const k of [...pendingModules]){const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;const current=moduleFingerprint(k==='sharedNotes'?'notizen':k);if(known[fpKey]&&known[fpKey]===current){pendingModules.delete(k);removed++;}}if(removed)persistPendingModules();return removed;}
  async function doBackup(keys,full,notesOnly=false,source='auto'){
    if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Vorgemerkte Änderungen bleiben erhalten.');return false;}
    // Automatische Läufe werden lokal vorgefiltert: Bei unverändertem Inhalt erfolgt
@@ -16286,10 +16295,10 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
      if(!keys.length){setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);return true;}
    }
    if(busy)return false;busy=true;window.__oneBookForceFullBackup=!!full;const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.92',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.100',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebetteten strukturierten Daten'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};if(k!=='eigen'&&k!=='haushalt'){const moduleHtml=makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when);await putFileIfChanged('module|'+k,fid,'OneBook_'+k+'_Aktuell.html',embedData(moduleHtml,envelope),'text/html;charset=utf-8',!!full,payload);for(const old of await children(fid)){if(!old.folder&&old.name==='OneBook_'+k+'_Aktuell.json')await deleteDriveItem(old.id);}}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when,!!full);const localDocuments=k==='documents'?await backupLocalDocumentFiles(rootId,!!full):null;if(localDocuments)manifest.localDocumentFiles=localDocuments;manifest.modules.push({key:k,label,status:'gesichert',dataBytes:new Blob([JSON.stringify(envelope)]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,localDocumentFiles:localDocuments?.count||0,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;writeModuleFingerprint('__notes__',moduleFingerprint('notizen'));}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.92',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.100',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
     manifest.completedModules=completed;manifest.result='success';const logHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Sicherungsprotokoll</title><style>'+ARCHIVE_CSS+'</style></head><body><h1>OneBook – Sicherungsprotokoll</h1><div class="meta">'+esc(when)+'</div><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>';await putFileIfChanged('protocol|'+(full?'full':'auto'),rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html',embedData(logHtml,manifest),'text/html;charset=utf-8',!!full,full?{modules:manifest.modules,fullSnapshot:manifest.fullSnapshot,result:manifest.result}:{modules:manifest.modules.map(m=>({key:m.key,status:m.status,individualRecords:m.individualRecords,recordsWithoutStableId:m.recordsWithoutStableId})),result:manifest.result});if(full){for(const old of await children(rootId)){if(!old.folder&&old.name==='Modulprotokoll_Aktuell.json')await deleteDriveItem(old.id);}}
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}if(full){setBackupTime('ob_onedrive_last_manual_full_v1',lastRun);setBackupTime('ob_onedrive_initial_full_done_v1','1');setBackupTime(backupBaselineKey(),'1');pendingModules.clear();persistPendingModules();}else if(source==='auto'){setBackupTime('ob_onedrive_last_auto_incremental_v1',lastRun);}updateBackupTimes();setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(source!=='auto'&&typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);return true;
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');return false;}
@@ -16328,6 +16337,32 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
    if(!hasAccountFullBaseline()){setStatus('Ersteinrichtung: Bitte zuerst einmalig die manuelle Vollsicherung erstellen. Änderungen bleiben vorgemerkt.');updateBackupTimes();return;}
    clearTimeout(timer);timer=setTimeout(flushPendingModules,1200);
  }
+ // Nach dem ersten vollständigen Firebase-Ladevorgang: Daten gegen die zuletzt
+ // erfolgreich gesicherten Fingerprints prüfen. Initiale Snapshots selbst lösen
+ // keine Uploads aus; nur echte Abweichungen zur Backup-Baseline werden vorgemerkt.
+ let _oneBookInitialBackupReconciled=false;
+ window.oneBookReconcileFirebaseInitialBackup=function(){
+   if(_oneBookInitialBackupReconciled||!hasAccountFullBaseline())return;
+   _oneBookInitialBackupReconciled=true;
+   const known=readModuleFingerprints();
+   const candidates=Object.keys(LABELS).filter(k=>!['sharedNotes','einnahmenList'].includes(k));
+   for(const k of candidates){
+     const fpKey=(k==='notizen')?'__notes__':k;
+     const current=moduleFingerprint(k);
+     if(known[fpKey]===current){pendingModules.delete(k);continue;}
+     // Migration: wenn der alte, reihenfolgeabhängige Hash exakt passt,
+     // lediglich auf kanonischen Hash umstellen, ohne unnötigen Upload.
+     if(migrateLegacyFingerprint(k)){pendingModules.delete(k);continue;}
+     if(known[fpKey])pendingModules.add(k);
+   }
+   // Einnahmenliste steckt im Eigen-Ausgaben-Modul; Notizen werden gemeinsam archiviert.
+   const notesKnown=known.__notes__;
+   if(notesKnown && notesKnown!==moduleFingerprint('notizen') && !migrateLegacyFingerprint('notizen')){pendingModules.add('notizen');pendingModules.add('sharedNotes');}
+   persistPendingModules();
+   prunePendingModules();
+   if(pendingModules.size)window.oneBookFlushPendingOneDrive();
+   else setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);
+ };
  window.oneBookScheduleOneDriveBackup=scheduleModule;
  window.oneBookFlushPendingOneDrive=()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(odAccount&&pendingModules.size){clearTimeout(timer);timer=setTimeout(flushPendingModules,500);}};
  // Beim Wechsel zurück in die App ausstehende Änderungen erneut anstoßen.
@@ -16335,7 +16370,7 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  window.addEventListener('online',()=>{if(pendingModules.size)window.oneBookFlushPendingOneDrive();});
  // Beim Schließen keine unzuverlässige Netzwerkaktion starten: Die lokale Warteschlange
  // ist bereits persistiert und wird beim nächsten App-Start erneut abgearbeitet.
- setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount||!hasAccountFullBaseline())return;const waitForCloud=()=>{if(typeof fbDB!=='undefined'&&fbDB&&typeof fbSyncReady!=='undefined'&&fbSyncReady.size<Object.keys(MOD_STATE_KEYS).length){setTimeout(waitForCloud,500);return;}reconcilePendingAfterCloudLoad();if(pendingModules.size)window.oneBookFlushPendingOneDrive();else setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);};waitForCloud();},1800);
+ setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(typeof fbDB!=='undefined'&&fbDB){if(!_oneBookBackupFirebaseBaselineReady)return;}if(odAccount&&pendingModules.size&&hasAccountFullBaseline())window.oneBookFlushPendingOneDrive();},1800);
  async function flushPendingModules(){
    if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){clearTimeout(timer);setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Änderungen bleiben vorgemerkt.');return;}
    if(!pendingModules.size)return;
