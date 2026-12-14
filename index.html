@@ -16257,6 +16257,22 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  function writeModuleFingerprint(key,value){try{const all=readModuleFingerprints();all[key]=value;localStorage.setItem('ob_onedrive_module_fingerprints_v1',JSON.stringify(all));}catch(e){console.warn('OneDrive-Modulindex konnte nicht gespeichert werden:',e);}}
  function moduleFingerprint(k){let payload;if(k==='notizen'||k==='sharedNotes')payload={notes:Array.isArray(state.notes)?state.notes:[],sharedNotes:Array.isArray(state.sharedNotes)?state.sharedNotes:[]};else if(k==='eigen')payload={ausgaben:modulePayload('eigen'),einnahmen:modulePayload('einnahmenList')};else payload=modulePayload(k);return hashText(JSON.stringify(payload));}
  function prunePendingModules(){const known=readModuleFingerprints();let removed=0;for(const k of [...pendingModules]){const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;const current=moduleFingerprint(k==='sharedNotes'?'notizen':k);if(known[fpKey]&&known[fpKey]===current){pendingModules.delete(k);removed++;}}if(removed)persistPendingModules();return removed;}
+ // V43.97: Nach dem Firebase-Startabgleich die alte Warteschlange vollständig
+ // gegen den zuletzt erfolgreich gesicherten Stand neu aufbauen. So werden
+ // alte Start-/Snapshot-Aufträge entfernt, aber echte, noch nicht gesicherte
+ // Änderungen (auch von anderen Geräten) bleiben erhalten.
+ function reconcilePendingAfterCloudLoad(){
+   if(!hasAccountFullBaseline())return;
+   const known=readModuleFingerprints();
+   for(const k of [...pendingModules]){
+     const fpKey=(k==='notizen'||k==='sharedNotes')?'__notes__':k;
+     const fpModule=(k==='sharedNotes')?'notizen':k;
+     try{if(known[fpKey] && known[fpKey]===moduleFingerprint(fpModule))pendingModules.delete(k);}
+     catch(e){console.warn('OneBook: Startabgleich für',k,'übersprungen; Auftrag bleibt erhalten.',e);}
+   }
+   persistPendingModules();
+   return pendingModules.size;
+ }
  async function doBackup(keys,full,notesOnly=false,source='auto'){
    if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Vorgemerkte Änderungen bleiben erhalten.');return false;}
    // Automatische Läufe werden lokal vorgefiltert: Bei unverändertem Inhalt erfolgt
@@ -16319,7 +16335,7 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
  window.addEventListener('online',()=>{if(pendingModules.size)window.oneBookFlushPendingOneDrive();});
  // Beim Schließen keine unzuverlässige Netzwerkaktion starten: Die lokale Warteschlange
  // ist bereits persistiert und wird beim nächsten App-Start erneut abgearbeitet.
- setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(odAccount&&pendingModules.size&&hasAccountFullBaseline())window.oneBookFlushPendingOneDrive();},1800);
+ setTimeout(()=>{if(!odAccount&&typeof odMsal!=='undefined'&&odMsal?.getAllAccounts?.().length)odAccount=odMsal.getAllAccounts()[0];if(!odAccount||!hasAccountFullBaseline())return;const waitForCloud=()=>{if(typeof fbDB!=='undefined'&&fbDB&&typeof fbSyncReady!=='undefined'&&fbSyncReady.size<Object.keys(MOD_STATE_KEYS).length){setTimeout(waitForCloud,500);return;}reconcilePendingAfterCloudLoad();if(pendingModules.size)window.oneBookFlushPendingOneDrive();else setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);};waitForCloud();},1800);
  async function flushPendingModules(){
    if(typeof oneBookRestoreIsPending==='function'&&oneBookRestoreIsPending()){clearTimeout(timer);setStatus('⏸ OneDrive-Sicherung pausiert: Wiederherstellungsschutz aktiv. Änderungen bleiben vorgemerkt.');return;}
    if(!pendingModules.size)return;
