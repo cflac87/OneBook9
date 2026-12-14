@@ -7260,18 +7260,40 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
       // nicht einfach überschreiben. Pro Aufgabe gewinnt der neuere Status.
       const localTodos=Array.isArray(state.todos)?state.todos:[];
       const remoteTodos=Array.isArray(value)?value:[];
-      const stamp=t=>Date.parse(t?.updatedAt||t?.doneAt||t?.createdAt||0)||0;
+      // Konfliktfeste Zusammenführung: jede Aufgabe bleibt anhand ihrer ID erhalten.
+      // Für den Erledigt-Status zählt ein eigener statusChangedAt-Zeitstempel;
+      // ältere Cloud-Snapshots dürfen einen neueren Abschluss nicht zurücksetzen.
+      const stamp=v=>{
+        const raw=v?.statusChangedAt||v?.updatedAt||v?.doneAt||v?.createdAt||'';
+        const parsed=Date.parse(raw);
+        return Number.isFinite(parsed)?parsed:(typeof raw==='number'?raw:0);
+      };
       const byId=new Map();
-      [...remoteTodos,...localTodos].forEach(t=>{
-        if(!t || !t.id) return;
-        const id=String(t.id), prev=byId.get(id);
-        if(!prev || stamp(t)>=stamp(prev)) byId.set(id,t);
+      [...remoteTodos,...localTodos].forEach(item=>{
+        if(!item || item.id==null) return;
+        const id=String(item.id), prev=byId.get(id);
+        if(!prev){byId.set(id,{...item});return;}
+        const a=stamp(prev), b=stamp(item);
+        const winner=b>=a?item:prev;
+        const loser=winner===item?prev:item;
+        const mergedItem={...loser,...winner};
+        // Wenn Status-Zeitstempel fehlen (Altbestand), erledigt gewinnt gegen
+        // einen gleich alten/unvollständigen Snapshot; ein explizit späteres
+        // Wiederöffnen mit statusChangedAt bleibt dagegen maßgeblich.
+        const winnerHasStatusTime=!!winner.statusChangedAt;
+        const loserHasStatusTime=!!loser.statusChangedAt;
+        if(!winnerHasStatusTime && !loserHasStatusTime && (prev.done||item.done)) {
+          mergedItem.done=true;
+          mergedItem.doneAt=prev.doneAt||item.doneAt||mergedItem.doneAt||new Date().toISOString();
+        }
+        byId.set(id,mergedItem);
       });
       const merged=[...byId.values()];
       const stable=a=>JSON.stringify((Array.isArray(a)?a:[]).slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))));
       const remoteStable=stable(remoteTodos);
       state.todos=merged;
-      // Fehlende lokale Aufgaben wieder in die Cloud schreiben, statt sie zu verlieren.
+      // Fehlende/abweichende lokale Aufgaben wieder in die Cloud schreiben,
+      // ohne bereits gespeicherte erledigte Einträge zu verwerfen.
       if(stable(merged)!==remoteStable) setTimeout(()=>fbQueueSaveModule('todo'),0);
     }
     else if(stateKey && modKey!=='tagebuch' && !['urlaub','urlaubShared','urlaubPrivat'].includes(modKey)) state[stateKey]=value;
@@ -17005,8 +17027,9 @@ function todoUndoLast() {
   if(!t) return;
   t.done = false;
   t.doneAt = null;
-  t.updatedAt = new Date().toISOString();
-  state._todosModified = new Date().toISOString();
+  t.statusChangedAt = new Date().toISOString();
+  t.updatedAt = t.statusChangedAt;
+  state._todosModified = t.statusChangedAt;
   save('todo');
   clearTimeout(todoUndoTimer);
   todoLastCompletedId = null;
@@ -17022,9 +17045,10 @@ function todoToggle(id) {
   if(!t) return;
   const wasDone = !!t.done;
   t.done = !wasDone;
-  t.doneAt = t.done ? new Date().toISOString() : null;
-  t.updatedAt = new Date().toISOString();
-  state._todosModified = new Date().toISOString();
+  t.statusChangedAt = new Date().toISOString();
+  t.doneAt = t.done ? t.statusChangedAt : null;
+  t.updatedAt = t.statusChangedAt;
+  state._todosModified = t.statusChangedAt;
   save('todo');
   if(t.done) todoShowUndo(id, t.what);
   else {
