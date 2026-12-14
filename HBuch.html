@@ -7254,7 +7254,26 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
     state._sparzielTs=remoteTs;
   } else {
     const stateKey=MOD_STATE_KEYS[modKey];
-    if(modKey==='todo') state.todos=value;
+    if(modKey==='todo') {
+      // Aufgaben beim Cloud-Empfang anhand stabiler IDs zusammenführen.
+      // Ein älterer/verkürzter Snapshot darf lokal vorhandene erledigte Aufgaben
+      // nicht einfach überschreiben. Pro Aufgabe gewinnt der neuere Status.
+      const localTodos=Array.isArray(state.todos)?state.todos:[];
+      const remoteTodos=Array.isArray(value)?value:[];
+      const stamp=t=>Date.parse(t?.updatedAt||t?.doneAt||t?.createdAt||0)||0;
+      const byId=new Map();
+      [...remoteTodos,...localTodos].forEach(t=>{
+        if(!t || !t.id) return;
+        const id=String(t.id), prev=byId.get(id);
+        if(!prev || stamp(t)>=stamp(prev)) byId.set(id,t);
+      });
+      const merged=[...byId.values()];
+      const stable=a=>JSON.stringify((Array.isArray(a)?a:[]).slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))));
+      const remoteStable=stable(remoteTodos);
+      state.todos=merged;
+      // Fehlende lokale Aufgaben wieder in die Cloud schreiben, statt sie zu verlieren.
+      if(stable(merged)!==remoteStable) setTimeout(()=>fbQueueSaveModule('todo'),0);
+    }
     else if(stateKey && modKey!=='tagebuch' && !['urlaub','urlaubShared','urlaubPrivat'].includes(modKey)) state[stateKey]=value;
     if(modKey==='haushalt') {
       const remoteCycle=Object.values(state.hb_months||{}).map(d=>Number(d?.cycleStartDay)).find(n=>Number.isInteger(n)&&n>=1&&n<=28);
@@ -16986,6 +17005,7 @@ function todoUndoLast() {
   if(!t) return;
   t.done = false;
   t.doneAt = null;
+  t.updatedAt = new Date().toISOString();
   state._todosModified = new Date().toISOString();
   save('todo');
   clearTimeout(todoUndoTimer);
@@ -17003,6 +17023,7 @@ function todoToggle(id) {
   const wasDone = !!t.done;
   t.done = !wasDone;
   t.doneAt = t.done ? new Date().toISOString() : null;
+  t.updatedAt = new Date().toISOString();
   state._todosModified = new Date().toISOString();
   save('todo');
   if(t.done) todoShowUndo(id, t.what);
