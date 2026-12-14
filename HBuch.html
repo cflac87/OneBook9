@@ -3747,6 +3747,12 @@ body { scroll-padding-bottom: 24px; }
     <button class="btn btn-sm btn-cancel" onclick="todoClearDone()" style="margin-left:auto;">🗑 Erledigte löschen</button>
   </div>
 
+  <!-- Kurzzeitiges Rückgängig nach dem Erledigen -->
+  <div id="todo-undo-bar" role="status" aria-live="polite" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;margin:0 0 12px;border:1px solid var(--green);border-radius:var(--radius);background:var(--green-light);color:var(--text);">
+    <span id="todo-undo-text">Aufgabe erledigt.</span>
+    <button type="button" class="btn btn-sm" onclick="todoUndoLast()" style="background:var(--green);color:#fff;border:0;white-space:nowrap;">↶ Rückgängig</button>
+  </div>
+
   <!-- Liste -->
   <div id="todo-list"></div>
 
@@ -16956,13 +16962,54 @@ function todoSave() {
   homeRender();
 }
 
+let todoLastCompletedId = null;
+let todoUndoTimer = null;
+
+function todoShowUndo(id, label) {
+  todoLastCompletedId = id;
+  const bar = document.getElementById('todo-undo-bar');
+  const text = document.getElementById('todo-undo-text');
+  if(text) text.textContent = `„${label || 'Aufgabe'}“ erledigt.`;
+  if(bar) bar.style.display = 'flex';
+  clearTimeout(todoUndoTimer);
+  todoUndoTimer = setTimeout(() => {
+    const current = document.getElementById('todo-undo-bar');
+    if(current) current.style.display = 'none';
+    todoLastCompletedId = null;
+  }, 8000);
+}
+
+function todoUndoLast() {
+  if(!todoLastCompletedId) return;
+  const id = todoLastCompletedId;
+  const t = getTodos().find(x=>x.id===id);
+  if(!t) return;
+  t.done = false;
+  t.doneAt = null;
+  state._todosModified = new Date().toISOString();
+  save('todo');
+  clearTimeout(todoUndoTimer);
+  todoLastCompletedId = null;
+  const bar = document.getElementById('todo-undo-bar');
+  if(bar) bar.style.display = 'none';
+  todoRender();
+  homeRender();
+  showToast('Aufgabe wieder geöffnet ✓','green');
+}
+
 function todoToggle(id) {
   const t = getTodos().find(x=>x.id===id);
   if(!t) return;
-  t.done = !t.done;
+  const wasDone = !!t.done;
+  t.done = !wasDone;
   t.doneAt = t.done ? new Date().toISOString() : null;
   state._todosModified = new Date().toISOString();
   save('todo');
+  if(t.done) todoShowUndo(id, t.what);
+  else {
+    if(todoLastCompletedId===id) { clearTimeout(todoUndoTimer); todoLastCompletedId=null; }
+    const bar=document.getElementById('todo-undo-bar'); if(bar) bar.style.display='none';
+  }
   todoRender();
   homeRender();
   if(typeof haptic==='function') haptic(t.done ? [20,40,20] : 20);
@@ -17069,6 +17116,7 @@ function todoRender() {
           </div>
           ${t.note?`<div style="font-size:12px;color:var(--text3);margin-top:2px;font-style:italic;">${esc(t.note)}</div>`:''}
           ${dueBadge}
+          ${t.done&&t.doneAt?`<div style="font-size:10px;color:var(--green);margin-top:4px;">✓ Erledigt am ${new Date(t.doneAt).toLocaleDateString('de-DE')}</div>`:''}
         </div>
         <!-- Aktionen -->
         <div style="display:flex;gap:5px;flex-shrink:0;">
