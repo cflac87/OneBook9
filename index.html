@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.93 Geschützter Notfall-Import mit Cloud-Schreibsperre">
+<meta name="onebook-release" content="V43.94 Geschützter Notfall-Import mit Cloud-Schreibsperre">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF · V43.93</title>
+<title>OneBook by CF · V43.94</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -4550,7 +4550,7 @@ function _saveLocal() {
 // fachliche Modul-Daten, nicht UI-/Sync-Metadaten.
 const _oneBookBackupStateGroups = {
   haushalt:['hb_months'], eigen:['eb_months'], kindergeld:['kb_months'],
-  schulden:['debts'], urlaubShared:['trips'], urlaubPrivat:['trips'], einkauf:['einkauf'], todo:['todos2'],
+  schulden:['debts'], urlaubShared:['trips'], urlaubPrivat:['trips'], einkauf:['einkauf'], todo:['todos'],
   notizen:['notes'], sharedNotes:['sharedNotes'], documents:['documents'],
   vertraege:['vertraege'], vertraegeShared:['vertraegeShared'],
   fahrzeuge:['fahrzeuge'], immobilien:['immobilien'], inventar:['inventar'],
@@ -6519,7 +6519,7 @@ function oneBookBuildManualBackup() {
   const stateObj=JSON.parse(storage[SK]||'{}');
   const mediaCount=(JSON.stringify(stateObj).match(/data:(?:image|application)\//g)||[]).length;
   const backup={
-    _format:'onebook-full-backup',_version:3,_appVersion:'V43.93',
+    _format:'onebook-full-backup',_version:3,_appVersion:'V43.94',
     _excluded:['Dokumentenverwaltung einschließlich Metadaten, OCR-Daten, lokalen Dokumentdateien und Dokumenten-IndexedDB','flüchtige OneDrive-Sicherungswarteschlangen, Fingerprints und Baselines','Microsoft-Anmeldesitzung (MSAL)'],
     _exported:new Date().toISOString(),
     _contents:{localStorageKeys:Object.keys(storage).length,stateSections:Object.keys(stateObj).length,mediaReferences:mediaCount},
@@ -6655,7 +6655,7 @@ function _downloadEmergencyBackup(snapshot) {
     const payload = {
       _format:'onebook-pre-restore-safety',
       _version:1,
-      _appVersion:'V43.93',
+      _appVersion:'V43.94',
       _excluded:['Dokumentenverwaltung'],
       _exported:new Date().toISOString(),
       _contents:{localStorageKeys:Object.keys(snapshot||{}).length},
@@ -7303,7 +7303,13 @@ function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
     fbSyncReady.add('inventar');
     _oneBookBackupMaybeFinalizeFirebaseBaseline();
     if(typeof invRender==='function') invRender();
-    if(changed) fbQueueSaveModule('inventar');
+    if(changed) {
+      fbQueueSaveModule('inventar');
+      // Eingehende Firebase-Änderungen müssen auch in die OneDrive-Warteschlange.
+      // Ohne OneDrive-Konto bleibt der Auftrag lokal vorgemerkt.
+      if(typeof window!=='undefined' && typeof window.oneBookScheduleOneDriveBackup==='function')
+        window.oneBookScheduleOneDriveBackup('inventar');
+    }
     updateSyncStatusBanner();
     return;
   }
@@ -7314,9 +7320,32 @@ function fbProcessRemoteModuleSnapshot(modKey,remoteData,remoteTs){
     console.info('OneBook: lokaler Stand neuer als Cloud für',modKey,'– automatischer Upload ausgesetzt.');
     return;
   }
+  // Remote-Snapshots werden beim lokalen Speichern bewusst nicht als
+  // Benutzeränderung beobachtet. Für die zentrale OneDrive-Sicherung merken
+  // wir deshalb vorher/nachher den fachlichen Modulstand und stellen bei einer
+  // tatsächlichen Änderung einen Sicherungsauftrag ein.
+  const backupKeys = modKey==='urlaub' ? ['urlaubShared','urlaubPrivat'] : [modKey];
+  const backupBefore = {};
+  try {
+    if(typeof _oneBookBackupStateGroups!=='undefined') backupKeys.forEach(k=>{
+      if(_oneBookBackupStateGroups[k]) backupBefore[k]=_oneBookBackupSlice(_oneBookBackupStateGroups[k]);
+    });
+  } catch(e) { console.warn('OneBook: OneDrive-Vergleich für Cloud-Änderung nicht möglich:',e); }
   _oneBookBackupApplyingRemote=true;
   try { fbApplyRemoteModule(modKey,remoteData,remoteTs); }
   finally { _oneBookBackupApplyingRemote=false; _oneBookBackupRefreshObservedSlices(); }
+  try {
+    const changedForBackup=backupKeys.some(k=>Object.prototype.hasOwnProperty.call(backupBefore,k) &&
+      backupBefore[k]!==_oneBookBackupSlice(_oneBookBackupStateGroups[k]));
+    if(changedForBackup && typeof window!=='undefined' && typeof window.oneBookScheduleOneDriveBackup==='function') {
+      if(modKey==='urlaub') {
+        window.oneBookScheduleOneDriveBackup('urlaubShared');
+        window.oneBookScheduleOneDriveBackup('urlaubPrivat');
+      } else {
+        window.oneBookScheduleOneDriveBackup(modKey);
+      }
+    }
+  } catch(e) { console.warn('OneBook: eingehende Firebase-Änderung konnte nicht für OneDrive vorgemerkt werden:',e); }
   if(['todo','fahrzeuge','vertraege','vertraegeShared'].includes(modKey)) setTimeout(obTryStartRemindersAfterData,0);
   if(modKey==='tagebuch'&&remoteData._journalSharded!==true)setTimeout(()=>fbQueueSaveModule('tagebuch'),0);
 }
