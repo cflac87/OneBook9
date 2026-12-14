@@ -10142,9 +10142,9 @@ function homeRender() {
       const items = [...overdue, ...highPrio, ...dueSoon.filter(t=>!overdueSet.has(t.id)), ...rest]
         .slice(0,5);
       todoEl.innerHTML = `
-        <div style="font-family:'Fraunces',serif;font-size:.95rem;font-weight:600;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
-          <span>✅ Offene Aufgaben (${open.length})</span>
-          <button onclick="switchModule('todo')" style="background:none;border:none;font-size:12px;color:var(--accent);cursor:pointer;font-family:'DM Mono',monospace;">alle →</button>
+        <div style="font-family:'Fraunces',serif;font-size:.95rem;font-weight:600;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button type="button" onclick="openTodoFromDashboard()" aria-label="Offene Aufgaben anzeigen" style="appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:8px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:1;min-width:0;">✅ Offene Aufgaben (${open.length})</button>
+          <button type="button" onclick="event.stopPropagation();switchModule('todo');setTimeout(()=>todoShowForm(),80)" aria-label="Neue Aufgabe hinzufügen" title="Neue Aufgabe hinzufügen" style="width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);border:1px solid var(--accent);border-radius:50%;color:#fff;font-size:22px;font-weight:500;line-height:1;cursor:pointer;padding:0;box-shadow:var(--shadow);">＋</button>
         </div>
         <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
           ${items.map(t => {
@@ -15694,7 +15694,7 @@ function quickAddSave() {
   </defs>
 </svg></div>
   <div class="splash-title">OneBook<span style="font-size:.38em;font-weight:400;opacity:.38;margin-left:10px;font-family:'DM Mono',monospace;letter-spacing:.5px;vertical-align:middle;position:relative;top:2px;">· CF</span></div>
-  <div class="splash-sub">Dein persönliches Haushaltsbuch</div>
+  <div class="splash-sub">Alles im Blick.</div>
   <div class="splash-bar"><div class="splash-bar-fill"></div></div>
 </div>
 <div id="swipe-hint"></div>
@@ -16881,6 +16881,20 @@ function _renderInlineBars(mod, y) {
 
 <script>
 // ==================== TO-DO ====================
+
+// Öffnet die Aufgabenübersicht direkt mit dem Filter "Offen".
+// Der eigene Handler vermeidet verschachtelte Click-Ziele im Dashboard-Widget.
+function openTodoFromDashboard() {
+  switchModule('todo');
+  todoSetFilter('open');
+  const target = document.getElementById('module-todo');
+  if(target) {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({block:'start', behavior:'instant'});
+      window.scrollTo({top:0, left:0, behavior:'instant'});
+    });
+  }
+}
 
 function getTodos() { if(!state.todos) state.todos=[]; return state.todos; }
 
