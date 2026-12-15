@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.94 Geschützter Notfall-Import mit Cloud-Schreibsperre">
+<meta name="onebook-release" content="V43.118 Zuverlässige Löschsynchronisation">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF · V43.94</title>
+<title>OneBook by CF · V43.118</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -3753,8 +3753,9 @@ body { scroll-padding-bottom: 24px; }
     <button type="button" class="btn btn-sm" onclick="todoUndoLast()" style="background:var(--green);color:#fff;border:0;white-space:nowrap;">↶ Rückgängig</button>
   </div>
 
-  <!-- Liste -->
+  <!-- Aktuelle Aufgaben und einklappbare Aufgabenhistorie (gleiche Datensätze) -->
   <div id="todo-list"></div>
+  <div id="todo-history" style="margin-top:14px;"></div>
 
 </div>
 
@@ -3767,30 +3768,6 @@ body { scroll-padding-bottom: 24px; }
     </div>
 
     <!-- ACCORDION GROUPS -->
-    <div class="settings-card theme-settings-card" style="margin-bottom:14px;">
-      <div class="acc-sub-title">🎨 Erscheinungsbild</div>
-      <div class="settings-row">
-        <div class="settings-label">
-          <div class="settings-label-main">Design auswählen</div>
-          <div class="settings-label-sub">Du kannst jederzeit zum bisherigen OneBook-Design zurückwechseln.</div>
-        </div>
-        <div class="theme-switcher" role="group" aria-label="Design auswählen">
-          <button type="button" class="theme-choice" data-theme-choice="modern" onclick="setOneBookTheme('modern')">✦ Modern</button>
-          <button type="button" class="theme-choice" data-theme-choice="classic" onclick="setOneBookTheme('classic')">Klassisch</button>
-        </div>
-      </div>
-      <div class="settings-row modern-accent-row" id="modern-accent-row">
-        <div class="settings-label">
-          <div class="settings-label-main">Akzentfarbe im Modern-Modus</div>
-          <div class="settings-label-sub">Wähle eine beliebige Farbe für aktive Tabs, Schaltflächen und Hervorhebungen.</div>
-        </div>
-        <div class="modern-accent-control">
-          <input type="color" id="modern-accent-picker" value="#bd69f4" aria-label="Akzentfarbe auswählen" onchange="applyModernAccent(this.value,true)">
-          <button type="button" class="btn btn-sm btn-cancel" onclick="resetModernAccent()">Zurücksetzen</button>
-        </div>
-      </div>
-    </div>
-
     <div id="settings-accordion">
 
       <!-- 1. PROFIL & DATEN -->
@@ -3815,11 +3792,18 @@ body { scroll-padding-bottom: 24px; }
             </div>
           </div>
 
-          <!-- Daten -->
-          <div class="settings-card">
-            <div class="acc-sub-title">⬆⬇ Daten</div>
-            <div style="display:flex;flex-direction:column;gap:10px;padding:4px 0;">
+          <!-- Datensicherung -->
+          <div class="settings-card" style="margin-top:12px;">
+            <div class="acc-sub-title">💾 Datensicherung</div>
+            <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;line-height:1.5;">Vollständigen OneBook-Datenbestand lokal exportieren oder aus einer Sicherungsdatei wiederherstellen.</div>
+            <div style="padding:0 18px 14px;">
               <button class="btn btn-primary" onclick="openExport()" style="width:100%;padding:12px;font-size:14px;">⬆⬇ Exportieren / Importieren</button>
+            </div>
+          </div>
+          <div class="settings-card" style="margin-top:12px;">
+            <div class="acc-sub-title">📅 Kalender</div>
+            <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;line-height:1.5;">Kalendereinträge als .ics-Datei exportieren, um sie in einer anderen Kalender-App zu verwenden.</div>
+            <div style="padding:0 18px 14px;">
               <button class="btn btn-sm btn-cancel" onclick="exportCalendar()" style="width:100%;padding:10px;font-size:13px;">📅 Kalender exportieren (.ics)</button>
             </div>
           </div>
@@ -3863,6 +3847,7 @@ body { scroll-padding-bottom: 24px; }
             <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Vertragsfristen</div><div class="settings-label-sub">Tage vor Ende der Kündigungsfrist</div></div><input id="ob-rem-contracts-days" class="ob-rem-days" type="number" min="0" max="90" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
             <div class="settings-row"><div class="settings-label"><div class="settings-label-main">Dokumentabläufe</div><div class="settings-label-sub">Tage vor dem Ablaufdatum</div></div><input id="ob-rem-documents-days" class="ob-rem-days" type="number" min="0" max="365" inputmode="numeric" onchange="obSaveReminderSettings()"></div>
           </div>
+          <style>.ob-snoozed-details{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface2)}.ob-snoozed-details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;font-size:13px;font-weight:600;color:var(--text)}.ob-snoozed-details>summary::-webkit-details-marker{display:none}.ob-snoozed-details>summary:after{content:'＋';color:var(--text3);font-size:16px}.ob-snoozed-details[open]>summary:after{content:'−'}.ob-snoozed-hint{font-size:11px;font-weight:400;color:var(--text3);margin-left:auto}.ob-snoozed-items{border-top:1px solid var(--border);padding:0 10px}.ob-snoozed-items .settings-row{padding:11px 4px}.ob-snoozed-items .btn{flex-shrink:0;white-space:nowrap}</style>
           <div class="settings-card" style="margin-bottom:12px;">
             <div class="acc-sub-title">🙈 Ausgeblendete Hinweise</div>
             <div style="font-size:12px;color:var(--text3);padding:4px 18px 10px;">Hier kannst du vorübergehend ausgeblendete Meldungen jederzeit wieder einblenden.</div>
@@ -3882,6 +3867,20 @@ body { scroll-padding-bottom: 24px; }
           <span>🎨 Design &amp; Erscheinungsbild</span><span class="acc-chevron">›</span>
         </button>
         <div class="acc-body" id="acc-design" style="display:none;">
+          <div class="settings-card theme-settings-card" style="margin-bottom:12px;">
+            <div class="acc-sub-title">🎨 Grunddesign</div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <div class="settings-label-main">Design auswählen</div>
+                <div class="settings-label-sub">Zwischen Modern und Klassisch wechseln.</div>
+              </div>
+              <div class="theme-switcher" role="group" aria-label="Design auswählen">
+                <button type="button" class="theme-choice" data-theme-choice="modern" onclick="setOneBookTheme('modern')">✦ Modern</button>
+                <button type="button" class="theme-choice" data-theme-choice="classic" onclick="setOneBookTheme('classic')">Klassisch</button>
+              </div>
+            </div>
+
+          </div>
           <div class="settings-card">
 
             <div class="settings-row">
@@ -3944,7 +3943,20 @@ body { scroll-padding-bottom: 24px; }
               <label class="toggle-switch"><input type="checkbox" id="cfg-animations" checked onchange="applyAnimations(this.checked,true)"><span class="toggle-slider"></span></label>
             </div>
 
-            <div class="acc-sub-title" style="padding:12px 18px 4px;">🎨 Akzentfarbe</div>
+            <details class="ob-design-colors" style="border:1px solid var(--border);border-radius:12px;margin:0 0 14px;overflow:hidden;">
+              <summary style="cursor:pointer;list-style:none;padding:13px 16px;font-size:13px;font-weight:600;color:var(--text);background:var(--surface2);">🎨 Farben & Schrift anpassen <span style="float:right;color:var(--text3);font-weight:400;font-size:11px;">Optional · aufklappen</span></summary>
+              <div style="padding:4px 0 0;">
+            <div class="settings-row modern-accent-row" id="modern-accent-row">
+              <div class="settings-label">
+                <div class="settings-label-main">Akzentfarbe im Modern-Modus</div>
+                <div class="settings-label-sub">Farbe für aktive Tabs, Schaltflächen und Hervorhebungen.</div>
+              </div>
+              <div class="modern-accent-control">
+                <input type="color" id="modern-accent-picker" value="#bd69f4" aria-label="Akzentfarbe auswählen" onchange="applyModernAccent(this.value,true)">
+                <button type="button" class="btn btn-sm btn-cancel" onclick="resetModernAccent()">Zurücksetzen</button>
+              </div>
+            </div>
+            <div class="acc-sub-title" style="padding:12px 18px 4px;">🎨 Akzentfarbe für Komplett-Themes</div>
             <div style="padding:0 18px 12px;display:flex;flex-direction:column;gap:8px;">
               <div id="theme-color-swatches" style="display:flex;gap:5px;flex-wrap:wrap;max-width:280px;"></div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -4022,6 +4034,8 @@ body { scroll-padding-bottom: 24px; }
               <div id="design-contrast-status" class="design-contrast-status" role="status" aria-live="polite">Kontrastprüfung aktiv</div>
             </div>
 
+              </div>
+            </details>
             <div class="settings-row">
               <div class="settings-label"><div class="settings-label-main">🔝 Header-Stil</div></div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -4135,24 +4149,7 @@ body { scroll-padding-bottom: 24px; }
         </div>
       </div>
 
-      <!-- 3. DOKUMENTE & TAGEBUCH -->
-      <div class="acc-group">
-        <button class="acc-header" onclick="accToggle('acc-module-tools')">
-          <span>📁 Dokumente &amp; Tagebuch</span><span class="acc-chevron">›</span>
-        </button>
-        <div class="acc-body" id="acc-module-tools" style="display:none;">
-          <div class="settings-card" style="margin-bottom:12px;">
-            <div class="acc-sub-title">📁 Dokumentenverwaltung</div>
-            <div style="padding:8px 18px 12px;font-size:12px;line-height:1.5;color:var(--text2);">Dokumente, Ordner, Scan- und Speicheroptionen sowie die Verbindung zu OneDrive verwaltest du direkt im Dokumente-Modul.</div>
-            <div style="padding:0 18px 14px;"><button type="button" class="btn btn-primary" style="width:100%;" onclick="switchModule('dokumente')">📁 Dokumentenverwaltung öffnen&nbsp; →</button></div>
-          </div>
-          <div class="settings-card">
-            <div class="acc-sub-title">📓 Tagebuch</div>
-            <div style="padding:8px 18px 12px;font-size:12px;line-height:1.5;color:var(--text2);">Deine persönlichen Tagebucheinträge und die Kalenderansicht findest du im Tageslogbuch. Die Einträge bleiben privat und werden deinem persönlichen Firebase-Bereich zugeordnet.</div>
-            <div style="padding:0 18px 14px;"><button type="button" class="btn btn-primary" style="width:100%;" onclick="switchModule('tagebuch')">📓 Tagebuch öffnen&nbsp; →</button></div>
-          </div>
-        </div>
-      </div>
+      <!-- Dokumente und Tageslogbuch bleiben über Tabs und Module erreichbar. -->
 
       <!-- 4. TABS & ANSICHT -->
       <div class="acc-group">
@@ -4246,7 +4243,8 @@ body { scroll-padding-bottom: 24px; }
 
           <!-- Firebase Status + Config -->
           <div class="settings-card" style="margin-bottom:12px;">
-            <div class="acc-sub-title">🔥 Firebase Sync</div>
+            <div class="acc-sub-title">🔥 1. Firebase – Verbindung & Gerätesynchronisation</div>
+            <div style="font-size:12px;color:var(--text3);padding:0 18px 8px;line-height:1.5;">Verbindet deine Geräte und synchronisiert die dafür vorgesehenen OneBook-Daten.</div>
             <div id="sync-status-banner" class="sync-banner sync-banner-off">
               <span id="sync-status-icon">⭕</span>
               <div>
@@ -4274,8 +4272,8 @@ body { scroll-padding-bottom: 24px; }
 
           <!-- Sync Einstellungen -->
           <div class="settings-card" id="sync-module-settings" style="margin-bottom:12px;">
-            <div class="acc-sub-title">🔄 Was wird synchronisiert?</div>
-            <div style="font-size:12px;color:var(--text3);padding:6px 18px 10px;">Die Zuordnung ist fest: Private Bereiche bleiben privat, gemeinsame Bereiche bleiben geteilt. Nur beim Urlaub entscheidest du je Reise.</div>
+            <div class="acc-sub-title">🔒 2. Datenschutz – private und gemeinsame Bereiche</div>
+            <div style="font-size:12px;color:var(--text3);padding:6px 18px 10px;line-height:1.5;">Hier siehst du die feste Datenschutz-Zuordnung der Module. Private Bereiche bleiben deinem Benutzer zugeordnet, gemeinsame Bereiche sind geteilt. Nur beim Urlaub entscheidest du je Reise.</div>
             <div class="sync-module-row" id="srow-haushalt"><div class="sync-module-icon">🏠</div><div class="sync-module-info"><div class="sync-module-name">Haushalt</div><div class="sync-module-sub">Gemeinsame Haushaltsausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.8;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
             <div class="sync-module-row" id="srow-eigen"><div class="sync-module-icon">👤</div><div class="sync-module-info"><div class="sync-module-name">Eigene Ausgaben</div><div class="sync-module-sub">Persönliche Ausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle" style="opacity:.8;cursor:default;pointer-events:none;"><span>🔒 Immer privat</span></span></div></div>
             <div class="sync-module-row" id="srow-kindergeld"><div class="sync-module-icon">👶</div><div class="sync-module-info"><div class="sync-module-name">Kindergeld</div><div class="sync-module-sub">Kindergeld-Ausgaben</div></div><div class="sync-toggle-wrap"><span class="sync-toggle active" style="opacity:.75;cursor:default;pointer-events:none;"><span>🌐 Immer geteilt</span></span></div></div>
@@ -4296,15 +4294,18 @@ body { scroll-padding-bottom: 24px; }
             <div style="margin-top:14px;text-align:right;padding:0 18px 14px;">
               <span style="font-size:11px;color:var(--text3);display:block;margin-bottom:8px;">Die Datenschutz-Zuordnung ist fest hinterlegt.</span>
               <button class="btn btn-sm" style="background:var(--green-light);color:var(--green);border:1.5px solid var(--green);margin-top:8px;width:100%;" onclick="fbForceSync()">☁️ Ausstehende Änderungen synchronisieren</button>
-              <button class="btn btn-sm btn-cancel" style="margin-top:6px;width:100%;" onclick="oneBookDiscardRestoreAndUseCloud()">↩️ Wiederherstellung verwerfen und Cloud-Stand übernehmen</button>
+              <button class="btn btn-sm btn-cancel ob-restore-cloud-btn" style="margin-top:6px;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px;padding:10px 12px;box-sizing:border-box;text-align:center;" onclick="oneBookDiscardRestoreAndUseCloud()">↩️ Wiederherstellung verwerfen und Cloud-Stand übernehmen</button>
               
             </div>
           </div>
 
           <!-- Firebase Anleitung -->
           <div class="settings-card">
-            <div class="acc-sub-title" style="cursor:pointer;" onclick="accToggle('acc-firebase-guide')">📖 Einrichtungs-Anleitung <span style="font-size:11px;color:var(--text3);">› anzeigen</span></div>
-            <div id="acc-firebase-guide" style="display:none;">
+            <div class="acc-sub-title" style="cursor:pointer;" onclick="accToggle('acc-firebase-guide')">📖 3. Einrichtung – Firebase & OneDrive <span style="font-size:11px;color:var(--text3);">› anzeigen</span></div>
+            <div id="acc-firebase-guide" style="display:none;padding:8px 10px 12px;">
+              <details class="ob-cloud-guide" style="border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;">
+                <summary style="cursor:pointer;list-style:none;padding:12px 14px;font-size:12px;font-weight:600;background:var(--surface2);">🔥 Firebase einrichten und Geräte verbinden</summary>
+                <div>
               <div style="padding:10px 18px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border-bottom:1px solid var(--border);">
                 <div style="font-size:12px;color:var(--text2);line-height:1.6;">OneBook speichert deine Daten in Firestore. Auf einem neuen Gerät benötigst du dieselbe Firebase-Konfiguration und exakt denselben Benutzernamen. Vorhandene Firebase-Regeln bitte nicht ungeprüft ändern – sonst kann die Synchronisierung blockiert werden.</div>
               </div>
@@ -4336,6 +4337,22 @@ body { scroll-padding-bottom: 24px; }
                 <div style="width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">✓</div>
                 <div><div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:3px;">Fertig!</div><div style="font-size:12px;color:var(--text2);">Alle geteilten Module synchronisieren sich in Echtzeit. Änderungen erscheinen sofort auf beiden Geräten 🎉</div></div>
               </div>
+                </div>
+              </details>
+              <details class="ob-cloud-guide" style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+                <summary style="cursor:pointer;list-style:none;padding:12px 14px;font-size:12px;font-weight:600;background:var(--surface2);">☁️ OneDrive – Dokumente & zusätzliche Datensicherung</summary>
+                <div style="padding:0 8px;">
+            <div style="padding:12px 10px 4px;">
+              <div class="acc-sub-title">OneDrive einrichten</div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.6;margin:6px 0 10px;">OneDrive hat in OneBook zwei getrennte Aufgaben: Dokumentdateien können dort abgelegt werden; zusätzlich gibt es die OneBook-Datensicherung. Firebase synchronisiert unterstützte App-Daten zwischen Geräten. OneDrive ist die zusätzliche Sicherung und ersetzt diese Synchronisation nicht.</div>
+              <div style="display:flex;gap:12px;align-items:flex-start;margin:10px 0;"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--accent);color:var(--header-text,#fff);display:grid;place-items:center;font-size:12px;font-weight:700;">1</span><div><b style="font-size:12px;color:var(--text);">Dokumentenverwaltung öffnen</b><div style="font-size:12px;color:var(--text2);">Über den Tab oder das Modul „Dokumentenverwaltung“ wechseln.</div></div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start;margin:10px 0;"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--accent);color:var(--header-text,#fff);display:grid;place-items:center;font-size:12px;font-weight:700;">2</span><div><b style="font-size:12px;color:var(--text);">Microsoft-Konto verbinden</b><div style="font-size:12px;color:var(--text2);">Dort die OneDrive-Verbindung starten, mit dem gewünschten Microsoft-Konto anmelden und die angefragten Zugriffsrechte bestätigen.</div></div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start;margin:10px 0;"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--accent);color:var(--header-text,#fff);display:grid;place-items:center;font-size:12px;font-weight:700;">3</span><div><b style="font-size:12px;color:var(--text);">Verbindung kontrollieren</b><div style="font-size:12px;color:var(--text2);">Nach der Rückkehr zu OneBook prüfen, ob OneDrive als verbunden angezeigt wird. Anschließend eine kleine Test-Sicherung bzw. einen Test-Upload durchführen und die Datei in OneDrive kontrollieren.</div></div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start;margin:10px 0;"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--accent);color:var(--header-text,#fff);display:grid;place-items:center;font-size:12px;font-weight:700;">4</span><div><b style="font-size:12px;color:var(--text);">OneBook-Vollsicherung einrichten</b><div style="font-size:12px;color:var(--text2);">Über das Wolken-Symbol oben die „Manuelle Vollsicherung“ starten. Erst nach einer erfolgreich abgeschlossenen Vollsicherung für das verbundene Microsoft-Konto beginnt die automatische modulweise Sicherung. Bei einem Wechsel des Microsoft-Kontos ist erneut eine Vollsicherung erforderlich.</div></div></div>
+              <div style="font-size:11px;color:var(--text3);line-height:1.5;padding:4px 0 12px;">Kontrolliere im Wolken-Fenster den Status und das Datum der letzten erfolgreichen Vollsicherung sowie der letzten automatischen Sicherung. Ein grüner Verbindungsstatus allein bestätigt noch keine abgeschlossene Datensicherung.</div>
+              <div style="font-size:11px;color:var(--text3);line-height:1.5;padding:4px 0 12px;">Hinweis: Firebase synchronisiert die dafür vorgesehenen App-Daten zwischen Geräten. OneDrive ist eine zusätzliche Datei- und Sicherungsablage; eine erfolgreiche Firebase-Verbindung bedeutet nicht automatisch, dass OneDrive verbunden ist.</div>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -4598,31 +4615,88 @@ Object.keys(_oneBookBackupStateGroups).forEach(k=>_oneBookBackupObservedSlices[k
 _oneBookBackupObserverReady=true;
 
 // ==================== TOMBSTONE (gelöschte IDs merken) ====================
+// To-do-Snapshots dürfen erst verarbeitet werden, wenn der initiale
+// Tombstone-Snapshot eingetroffen ist. Sonst könnten gelöschte Aufgaben
+// beim App-Start kurzzeitig wiederbelebt und zurück in die Cloud geschrieben werden.
+let fbTombstonesReady = false;
+let fbPendingTodoSnapshot = null;
+let fbTombstoneWriteChain = Promise.resolve();
+let fbTombstoneRetryTimer = null;
+let fbTombstoneLoadTimer = null;
+let fbTombstoneListenerUnsub = null;
+let fbTombstoneRetryDelay = 3000;
+let fbTombstoneListenerGeneration = 0;
+const FB_TOMBSTONE_PATH = 'shared/deletedIds';
+
+function tombstoneMergeMaps(a,b) {
+  const merged = {};
+  [a,b].forEach(source => {
+    if(!source || typeof source !== 'object' || Array.isArray(source)) return;
+    Object.keys(source).forEach(id => {
+      const key=String(id), stamp=Number(source[id])||0;
+      if(!Object.prototype.hasOwnProperty.call(merged,key) || stamp>Number(merged[key]||0)) merged[key]=stamp;
+    });
+  });
+  return merged;
+}
+
+function tombstoneMapsEqual(a,b) {
+  const left=Object.keys(a||{}).sort(), right=Object.keys(b||{}).sort();
+  return left.length===right.length && left.every((key,i)=>key===right[i] && Number(a[key]||0)===Number(b[key]||0));
+}
+
+function tombstoneQueueFirebaseWrite() {
+  if(!fbDB || !fbTombstonesReady || !oneBookRestoreCanWrite()) return fbTombstoneWriteChain;
+  // Eine Firestore-Transaktion liest immer den neuesten Cloud-Stand und vereinigt
+  // ihn mit allen lokalen Markierungen. Parallele Löschungen überschreiben sich nicht.
+  fbTombstoneWriteChain = fbTombstoneWriteChain.catch(()=>{}).then(async()=>{
+    if(!fbDB || !fbTombstonesReady || !oneBookRestoreCanWrite()) return false;
+    const ref=fbDB.doc(FB_TOMBSTONE_PATH);
+    if(typeof fbDB.runTransaction !== 'function') throw new Error('Firestore-Transaktionen sind nicht verfügbar; Löschmarkierungen bleiben lokal vorgemerkt.');
+    await fbDB.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      const remote=snap.exists?(snap.data()||{}):{};
+      const merged=tombstoneMergeMaps(remote,state.deletedIds||{});
+      if(!tombstoneMapsEqual(merged,remote)) tx.set(ref,merged);
+    });
+    return true;
+  }).catch(err=>{
+    console.warn('OneBook Tombstone-Upload fehlgeschlagen; lokaler Stand bleibt erhalten:',err);
+    fbLastError=err?.message||String(err); updateSyncStatusBanner();
+    // Begrenzte Wiederholungen mit wachsendem Abstand; kein Datenverlust bei Offline-Geräten.
+    if(!fbTombstoneRetryTimer && fbDB) fbTombstoneRetryTimer=setTimeout(()=>{
+      fbTombstoneRetryTimer=null; tombstoneQueueFirebaseWrite();
+    },Math.min(60000,fbTombstoneRetryDelay));
+    fbTombstoneRetryDelay=Math.min(60000,fbTombstoneRetryDelay*2);
+    return false;
+  });
+  return fbTombstoneWriteChain;
+}
+
 function tombstoneAdd(id) {
+  if(id===undefined || id===null || String(id)==='') return;
   if(!state.deletedIds) state.deletedIds = {};
-  state.deletedIds[id] = Date.now();
-  // Alte Tombstones (>30 Tage) bereinigen
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  Object.keys(state.deletedIds).forEach(k => { if(state.deletedIds[k] < cutoff) delete state.deletedIds[k]; });
+  state.deletedIds[String(id)] = Date.now();
+  // Löschmarkierungen bleiben dauerhaft erhalten, auch bei lange offline befindlichen Geräten.
   _saveLocal();
-  // In Firebase shared/deletedIds schreiben
-  if(fbDB && !oneBookRestoreCanWrite()) {
-    fbDB.doc('shared/deletedIds').set(state.deletedIds).catch(e => console.warn('Tombstone write error:', e));
-  }
+  // Im normalen Betrieb sofort synchronisieren; nach Restore bleibt die Cloud-Sperre aktiv.
+  if(fbTombstonesReady) tombstoneQueueFirebaseWrite();
 }
 
 function tombstoneFilter(arr) {
   if(!Array.isArray(arr)) return [];
   if(!state.deletedIds) return arr;
-  return arr.filter(e => e && !state.deletedIds[e.id]);
+  return arr.filter(e => e && !state.deletedIds[String(e.id)]);
 }
 
 function tombstoneSyncFromFirebase(remoteDeleted) {
-  if(!remoteDeleted || typeof remoteDeleted !== 'object') return;
-  if(!state.deletedIds) state.deletedIds = {};
-  // Merge: lokale + remote Tombstones zusammenführen
-  Object.assign(state.deletedIds, remoteDeleted);
-  _saveLocal();
+  const remote=(remoteDeleted && typeof remoteDeleted==='object' && !Array.isArray(remoteDeleted))?remoteDeleted:{};
+  const merged=tombstoneMergeMaps(state.deletedIds||{},remote);
+  const changed=!tombstoneMapsEqual(merged,state.deletedIds||{});
+  state.deletedIds=merged;
+  if(changed) _saveLocal();
+  // Lokale Löschungen werden nach dem bestätigten Erst-Snapshot atomar hochgeladen.
+  if(fbTombstonesReady || remoteDeleted!==null) tombstoneQueueFirebaseWrite();
 }
 
 // Debounced Re-render nach Firebase-Updates — verhindert Flackern bei Mehrfach-Snapshots
@@ -6537,7 +6611,7 @@ function oneBookBuildManualBackup() {
   const stateObj=JSON.parse(storage[SK]||'{}');
   const mediaCount=(JSON.stringify(stateObj).match(/data:(?:image|application)\//g)||[]).length;
   const backup={
-    _format:'onebook-full-backup',_version:3,_appVersion:'V43.94',
+    _format:'onebook-full-backup',_version:3,_appVersion:'V43.118',
     _excluded:['Dokumentenverwaltung einschließlich Metadaten, OCR-Daten, lokalen Dokumentdateien und Dokumenten-IndexedDB','flüchtige OneDrive-Sicherungswarteschlangen, Fingerprints und Baselines','Microsoft-Anmeldesitzung (MSAL)'],
     _exported:new Date().toISOString(),
     _contents:{localStorageKeys:Object.keys(storage).length,stateSections:Object.keys(stateObj).length,mediaReferences:mediaCount},
@@ -6673,7 +6747,7 @@ function _downloadEmergencyBackup(snapshot) {
     const payload = {
       _format:'onebook-pre-restore-safety',
       _version:1,
-      _appVersion:'V43.94',
+      _appVersion:'V43.118',
       _excluded:['Dokumentenverwaltung'],
       _exported:new Date().toISOString(),
       _contents:{localStorageKeys:Object.keys(snapshot||{}).length},
@@ -6837,7 +6911,7 @@ function getCfgSync() {
 
 function openSettings() {
   // Close all accordions on every open
-  ['acc-profil','acc-meldungen','acc-design','acc-module-tools','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
+  ['acc-profil','acc-meldungen','acc-design','acc-tabs','acc-verleih','acc-firebase','acc-install','acc-firebase-guide','acc-audit'].forEach(id => {
     const b = document.getElementById(id);
     const h = b?.previousElementSibling;
     if(b) b.style.display = 'none';
@@ -7063,6 +7137,7 @@ function auditCloudFlush(){if(!oneBookRestoreCanWrite())return;const col=auditCl
 function auditCloudListen(){const col=auditCloudCollection();if(!col)return;const unsub=col.orderBy('ts','desc').limit(AUDIT_MAX).onSnapshot(snap=>{let remote=[];snap.forEach(doc=>{const d=doc.data();if(d&&d.id)remote.push(d)});const merged=new Map(auditRead().map(e=>[e.id,e]));remote.forEach(e=>merged.set(e.id,{...merged.get(e.id),...e,cloudSynced:true}));const all=[...merged.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,AUDIT_MAX);auditWrite(all);if(document.getElementById('audit-list'))auditRender()},err=>{console.warn('OneBook Audit-Listener fehlgeschlagen:',err);fbLastError=err?.message||String(err);updateSyncStatusBanner()});fbUnsubscribes.push(unsub);auditCloudFlush()}
 function auditRecord(modKey){if(!MOD_STATE_KEYS[modKey])return;let payload;try{payload=fbLocalPayload(modKey)}catch(e){return}let current=auditClone(payload),previous=auditBaselines[modKey];if(previous===undefined){auditBaselines[modKey]=current;return}let changes=auditDiff(previous,current);auditBaselines[modKey]=current;if(!changes.length)return;
   let type='updated';if(changes.length&&changes.every(x=>x.oldValue==='—'))type='created';else if(changes.length&&changes.every(x=>x.newValue==='—'))type='deleted';
+  if(modKey==='todo'){const before=previous?.todos2||[],after=current?.todos2||[],byId=new Map([...before,...after].filter(t=>t&&t.id).map(t=>[String(t.id),t]));changes=changes.map(x=>{const m=String(x.field||'').match(/todos2\[([^\]]+)\](.*)/);if(!m)return x;const task=byId.get(m[1]);const title=String(task?.what||task?.title||'Aufgabe ohne Titel');const suffix=m[2].replace(/^\./,'').replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());return {...x,field:`„${title}“${suffix?' · '+suffix:''}`};});}
   const event={id:'aud_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),ts:Date.now(),module:modKey,moduleLabel:AUDIT_LABELS[modKey]||modKey,type,actor:String(cfg.username||''),device:auditDeviceId(),details:changes};let list=auditRead();list.unshift(event);auditWrite(list);auditCloudWrite(event).then(ok=>{if(ok){let latest=auditRead();let item=latest.find(x=>x.id===event.id);if(item){item.cloudSynced=true;auditWrite(latest)}}});
 }
 function auditBaselineModule(modKey){try{auditBaselines[modKey]=auditClone(fbLocalPayload(modKey))}catch(e){}}
@@ -7260,40 +7335,20 @@ function fbApplyRemoteModule(modKey, remoteData, remoteTs) {
       // nicht einfach überschreiben. Pro Aufgabe gewinnt der neuere Status.
       const localTodos=Array.isArray(state.todos)?state.todos:[];
       const remoteTodos=Array.isArray(value)?value:[];
-      // Konfliktfeste Zusammenführung: jede Aufgabe bleibt anhand ihrer ID erhalten.
-      // Für den Erledigt-Status zählt ein eigener statusChangedAt-Zeitstempel;
-      // ältere Cloud-Snapshots dürfen einen neueren Abschluss nicht zurücksetzen.
-      const stamp=v=>{
-        const raw=v?.statusChangedAt||v?.updatedAt||v?.doneAt||v?.createdAt||'';
-        const parsed=Date.parse(raw);
-        return Number.isFinite(parsed)?parsed:(typeof raw==='number'?raw:0);
-      };
+      const stamp=t=>Date.parse(t?.updatedAt||t?.doneAt||t?.createdAt||0)||0;
       const byId=new Map();
-      [...remoteTodos,...localTodos].forEach(item=>{
-        if(!item || item.id==null) return;
-        const id=String(item.id), prev=byId.get(id);
-        if(!prev){byId.set(id,{...item});return;}
-        const a=stamp(prev), b=stamp(item);
-        const winner=b>=a?item:prev;
-        const loser=winner===item?prev:item;
-        const mergedItem={...loser,...winner};
-        // Wenn Status-Zeitstempel fehlen (Altbestand), erledigt gewinnt gegen
-        // einen gleich alten/unvollständigen Snapshot; ein explizit späteres
-        // Wiederöffnen mit statusChangedAt bleibt dagegen maßgeblich.
-        const winnerHasStatusTime=!!winner.statusChangedAt;
-        const loserHasStatusTime=!!loser.statusChangedAt;
-        if(!winnerHasStatusTime && !loserHasStatusTime && (prev.done||item.done)) {
-          mergedItem.done=true;
-          mergedItem.doneAt=prev.doneAt||item.doneAt||mergedItem.doneAt||new Date().toISOString();
-        }
-        byId.set(id,mergedItem);
+      [...remoteTodos,...localTodos].forEach(t=>{
+        if(!t || !t.id) return;
+        const id=String(t.id), prev=byId.get(id);
+        if(!prev || stamp(t)>=stamp(prev)) byId.set(id,t);
       });
-      const merged=[...byId.values()];
+      // Tombstones auf das vollständige Merge-Ergebnis anwenden – nicht nur
+      // auf Cloud-Daten. So kann ein lokal verbliebener Zombie nicht zurückkehren.
+      const merged=[...byId.values()].filter(t=>!state.deletedIds?.[String(t.id)]);
       const stable=a=>JSON.stringify((Array.isArray(a)?a:[]).slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))));
-      const remoteStable=stable(remoteTodos);
+      const remoteStable=stable(remoteTodos.filter(t=>t && t.id && !state.deletedIds?.[String(t.id)]));
       state.todos=merged;
-      // Fehlende/abweichende lokale Aufgaben wieder in die Cloud schreiben,
-      // ohne bereits gespeicherte erledigte Einträge zu verwerfen.
+      // Fehlende lokale Aufgaben wieder in die Cloud schreiben, statt sie zu verlieren.
       if(stable(merged)!==remoteStable) setTimeout(()=>fbQueueSaveModule('todo'),0);
     }
     else if(stateKey && modKey!=='tagebuch' && !['urlaub','urlaubShared','urlaubPrivat'].includes(modKey)) state[stateKey]=value;
@@ -7414,6 +7469,13 @@ function startFirebaseListeners() {
   fbUnsubscribes.forEach(fn=>{ try{fn();}catch(e){} });
   fbUnsubscribes=[];
   fbSyncReady = new Set();
+  fbTombstonesReady = false;
+  fbPendingTodoSnapshot = null;
+  if(fbTombstoneListenerUnsub){try{fbTombstoneListenerUnsub();}catch(_){}fbTombstoneListenerUnsub=null;}
+  clearTimeout(fbTombstoneRetryTimer); fbTombstoneRetryTimer=null;
+  clearTimeout(fbTombstoneLoadTimer); fbTombstoneLoadTimer=null;
+  fbTombstoneListenerGeneration++;
+  const tombstoneGeneration=fbTombstoneListenerGeneration;
   if(!fbDB || !cfg.username) { updateSyncStatusBanner(); return; }
   updateSyncStatusBanner();
   const restorePending = localStorage.getItem(ONEBOOK_RESTORE_PENDING_KEY)==='1';
@@ -7458,6 +7520,12 @@ function startFirebaseListeners() {
         console.info('OneBook: Cloud-Snapshot für',modKey,'nach Backup-Wiederherstellung bewusst nicht übernommen.');
         return;
       }
+      // Initialen Aufgaben-Snapshot puffern, bis die Löschmarkierungen aus
+      // shared/deletedIds geladen sind. Erst danach darf gemerged/geschrieben werden.
+      if(modKey==='todo' && !fbTombstonesReady) {
+        fbPendingTodoSnapshot={data:remoteData,ts:Number(remoteData._lastModified||remoteData._ts||0)};
+        return;
+      }
       if(modKey==='tagebuch'&&remoteData._journalSharded===true){
         const chunkIds=Array.isArray(remoteData.journalChunks)?remoteData.journalChunks:[];
         Promise.all(chunkIds.map(id=>fbDB.doc('users/'+String(id)).get())).then(snaps=>{
@@ -7500,10 +7568,60 @@ function startFirebaseListeners() {
     },err=>{console.warn('Firebase Wetterorte:',err);});
     fbUnsubscribes.push(weatherUnsub);
   }
-  const tombUnsub=fbDB.doc('shared/deletedIds').onSnapshot(snap=>{
-    if(snap.exists) tombstoneSyncFromFirebase(snap.data());
-  },err=>{ fbLastError=err?.message||String(err); console.warn('Tombstone listener error:',err); updateSyncStatusBanner(); });
-  fbUnsubscribes.push(tombUnsub);
+  const attachTombstoneListener=()=>{
+    if(tombstoneGeneration!==fbTombstoneListenerGeneration || !fbDB) return;
+    try {
+      fbTombstoneListenerUnsub=fbDB.doc(FB_TOMBSTONE_PATH).onSnapshot(snap=>{
+        if(tombstoneGeneration!==fbTombstoneListenerGeneration) return;
+        clearTimeout(fbTombstoneLoadTimer); fbTombstoneLoadTimer=null;
+        clearTimeout(fbTombstoneRetryTimer); fbTombstoneRetryTimer=null;
+        fbTombstoneRetryDelay=3000;
+        // Auch ein noch nicht vorhandenes Dokument ist ein bestätigter Erstzustand.
+        tombstoneSyncFromFirebase(snap.exists ? (snap.data()||{}) : {});
+        fbTombstonesReady=true;
+        tombstoneQueueFirebaseWrite();
+        if(fbPendingTodoSnapshot) {
+          const pending=fbPendingTodoSnapshot;
+          fbPendingTodoSnapshot=null;
+          fbProcessRemoteModuleSnapshot('todo',pending.data,pending.ts);
+        }
+      },err=>{
+        if(tombstoneGeneration!==fbTombstoneListenerGeneration) return;
+        fbTombstonesReady=false;
+        fbLastError=err?.message||String(err);
+        console.warn('OneBook Tombstone-Listener fehlgeschlagen; To-do-Cloudsnapshot bleibt bis zum sicheren Nachladen zurückgehalten:',err);
+        updateSyncStatusBanner();
+        if(fbTombstoneListenerUnsub){try{fbTombstoneListenerUnsub();}catch(_){}fbTombstoneListenerUnsub=null;}
+        clearTimeout(fbTombstoneRetryTimer);
+        fbTombstoneRetryTimer=setTimeout(()=>{fbTombstoneRetryTimer=null;attachTombstoneListener();},fbTombstoneRetryDelay);
+        fbTombstoneRetryDelay=Math.min(60000,fbTombstoneRetryDelay*2);
+      });
+      // Timeout ist bewusst fail-closed: Wir melden den Hänger und starten
+      // einen erneuten Listener-Versuch, verarbeiten aber keine To-dos ohne Tombstones.
+      clearTimeout(fbTombstoneLoadTimer);
+      fbTombstoneLoadTimer=setTimeout(()=>{
+        if(tombstoneGeneration!==fbTombstoneListenerGeneration || fbTombstonesReady) return;
+        fbLastError='Löschmarkierungen werden noch geladen. To-do-Abgleich bleibt zum Schutz vor wiederkehrenden Aufgaben pausiert.';
+        updateSyncStatusBanner();
+        if(fbTombstoneListenerUnsub){try{fbTombstoneListenerUnsub();}catch(_){}fbTombstoneListenerUnsub=null;}
+        clearTimeout(fbTombstoneRetryTimer);
+        fbTombstoneRetryTimer=setTimeout(()=>{fbTombstoneRetryTimer=null;attachTombstoneListener();},fbTombstoneRetryDelay);
+        fbTombstoneRetryDelay=Math.min(60000,fbTombstoneRetryDelay*2);
+      },12000);
+    } catch(err) {
+      fbLastError=err?.message||String(err); updateSyncStatusBanner();
+      clearTimeout(fbTombstoneRetryTimer);
+      fbTombstoneRetryTimer=setTimeout(()=>{fbTombstoneRetryTimer=null;attachTombstoneListener();},fbTombstoneRetryDelay);
+      fbTombstoneRetryDelay=Math.min(60000,fbTombstoneRetryDelay*2);
+    }
+  };
+  attachTombstoneListener();
+  fbUnsubscribes.push(()=>{
+    fbTombstoneListenerGeneration++;
+    clearTimeout(fbTombstoneRetryTimer); fbTombstoneRetryTimer=null;
+    clearTimeout(fbTombstoneLoadTimer); fbTombstoneLoadTimer=null;
+    if(fbTombstoneListenerUnsub){try{fbTombstoneListenerUnsub();}catch(_){}fbTombstoneListenerUnsub=null;}
+  });
   // Audit-Log ist benutzerspezifisch und wird getrennt von Moduldaten synchronisiert.
   auditCloudListen();
 }
@@ -12195,7 +12313,7 @@ function obSaveReminderSettings(){
   localStorage.setItem(OB_REMINDER_SETTINGS_KEY,JSON.stringify(cfg)); if(typeof obUpdateDashboardReminderBadge==='function')obUpdateDashboardReminderBadge(); if(typeof obRenderSnoozedReminderSettings==='function')obRenderSnoozedReminderSettings();
 }
 function obRenderReminderSettings(){const c=obGetReminderSettings();Object.entries({tasks:'ob-rem-tasks',vehicles:'ob-rem-vehicles',contracts:'ob-rem-contracts',documents:'ob-rem-documents',startPopups:'ob-rem-start-popups'}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.checked=!!c[k];});Object.entries({tasksDays:'ob-rem-tasks-days',tasksHighDays:'ob-rem-tasks-high-days',vehiclesDays:'ob-rem-vehicles-days',contractsDays:'ob-rem-contracts-days',documentsDays:'ob-rem-documents-days'}).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.value=c[k];});obRenderSnoozedReminderSettings();}
-function obRenderSnoozedReminderSettings(){const host=document.getElementById('ob-rem-snoozed-list');if(!host)return;const now=Date.now(),start=obGetSnoozeStore(OB_REMINDER_SNOOZE_KEY),dash=obGetSnoozeStore(OB_DASHBOARD_REMINDER_SNOOZE_KEY),items=obDashboardReminderItems(true,true),rows=[];for(const [scope,store,label] of [['start',start,'Startmeldung'],['dashboard',dash,'Dashboard']])Object.entries(store).forEach(([key,until])=>{const item=items.find(x=>x.key===key);if(!item)return;rows.push({key,until,scope,label,text:item.text});});if(!rows.length){host.innerHTML='<div style="font-size:12px;color:var(--text3);padding:10px 18px;">Keine ausgeblendeten Hinweise.</div>';return;}host.innerHTML=rows.sort((a,b)=>a.until-b.until).map((r,i)=>`<div class="settings-row" style="gap:10px"><div class="settings-label"><div class="settings-label-main">${r.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="settings-label-sub">${r.label} · wieder sichtbar ab ${new Date(r.until).toLocaleDateString('de-DE')}</div></div><button class="btn btn-sm" type="button" data-restore-rem="${i}">Jetzt anzeigen</button></div>`).join('');host.querySelectorAll('[data-restore-rem]').forEach((btn)=>btn.addEventListener('click',()=>{const r=rows[Number(btn.dataset.restoreRem)];if(!r)return;const storage=r.scope==='start'?OB_REMINDER_SNOOZE_KEY:OB_DASHBOARD_REMINDER_SNOOZE_KEY;const data=obGetSnoozeStore(storage);delete data[r.key];localStorage.setItem(storage,JSON.stringify(data));obRenderSnoozedReminderSettings();obUpdateDashboardReminderBadge();showToast('Hinweis wird wieder angezeigt','green');}));}
+function obRenderSnoozedReminderSettings(){const host=document.getElementById('ob-rem-snoozed-list');if(!host)return;const now=Date.now(),start=obGetSnoozeStore(OB_REMINDER_SNOOZE_KEY),dash=obGetSnoozeStore(OB_DASHBOARD_REMINDER_SNOOZE_KEY),items=obDashboardReminderItems(true,true),rows=[];for(const [scope,store,label] of [['start',start,'Startmeldung'],['dashboard',dash,'Dashboard']])Object.entries(store).forEach(([key,until])=>{const item=items.find(x=>x.key===key);if(!item)return;rows.push({key,until,scope,label,text:item.text});});if(!rows.length){host.innerHTML='<div style="font-size:12px;color:var(--text3);padding:10px 18px;">Keine ausgeblendeten Hinweise.</div>';return;}const ordered=rows.sort((a,b)=>a.until-b.until);host.innerHTML=`<details class="ob-snoozed-details"><summary><span>🙈 ${ordered.length} ausgeblendete Hinweise</span><span class="ob-snoozed-hint">Bei Bedarf anzeigen</span></summary><div class="ob-snoozed-items">${ordered.map((r,i)=>`<div class="settings-row" style="gap:10px;align-items:center;"><div class="settings-label"><div class="settings-label-main">${r.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="settings-label-sub">${r.label} · wieder sichtbar ab ${new Date(r.until).toLocaleDateString('de-DE')}</div></div><button class="btn btn-sm" type="button" data-restore-rem="${i}">Jetzt anzeigen</button></div>`).join('')}</div></details>`;host.querySelectorAll('[data-restore-rem]').forEach((btn)=>btn.addEventListener('click',()=>{const r=ordered[Number(btn.dataset.restoreRem)];if(!r)return;const storage=r.scope==='start'?OB_REMINDER_SNOOZE_KEY:OB_DASHBOARD_REMINDER_SNOOZE_KEY;const data=obGetSnoozeStore(storage);delete data[r.key];localStorage.setItem(storage,JSON.stringify(data));obRenderSnoozedReminderSettings();obUpdateDashboardReminderBadge();showToast('Hinweis wird wieder angezeigt','green');}));}
 
 function showReminderChoices({icon='🔔', title='Hinweis', items=[], confirmText='Zum Bereich', onConfirm}) {
   if(!obGetReminderSettings().startPopups) return Promise.resolve(false);
@@ -16342,10 +16460,10 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
      if(!keys.length){setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);return true;}
    }
    if(busy)return false;busy=true;window.__oneBookForceFullBackup=!!full;const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.100',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.118',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebetteten strukturierten Daten'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};if(k!=='eigen'&&k!=='haushalt'){const moduleHtml=makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when);await putFileIfChanged('module|'+k,fid,'OneBook_'+k+'_Aktuell.html',embedData(moduleHtml,envelope),'text/html;charset=utf-8',!!full,payload);for(const old of await children(fid)){if(!old.folder&&old.name==='OneBook_'+k+'_Aktuell.json')await deleteDriveItem(old.id);}}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when,!!full);const localDocuments=k==='documents'?await backupLocalDocumentFiles(rootId,!!full):null;if(localDocuments)manifest.localDocumentFiles=localDocuments;manifest.modules.push({key:k,label,status:'gesichert',dataBytes:new Blob([JSON.stringify(envelope)]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,localDocumentFiles:localDocuments?.count||0,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;writeModuleFingerprint('__notes__',moduleFingerprint('notizen'));}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.100',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.118',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
     manifest.completedModules=completed;manifest.result='success';const logHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Sicherungsprotokoll</title><style>'+ARCHIVE_CSS+'</style></head><body><h1>OneBook – Sicherungsprotokoll</h1><div class="meta">'+esc(when)+'</div><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>';await putFileIfChanged('protocol|'+(full?'full':'auto'),rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html',embedData(logHtml,manifest),'text/html;charset=utf-8',!!full,full?{modules:manifest.modules,fullSnapshot:manifest.fullSnapshot,result:manifest.result}:{modules:manifest.modules.map(m=>({key:m.key,status:m.status,individualRecords:m.individualRecords,recordsWithoutStableId:m.recordsWithoutStableId})),result:manifest.result});if(full){for(const old of await children(rootId)){if(!old.folder&&old.name==='Modulprotokoll_Aktuell.json')await deleteDriveItem(old.id);}}
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}if(full){setBackupTime('ob_onedrive_last_manual_full_v1',lastRun);setBackupTime('ob_onedrive_initial_full_done_v1','1');setBackupTime(backupBaselineKey(),'1');pendingModules.clear();persistPendingModules();}else if(source==='auto'){setBackupTime('ob_onedrive_last_auto_incremental_v1',lastRun);}updateBackupTimes();setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(source!=='auto'&&typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);return true;
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');return false;}
@@ -17027,9 +17145,8 @@ function todoUndoLast() {
   if(!t) return;
   t.done = false;
   t.doneAt = null;
-  t.statusChangedAt = new Date().toISOString();
-  t.updatedAt = t.statusChangedAt;
-  state._todosModified = t.statusChangedAt;
+  t.updatedAt = new Date().toISOString();
+  state._todosModified = new Date().toISOString();
   save('todo');
   clearTimeout(todoUndoTimer);
   todoLastCompletedId = null;
@@ -17045,10 +17162,9 @@ function todoToggle(id) {
   if(!t) return;
   const wasDone = !!t.done;
   t.done = !wasDone;
-  t.statusChangedAt = new Date().toISOString();
-  t.doneAt = t.done ? t.statusChangedAt : null;
-  t.updatedAt = t.statusChangedAt;
-  state._todosModified = t.statusChangedAt;
+  t.doneAt = t.done ? new Date().toISOString() : null;
+  t.updatedAt = new Date().toISOString();
+  state._todosModified = new Date().toISOString();
   save('todo');
   if(t.done) todoShowUndo(id, t.what);
   else {
@@ -17075,6 +17191,10 @@ function todoDel(id) {
 function todoClearDone() {
   mConfirm('Erledigte löschen?','Alle erledigten Aufgaben werden entfernt.').then(ok=>{
     if(!ok) return;
+    const completed=getTodos().filter(t=>t && t.done);
+    // Jede entfernte Aufgabe erhält eine dauerhafte Löschmarkierung, damit
+    // andere Geräte sie beim nächsten Sync nicht wieder hochladen.
+    completed.forEach(t=>tombstoneAdd(t.id));
     state.todos = getTodos().filter(t=>!t.done);
     state._todosModified = new Date().toISOString();
     save('todo'); todoRender(); homeRender();
@@ -17120,6 +17240,7 @@ function todoRender() {
 
   if(!list.length) {
     el.innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Keine Aufgaben gefunden.<br>Füge deine erste Aufgabe hinzu!</p></div>';
+    todoRenderHistory();
     return;
   }
 
@@ -17171,6 +17292,59 @@ function todoRender() {
       </div>
     </div>`;
   }).join('');
+  todoRenderHistory();
+}
+
+// Die Historie nutzt dieselben Aufgabenobjekte wie die normale Liste.
+// Es werden keine separaten Datensätze angelegt; Firebase/Export/Import bleiben beim bestehenden todos-Modell.
+function todoRenderHistory() {
+  const host = document.getElementById('todo-history');
+  if(!host) return;
+  const completed = getTodos().filter(t=>t && t.done);
+  if(!completed.length) { host.innerHTML=''; return; }
+
+  const monthKey = t => {
+    const raw = t.doneAt || t.updatedAt || t.createdAt || '';
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? 'ohne-datum' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  };
+  const groups = new Map();
+  completed.forEach(t=>{
+    const key=monthKey(t);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(t);
+  });
+  const keys=[...groups.keys()].sort((a,b)=>b.localeCompare(a));
+  const monthLabel=key=>{
+    if(key==='ohne-datum') return 'Ohne Erledigungsdatum';
+    const [y,m]=key.split('-').map(Number);
+    return new Date(y,m-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  };
+  const dateLabel=t=>{
+    const d=new Date(t.doneAt || t.updatedAt || t.createdAt || '');
+    return Number.isNaN(d.getTime()) ? 'Datum nicht vorhanden' : d.toLocaleDateString('de-DE');
+  };
+  host.innerHTML = `
+    <details style="border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;">
+      <summary style="cursor:pointer;list-style:none;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--text);">
+        <span>🗂️ Aufgabenhistorie</span><span style="font-size:11px;color:var(--text3);font-weight:500;">${completed.length} erledigt · antippen zum Anzeigen</span>
+      </summary>
+      <div style="padding:0 12px 12px;">
+        ${keys.map(key=>`
+          <section style="margin-top:10px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:capitalize;padding:5px 2px;border-bottom:1px solid var(--border);">${esc(monthLabel(key))}</div>
+            ${groups.get(key).sort((a,b)=>(b.doneAt||b.updatedAt||'').localeCompare(a.doneAt||a.updatedAt||'')).map(t=>`
+              <div style="display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--border);">
+                <span style="color:var(--green);font-size:15px;flex-shrink:0;">✓</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:12px;color:var(--text);overflow-wrap:anywhere;">${esc(t.what||'Aufgabe')}</div>
+                  <div style="font-size:10px;color:var(--text3);margin-top:2px;">Erledigt am ${dateLabel(t)}</div>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="todoToggle('${String(t.id).replace(/'/g, '&#39;')}')" title="Aufgabe wieder öffnen" style="white-space:nowrap;">↶ Öffnen</button>
+              </div>`).join('')}
+          </section>`).join('')}
+      </div>
+    </details>`;
 }
 </script>
 
