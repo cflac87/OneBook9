@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="onebook-release" content="V43.118 Zuverlässige Löschsynchronisation">
+<meta name="onebook-release" content="V43.120 Zuverlässige Löschsynchronisation">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d6bbc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OneBook">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>OneBook by CF · V43.118</title>
+<title>OneBook by CF · V43.120</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Pacifico&family=Nunito:wght@400;700&family=Playfair+Display:wght@400;700&family=Roboto+Slab:wght@400;700&family=Dancing+Script:wght@400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
@@ -6611,7 +6611,7 @@ function oneBookBuildManualBackup() {
   const stateObj=JSON.parse(storage[SK]||'{}');
   const mediaCount=(JSON.stringify(stateObj).match(/data:(?:image|application)\//g)||[]).length;
   const backup={
-    _format:'onebook-full-backup',_version:3,_appVersion:'V43.118',
+    _format:'onebook-full-backup',_version:3,_appVersion:'V43.120',
     _excluded:['Dokumentenverwaltung einschließlich Metadaten, OCR-Daten, lokalen Dokumentdateien und Dokumenten-IndexedDB','flüchtige OneDrive-Sicherungswarteschlangen, Fingerprints und Baselines','Microsoft-Anmeldesitzung (MSAL)'],
     _exported:new Date().toISOString(),
     _contents:{localStorageKeys:Object.keys(storage).length,stateSections:Object.keys(stateObj).length,mediaReferences:mediaCount},
@@ -6747,7 +6747,7 @@ function _downloadEmergencyBackup(snapshot) {
     const payload = {
       _format:'onebook-pre-restore-safety',
       _version:1,
-      _appVersion:'V43.118',
+      _appVersion:'V43.120',
       _excluded:['Dokumentenverwaltung'],
       _exported:new Date().toISOString(),
       _contents:{localStorageKeys:Object.keys(snapshot||{}).length},
@@ -16460,10 +16460,10 @@ img{display:block;max-width:100%;height:auto}.archive-section{width:100%;min-wid
      if(!keys.length){setStatus('✓ Keine Änderungen seit der letzten Sicherung · nichts hochzuladen.',true);return true;}
    }
    if(busy)return false;busy=true;window.__oneBookForceFullBackup=!!full;const btn=el('ob-fullbackup-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Sicherung läuft …';}const when=new Date().toLocaleString('de-DE');const fileStamp=stamp();let rootId;let completed=0;
-   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.118',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
+   try{const root=await graphRetry('/me/drive/special/approot');rootId=await folder(root.id,ROOT);const manifest={format:'OneBook-Backup-v2',createdAt:new Date().toISOString(),appVersion:'43.120',backupType:full?'Vollständige Sicherung':'Automatische Modulsicherung',modules:[],notes:'Moduldateien und Monatsdateien werden mit festen Dateinamen aktualisiert statt bei jedem Lauf neu angelegt. Alle Sicherungsdateien sind HTML-Dateien; strukturierte Daten sind direkt in den HTML-Dateien eingebettet. Lokale Dokumentdateien aus dem OneBook-IndexedDB-/Geräteordner-Speicher werden zusätzlich als Binärdateien unter Dokumente/Lokale_Dateien gesichert; Dateien, die ausschließlich in externen Cloud-Diensten oder nicht erreichbaren Speicherorten liegen, bleiben dort gespeichert und werden nicht ausgelesen. Einzeldatensätze werden zusätzlich gesichert, sofern sie eine stabile ID besitzen; übrige Daten bleiben in Modul-, Monats- und Gesamtsicherung enthalten.'};
     for(let i=0;i<keys.length;i++){const k=keys[i],label=LABELS[k]||k;setStatus((i+1)+'/'+keys.length+' · '+label+' wird gesichert …');if(k==='einnahmenList'){manifest.modules.push({key:k,label,status:'in Eigen-Ausgaben-Monatsdateien enthalten',folder:'Eigene Ausgaben/Jahr'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;continue;}if(k==='notizen'||k==='sharedNotes'){ manifest.modules.push({key:k,label,status:'Einzelnotizen',folder:'Notizen/Einzelnotizen',storage:'Eine HTML-Datei pro Notiz mit eingebetteten strukturierten Daten'});completed++;continue;}const fid=await folder(rootId,label);const payload=modulePayload(k);const envelope={format:'OneBook-Module-v1',module:k,label,createdAt:new Date().toISOString(),payload};if(k!=='eigen'&&k!=='haushalt'){const moduleHtml=makeReadableHtml(label,'Aktuelle Modulübersicht · '+k,payload,when);await putFileIfChanged('module|'+k,fid,'OneBook_'+k+'_Aktuell.html',embedData(moduleHtml,envelope),'text/html;charset=utf-8',!!full,payload);for(const old of await children(fid)){if(!old.folder&&old.name==='OneBook_'+k+'_Aktuell.json')await deleteDriveItem(old.id);}}const monthly=await saveMonthlyBuckets(fid,k,payload,when,fileStamp);const records=(k==='eigen'||k==='haushalt')?{count:0,withoutStableId:0}:await backupModuleRecords(fid,k,payload,when,!!full);const localDocuments=k==='documents'?await backupLocalDocumentFiles(rootId,!!full):null;if(localDocuments)manifest.localDocumentFiles=localDocuments;manifest.modules.push({key:k,label,status:'gesichert',dataBytes:new Blob([JSON.stringify(envelope)]).size,folder:label,monthlyFolders:monthly,individualRecords:records.count,recordsWithoutStableId:records.withoutStableId,localDocumentFiles:localDocuments?.count||0,archiveMode:(k==='eigen'||k==='haushalt')?'eine HTML-Datei je Monat (JSON eingebettet)':'Modul-/Monatsdateien'});writeModuleFingerprint(k,moduleFingerprint(k));completed++;}
     if(keys.includes('notizen')||keys.includes('sharedNotes')){setStatus('Einzelne Notizen werden lesbar und strukturiert gesichert …');const noteCount=await backupIndividualNotes(rootId,when);manifest.notesCount=noteCount;writeModuleFingerprint('__notes__',moduleFingerprint('notizen'));}
-    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.118',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
+    if(full){setStatus('Gesamtsicherung wird erstellt …');const snapshot={format:'OneBook-FullSnapshot-v1',createdAt:new Date().toISOString(),appVersion:'43.120',state:JSON.parse(JSON.stringify(state))};const summary='<h1>OneBook – Gesamtsicherung</h1><p>Erstellt: '+esc(when)+'</p><p>Enthaltene Module: '+keys.length+'</p><p>Die vollständigen strukturierten Daten sind in dieser HTML-Datei eingebettet.</p><ul>'+keys.map(k=>'<li>'+esc(LABELS[k]||k)+'</li>').join('')+'</ul>';const fullHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Gesamtsicherung</title><style>'+ARCHIVE_CSS+'</style></head><body>'+summary+'</body></html>';await putFile(rootId,'OneBook_Gesamtsicherung_'+fileStamp+'.html',embedData(fullHtml,snapshot),'text/html;charset=utf-8');manifest.fullSnapshot='OneBook_Gesamtsicherung_'+fileStamp+'.html';}
     manifest.completedModules=completed;manifest.result='success';const logHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OneBook – Sicherungsprotokoll</title><style>'+ARCHIVE_CSS+'</style></head><body><h1>OneBook – Sicherungsprotokoll</h1><div class="meta">'+esc(when)+'</div><p>'+completed+' von '+keys.length+' Modulen erfolgreich.</p><ul>'+manifest.modules.map(m=>'<li>'+esc(m.label)+' – '+esc(m.status)+'</li>').join('')+'</ul><p>Gesamtsicherung: '+(manifest.fullSnapshot?'enthalten':'nicht angefordert')+'</p></body></html>';await putFileIfChanged('protocol|'+(full?'full':'auto'),rootId,full?'Sicherungsprotokoll_Aktuell.html':'Modulprotokoll_Aktuell.html',embedData(logHtml,manifest),'text/html;charset=utf-8',!!full,full?{modules:manifest.modules,fullSnapshot:manifest.fullSnapshot,result:manifest.result}:{modules:manifest.modules.map(m=>({key:m.key,status:m.status,individualRecords:m.individualRecords,recordsWithoutStableId:m.recordsWithoutStableId})),result:manifest.result});if(full){for(const old of await children(rootId)){if(!old.folder&&old.name==='Modulprotokoll_Aktuell.json')await deleteDriveItem(old.id);}}
     lastRun=new Date().toISOString();try{localStorage.setItem('ob_full_onedrive_backup_last_v1',lastRun)}catch(_){}if(full){setBackupTime('ob_onedrive_last_manual_full_v1',lastRun);setBackupTime('ob_onedrive_initial_full_done_v1','1');setBackupTime(backupBaselineKey(),'1');pendingModules.clear();persistPendingModules();}else if(source==='auto'){setBackupTime('ob_onedrive_last_auto_incremental_v1',lastRun);}updateBackupTimes();setStatus('✓ '+completed+'/'+keys.length+' '+(full?'Module vollständig':'geänderte Module')+' in OneDrive gesichert · '+when,true);if(source!=='auto'&&typeof showToast==='function')showToast('OneDrive-Sicherung erfolgreich abgeschlossen ('+completed+'/'+keys.length+').','green');if(full)setTimeout(hidePanel,2200);return true;
    }catch(e){console.error('OneBook OneDrive-Sicherung:',e);setStatus('Sicherung fehlgeschlagen nach '+completed+'/'+keys.length+' Modulen: '+(e.message||'Unbekannter Fehler')+'. Bereits übertragene Dateien bleiben erhalten; bitte erneut versuchen.');if(typeof showToast==='function')showToast('OneDrive-Sicherung fehlgeschlagen: '+(e.message||''),'red');return false;}
@@ -17161,19 +17161,37 @@ function todoToggle(id) {
   const t = getTodos().find(x=>x.id===id);
   if(!t) return;
   const wasDone = !!t.done;
-  t.done = !wasDone;
-  t.doneAt = t.done ? new Date().toISOString() : null;
-  t.updatedAt = new Date().toISOString();
-  state._todosModified = new Date().toISOString();
-  save('todo');
-  if(t.done) todoShowUndo(id, t.what);
-  else {
-    if(todoLastCompletedId===id) { clearTimeout(todoUndoTimer); todoLastCompletedId=null; }
-    const bar=document.getElementById('todo-undo-bar'); if(bar) bar.style.display='none';
+  // Erledigte Aufgaben werden nur nach ausdrücklicher Bestätigung wieder geöffnet.
+  // Das betrifft insbesondere den kleinen Öffnen-Button in der Aufgabenhistorie.
+  if(wasDone) {
+    showModal({icon:'↶',title:'Aufgabe wieder öffnen?',msg:`Möchtest du „${esc(t.what||'Diese Aufgabe')}“ wirklich wieder als unerledigt markieren?`,confirmText:'Ja, wieder öffnen',cancelText:'Abbrechen',danger:false}).then(ok=>{
+      if(!ok) return;
+      const current=getTodos().find(x=>x.id===id);
+      if(!current || !current.done) return;
+      current.done=false;
+      current.doneAt=null;
+      current.statusChangedAt=new Date().toISOString();
+      current.updatedAt=current.statusChangedAt;
+      state._todosModified=current.updatedAt;
+      save('todo');
+      if(todoLastCompletedId===id) { clearTimeout(todoUndoTimer); todoLastCompletedId=null; }
+      const bar=document.getElementById('todo-undo-bar'); if(bar) bar.style.display='none';
+      todoRender(); homeRender();
+      if(typeof haptic==='function') haptic(20);
+      showToast('Aufgabe wieder geöffnet','green');
+    });
+    return;
   }
+  t.done = true;
+  t.doneAt = new Date().toISOString();
+  t.statusChangedAt = t.doneAt;
+  t.updatedAt = t.doneAt;
+  state._todosModified = t.doneAt;
+  save('todo');
+  todoShowUndo(id, t.what);
   todoRender();
   homeRender();
-  if(typeof haptic==='function') haptic(t.done ? [20,40,20] : 20);
+  if(typeof haptic==='function') haptic([20,40,20]);
 }
 
 function todoDel(id) {
@@ -17200,6 +17218,33 @@ function todoClearDone() {
     save('todo'); todoRender(); homeRender();
     showToast('Erledigte gelöscht','');
   });
+}
+
+// Einzelne erledigte Aufgabe direkt aus der Historie dauerhaft entfernen.
+async function todoDeleteHistory(id) {
+  const task=getTodos().find(t=>t && String(t.id)===String(id));
+  if(!task || !task.done) return;
+  const ok=await showModal({icon:'🗑️',title:'Erledigte Aufgabe löschen?',msg:`„${esc(task.what||'Diese Aufgabe')}“ wird dauerhaft aus deinen To-dos und der Historie entfernt. Die Löschung wird auch mit deinen anderen Geräten synchronisiert.`,confirmText:'Endgültig löschen',cancelText:'Abbrechen',danger:true});
+  if(!ok) return;
+  tombstoneAdd(task.id);
+  state.todos=getTodos().filter(t=>String(t.id)!==String(id));
+  state._todosModified=new Date().toISOString();
+  save('todo'); todoRender(); homeRender();
+  showToast('Aufgabe dauerhaft gelöscht','');
+}
+
+// Alle erledigten Aufgaben aus der Historie entfernen – mit einer einzigen Bestätigung.
+async function todoDeleteAllHistory() {
+  const completed=getTodos().filter(t=>t && t.done);
+  if(!completed.length) return;
+  const ok=await showModal({icon:'🗑️',title:'Gesamte Aufgabenhistorie löschen?',msg:`${completed.length} erledigte ${completed.length===1?'Aufgabe wird':'Aufgaben werden'} dauerhaft aus OneBook entfernt. Die Löschungen werden auch auf deine anderen Geräte übertragen. Diese Aktion kann nicht rückgängig gemacht werden.`,confirmText:'Alle endgültig löschen',cancelText:'Abbrechen',danger:true});
+  if(!ok) return;
+  completed.forEach(t=>tombstoneAdd(t.id));
+  const ids=new Set(completed.map(t=>String(t.id)));
+  state.todos=getTodos().filter(t=>!ids.has(String(t.id)));
+  state._todosModified=new Date().toISOString();
+  save('todo'); todoRender(); homeRender();
+  showToast(`${completed.length} erledigte Aufgaben gelöscht`,'');
 }
 
 function todoSetFilter(f) {
@@ -17330,6 +17375,9 @@ function todoRenderHistory() {
         <span>🗂️ Aufgabenhistorie</span><span style="font-size:11px;color:var(--text3);font-weight:500;">${completed.length} erledigt · antippen zum Anzeigen</span>
       </summary>
       <div style="padding:0 12px 12px;">
+        <div style="display:flex;justify-content:flex-end;padding-top:8px;">
+          <button type="button" class="btn btn-sm btn-del" onclick="todoDeleteAllHistory()" style="font-size:10px;padding:5px 8px;min-height:26px;" title="Alle erledigten Aufgaben dauerhaft löschen">🗑 Gesamte Historie löschen</button>
+        </div>
         ${keys.map(key=>`
           <section style="margin-top:10px;">
             <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:capitalize;padding:5px 2px;border-bottom:1px solid var(--border);">${esc(monthLabel(key))}</div>
@@ -17340,7 +17388,8 @@ function todoRenderHistory() {
                   <div style="font-size:12px;color:var(--text);overflow-wrap:anywhere;">${esc(t.what||'Aufgabe')}</div>
                   <div style="font-size:10px;color:var(--text3);margin-top:2px;">Erledigt am ${dateLabel(t)}</div>
                 </div>
-                <button type="button" class="btn btn-sm" onclick="todoToggle('${String(t.id).replace(/'/g, '&#39;')}')" title="Aufgabe wieder öffnen" style="white-space:nowrap;">↶ Öffnen</button>
+                <button type="button" class="btn" onclick="todoToggle('${String(t.id).replace(/'/g, '&#39;')}')" title="Aufgabe wieder öffnen" aria-label="Aufgabe wieder öffnen" style="white-space:nowrap;font-size:10px;padding:5px 7px;min-height:26px;line-height:1.1;border-radius:16px;opacity:.82;">↶ Wieder öffnen</button>
+                <button type="button" class="btn btn-del" onclick="todoDeleteHistory('${String(t.id).replace(/'/g, '&#39;')}')" title="Erledigte Aufgabe dauerhaft löschen" aria-label="Erledigte Aufgabe dauerhaft löschen" style="font-size:11px;padding:5px 7px;min-height:26px;line-height:1.1;border-radius:16px;">🗑</button>
               </div>`).join('')}
           </section>`).join('')}
       </div>
